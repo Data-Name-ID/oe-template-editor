@@ -17,3 +17,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Dev-only handle for debugging in the browser console.
+if (import.meta.env.DEV) {
+  import('./core/store').then(m => { (window as unknown as Record<string, unknown>).__oe = m.useEditor })
+}

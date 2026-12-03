@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Plus, LayoutGrid, Maximize } from 'lucide-react'
+import { Plus, LayoutGrid, Maximize, Image } from 'lucide-react'
+import { savePreview } from '../core/preview'
 import { MapCanvas, type Overlay } from './MapCanvas'
 import { addZone, relayout } from '../core/ops'
 import { useEditor } from '../core/store'
@@ -29,6 +30,12 @@ export function MapView() {
         <button className="btn small" onClick={() => { const n = addZone(); if (n) useEditor.getState().select({ kind: 'zone', name: n }) }} title="Новая зона (N или двойной щелчок по пустому месту)"><Plus aria-hidden />Зона</button>
         <button className="btn small" onClick={() => relayout()} title="Расставить зоны автоматически (L)"><LayoutGrid aria-hidden />Расставить</button>
         <button className="btn small icon" onClick={() => window.dispatchEvent(new Event('oe:fit'))} title="Показать всё (F)"><Maximize aria-label="Показать всё" /></button>
+        <button className="btn small" title="Сохранить картинку-превью 700×700 для списка шаблонов в игре (Имя.png рядом с файлом шаблона)" onClick={async () => {
+          const st = useEditor.getState()
+          const v = st.doc?.variants[st.variant]
+          if (!v || !st.doc) return
+          try { const n = await savePreview(v, st.positions[st.variant] ?? {}, st.doc.name); if (n) st.notify('Картинка сохранена: ' + n) } catch (e) { st.notify('Не удалось сохранить картинку: ' + (e as Error).message, 'error') }
+        }}><Image aria-hidden />Превью .png</button>
         <select className="select" value={overlay} onChange={e => setOverlay(e.target.value as Overlay)} aria-label="Подсветка зон" title="Чем раскрасить зоны">
           <option value="none">Подсветка: роль зоны</option>
           <option value="guarded">Ценность охраняемого</option>
