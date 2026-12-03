@@ -40,7 +40,7 @@ export function LayoutsPage() {
   )
   const row = (label: ReactNode, k: string, hint: string, cell: (i: number) => ReactNode) => (
     <tr key={k}>
-      <th scope="row" style={{ position: 'static', background: 'transparent', whiteSpace: 'normal', minWidth: 170 }} title={hint}>{label}<code className="field-key" style={{ display: 'block' }}>{k}</code></th>
+      <th scope="row" style={{ position: 'static', background: 'transparent', whiteSpace: 'normal', minWidth: 170 }} title={hint}>{label}<code className="field-key block">{k}</code></th>
       {L.map((_, i) => <td key={i}>{cell(i)}</td>)}
     </tr>
   )

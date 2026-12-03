@@ -245,6 +245,11 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .item-body { padding: 8px; display: grid; gap: 6px; }
 .item.collapsed .item-body { display: none; }
 .item.collapsed .item-head { border-bottom: 0; }
+/* Long lists stay calm: a folded row shows its copy / move / delete buttons on hover or keyboard focus. */
+@media (hover: hover) {
+  .item.collapsed .item-head > .btn.icon { opacity: 0; }
+  .item.collapsed:hover .item-head > .btn.icon, .item.collapsed:focus-within .item-head > .btn.icon { opacity: 1; }
+}
 .add-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* tables */
@@ -401,6 +406,7 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .field > .seg { justify-self: start; max-width: 100%; flex-wrap: wrap; }
 .problems .lvl.info { color: var(--text-dim); font-style: italic; }
 
+.field-key.block { display: block; }
 .simple .field-key { display: none; }
 .no-effect { font-size: 10.5px; color: var(--text-faint); border: 1px dashed var(--line-strong); border-radius: 3px; padding: 0 4px; margin-left: 6px; white-space: nowrap; }
 .ok-text { color: var(--ok); }
