@@ -404,3 +404,4 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .simple .field-key { display: none; }
 .no-effect { font-size: 10.5px; color: var(--text-faint); border: 1px dashed var(--line-strong); border-radius: 3px; padding: 0 4px; margin-left: 6px; white-space: nowrap; }
 .ok-text { color: var(--ok); }
+.legend { bottom: 40px; max-width: 320px; }

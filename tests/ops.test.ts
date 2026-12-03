@@ -4,7 +4,7 @@ import path from 'node:path'
 import { parseTemplateText } from '../src/core/format'
 import { validateShape } from '../src/core/files'
 import { useEditor } from '../src/core/store'
-import { moveMainObject, deleteMainObject, renameZone, renameConnection, deleteZones } from '../src/core/ops'
+import { moveMainObject, deleteMainObject, renameZone, renameConnection, deleteZones, renameContentLabel } from '../src/core/ops'
 import { validate } from '../src/core/validate'
 
 const dir = path.resolve(__dirname, '../reference/builtin-templates')
@@ -55,6 +55,18 @@ describe('reference-maintaining operations', () => {
     const i = doc().variants[0].connections.findIndex(c => c.name === 'Center-A-Main')
     renameConnection(i, 'Main-Lane-A')
     expect(JSON.stringify(doc())).not.toMatch(/"Center-A-Main"/)
+    expect(errors()).toEqual(before)
+  })
+
+  it('renaming a content label updates roads that point at it', () => {
+    const before = errors()
+    const set = doc().mandatoryContent.find(m => m.content.some(c => c.name === 'name_remote_foothold_1'))!
+    const idx = set.content.findIndex(c => c.name === 'name_remote_foothold_1')
+    renameContentLabel(set.name, idx, 'foothold_main')
+    const zonesUsing = doc().variants[0].zones.filter(z => (z.mandatoryContent as string[]).includes(set.name))
+    const roads = zonesUsing.flatMap(z => z.roads ?? []).flatMap(r => [r.from, r.to]).filter(e => e.type === 'MandatoryContent').map(e => e.args[0])
+    expect(roads).not.toContain('name_remote_foothold_1')
+    expect(roads).toContain('foothold_main')
     expect(errors()).toEqual(before)
   })
 

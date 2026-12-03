@@ -10,6 +10,7 @@ import { V, nameOf, listMembers } from '../../core/vocab'
 import { uniqueName, PLAYER_LABEL } from '../../core/model'
 import { ExtraFields } from '../ExtraFields'
 import { BASE_LIMITS } from '../../core/presets'
+import { renameContentLabel } from '../../core/ops'
 
 const edit = (label: string, fn: (d: Draft<Template>) => void, c?: string) => useEditor.getState().edit(label, fn, c)
 type Kind = 'mandatory' | 'limits'
@@ -145,7 +146,7 @@ function MandatoryEditor({ set, doc, onRenamed }: { set: MandatoryContentSet; do
       </div>
       <div className="items" style={{ maxWidth: 820 }}>
         {set.content.map((item, i) => (
-          <ContentItemEditor key={i} item={item} i={i} count={set.content.length} openAll={openAll} upd={upd} conns={conns} names={names} players={doc.spawnInfos.map(p => p.spawn)} />
+          <ContentItemEditor key={i} item={item} i={i} count={set.content.length} openAll={openAll} upd={upd} conns={conns} names={names} players={doc.spawnInfos.map(p => p.spawn)} renameLabel={(idx, v) => renameContentLabel(set.name, idx, v)} />
         ))}
         {!set.content.length && <p className="empty-note">Пусто. Добавьте шахты, жилища или особые объекты — они точно появятся в каждой зоне с этим набором.</p>}
       </div>
@@ -155,7 +156,7 @@ function MandatoryEditor({ set, doc, onRenamed }: { set: MandatoryContentSet; do
 
 const ITEM_KNOWN = new Set(['name', 'owner', 'sid', 'variant', 'includeLists', 'isMine', 'isGuarded', 'soloEncounter', 'designatedEncounter', 'road', 'guardValue', 'content', 'rules'])
 
-function ContentItemEditor(props: { item: ContentItem; i: number; count: number; openAll: boolean | null; upd: (l: string, fn: (s: Draft<MandatoryContentSet>) => void, c?: string) => void; conns: string[]; names: string[]; players: string[] }) {
+function ContentItemEditor(props: { item: ContentItem; i: number; count: number; openAll: boolean | null; upd: (l: string, fn: (s: Draft<MandatoryContentSet>) => void, c?: string) => void; conns: string[]; names: string[]; players: string[]; renameLabel: (i: number, v: string) => void }) {
   const { item, i } = props
   const [openLocal, setOpen] = useState(false)
   const open = props.openAll ?? openLocal
@@ -208,8 +209,8 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
               <div><button className="btn small" onClick={() => props.upd('Вес', s => { (s.content[i].content ??= []).push({ sid: listMembers(item.includeLists?.[0] ?? '')?.[0]?.sid ?? '', weight: 0 }) })}><Plus aria-hidden />Вес объекта</button></div>
             </>
           )}
-          <Field label="Метка" k="name" hint="Имя, по которому на объект ссылаются дороги и правила размещения">
-            <TextInput value={item.name ?? ''} mono placeholder="без метки" onChange={(v, c) => set('name', v || undefined, 'Метка', c)} />
+          <Field label="Метка" k="name" hint="Имя, по которому на объект ссылаются дороги и правила размещения. При переименовании ссылки обновляются">
+            <TextInput value={item.name ?? ''} mono placeholder="без метки" onChange={() => {}} onCommit={v => props.renameLabel(i, v)} />
           </Field>
           <div className="row" style={{ flexWrap: 'wrap', gap: '6px 16px' }}>
             <Toggle value={item.isMine} onChange={b => set('isMine', b ? true : undefined, 'Шахта')} label="Шахта / производит ресурсы" title="isMine" />

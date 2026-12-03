@@ -2,7 +2,7 @@
 import type { Draft } from 'immer'
 import { useEditor, type Point } from './store'
 import type { Connection, MainObject, Rule, Selector, Template, Variant, Zone } from './types'
-import { uniqueName } from './model'
+import { uniqueName, zoneRole, type ZoneRole } from './model'
 import { autoLayout } from './layout'
 
 type D = Draft<Template>
@@ -119,6 +119,7 @@ export function renameZone(old: string, neu: string): string | null {
       for (const o of z.mainObjects) {
         renameInSelector(o.faction, old, neu)
         for (const a of o.uniformPlacementAnchors ?? []) if (a.zoneName === old) a.zoneName = neu
+        if (o.placement === 'NearZone' && o.placementArgs?.[0] === old) o.placementArgs[0] = neu
       }
     }
     for (const c of dv.connections) {
@@ -144,12 +145,24 @@ export function defaultConnection(name: string, from: string, to: string): Conne
   return { name, from, to, connectionType: 'Direct', guardValue: 15000, guardWeeklyIncrement: 0.1, road: true }
 }
 
+/** Typical guard by zone roles (medians of the built-in templates). */
+function typicalGuard(a: ZoneRole, b: ZoneRole): number {
+  const has = (r: ZoneRole) => a === r || b === r
+  if (has('center')) return a === b ? 25000 : has('spawn') ? 70000 : has('treasure') ? 45000 : 66666
+  if (has('spawn')) return has('treasure') || has('connector') ? 6000 : has('side') ? 12000 : a === b ? 4500 : 6000
+  if (has('supertreasure')) return has('treasure') ? 9000 : 13000
+  if (has('side')) return 30000
+  if (has('treasure')) return 40000
+  return 15000
+}
+
 export function addConnection(from: string, to: string, copy?: Connection): string | null {
   const { doc, variant } = st()
   if (!doc || from === to) return null
   const v = doc.variants[variant]
   const name = uniqueName(`${from}-${to}`, v.connections.map(c => c.name))
-  const c: Connection = copy ? { ...structuredClone(copy), name, from, to } : defaultConnection(name, from, to)
+  const za = v.zones.find(z => z.name === from), zb = v.zones.find(z => z.name === to)
+  const c: Connection = copy ? { ...structuredClone(copy), name, from, to } : { ...defaultConnection(name, from, to), guardValue: za && zb ? typicalGuard(zoneRole(za), zoneRole(zb)) : 15000 }
   st().edit(`Связь ${from} — ${to}`, d => { d.variants[variant].connections.push(c as Draft<Connection>) })
   st().select({ kind: 'connection', index: v.connections.length })
   return name
@@ -290,7 +303,17 @@ function remapMainObjectRefs(v: DV, zoneName: string, map: number[]) {
   }
 }
 
+function warnSharedObjectRules(zoneName: string) {
+  const { doc, variant } = st()
+  const z = doc?.variants[variant].zones.find(z => z.name === zoneName)
+  if (!doc || !z) return
+  const sets = new Set(Array.isArray(z.mandatoryContent) ? z.mandatoryContent : z.mandatoryContent ? [z.mandatoryContent] : [])
+  const uses = doc.mandatoryContent.some(m => sets.has(m.name) && m.content.some(c => (Array.isArray(c.rules) ? c.rules : c.rules ? [c.rules] : []).some(r => r.type === 'MainObject')))
+  if (uses) st().notify('Правила обязательного наполнения этой зоны ссылаются на главные объекты по номеру — они общие для зон с этим набором и не переставлены. Проверьте раздел «Наполнение».')
+}
+
 export function moveMainObject(zoneName: string, from: number, to: number) {
+  setTimeout(() => warnSharedObjectRules(zoneName))
   editZone(zoneName, 'Переставить главный объект', (z, v) => {
     if (to < 0 || to >= z.mainObjects.length) return
     const order = z.mainObjects.map((_, i) => i)
@@ -375,4 +398,29 @@ export function copyZoneToVariant(name: string, target: number): string {
   const p = positions[variant]?.[name]
   if (p) st().setPositions(target, { ...(st().positions[target] ?? {}), [neu]: { x: p.x, y: p.y } })
   return `Зона скопирована в вариант ${target + 1} как «${neu}»${conns.length ? `, связей: ${conns.length}` : ''}`
+}
+
+/** Renames a mandatory-content item label and the roads / rules that point at it. */
+export function renameContentLabel(setName: string, itemIndex: number, neu: string) {
+  const { doc } = st()
+  const set = doc?.mandatoryContent.find(m => m.name === setName)
+  const old = set?.content[itemIndex]?.name
+  neu = neu.trim()
+  st().edit(neu ? `Метка ${old ?? ''} → ${neu}` : 'Убрать метку', d => {
+    const ds = d.mandatoryContent.find(m => m.name === setName)
+    const it = ds?.content[itemIndex]
+    if (!ds || !it) return
+    if (neu) it.name = neu; else delete it.name
+    if (!old || !neu) return
+    const stillUsed = ds.content.some((c, i) => i !== itemIndex && c.name === old)
+    if (stillUsed) return
+    for (const c of ds.content) for (const r of (Array.isArray(c.rules) ? c.rules : c.rules ? [c.rules] : [])) {
+      if ((r.type === 'MandatoryContent' || r.type === 'Sid') && r.args?.[0] === old) r.args[0] = neu
+    }
+    for (const v of d.variants) for (const z of v.zones) {
+      const sets = Array.isArray(z.mandatoryContent) ? z.mandatoryContent : z.mandatoryContent ? [z.mandatoryContent] : []
+      if (!sets.includes(setName)) continue
+      for (const r of z.roads ?? []) for (const e of [r.from, r.to]) if (e?.type === 'MandatoryContent' && e.args?.[0] === old) e.args[0] = neu
+    }
+  })
 }

@@ -14,10 +14,10 @@ export function SymmetryDialog({ onClose }: { onClose: () => void }) {
       <div className="dialog" role="dialog" aria-labelledby="sym-title" style={{ width: 'min(720px, 94vw)', maxHeight: '76vh', overflow: 'auto' }} onMouseDown={e => e.stopPropagation()}>
         <h2 id="sym-title">Симметрия зон</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          Пары найдены по именам (A ↔ B, 1 ↔ 2). Сравниваются размер, ландшафт, бюджеты и пулы, охрана, наборы наполнения и лимитов, главные объекты и связи.
+          Пары найдены по именам (A ↔ B, C ↔ D, 1 ↔ 2). Сравниваются размер, ландшафт, бюджеты и пулы, охрана, наборы наполнения и лимитов, главные объекты и связи.
         </p>
         {!r.pairs.length && <p className="empty-note">Парных зон не найдено. Назовите зоны игроков по образцу «Spawn-A» и «Spawn-B».</p>}
-        {r.pairs.length > 0 && !bad.length && <p><span className="ok-text">✓</span> Все {r.pairs.length} пар совпадают.</p>}
+        {r.pairs.length > 0 && !bad.length && <p><span className="ok-text">✓</span> Пары совпадают ({r.pairs.map(p => `${p.a} ↔ ${p.b}`).join(', ')}).</p>}
         {bad.map(p => (
           <div key={p.a} style={{ borderTop: '1px solid var(--line)', padding: '8px 0' }}>
             <div className="row">

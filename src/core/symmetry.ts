@@ -5,23 +5,18 @@ import { asList } from './types'
 
 export interface PairReport { a: string; b: string; diffs: string[] }
 
-const SWAPS: [RegExp, (m: string) => string][] = [
-  [/(^|[-_ ])A(?=$|[-_ \d])/g, m => m.replace('A', '\u0000B')],
-  [/(^|[-_ ])B(?=$|[-_ \d])/g, m => m.replace('B', '\u0000A')],
-]
+const LETTER_PAIRS: Record<string, string> = { A: 'B', B: 'A', C: 'D', D: 'C', E: 'F', F: 'E', G: 'H', H: 'G' }
 
-/** Name of the mirrored zone, swapping A↔B (or 1↔2 when there are no letters). */
+/** Name of the mirrored zone: swaps player letters A↔B, C↔D, E↔F, G↔H (or 1↔2 when there are no letters). */
 export function mirrorName(name: string): string | null {
-  let s = name
-  for (const [re, f] of SWAPS) s = s.replace(re, f)
-  s = s.replace(/\u0000/g, '')
+  const s = name.replace(/(^|[-_ ])([A-H])(?=$|[-_ \d])/g, (_m, p: string, l: string) => p + LETTER_PAIRS[l])
   if (s !== name) return s
   const t = name.replace(/(^|[-_ ])([12])(?=$|[-_ ])/g, (_m, p: string, d: string) => p + (d === '1' ? '2' : '1'))
   return t !== name ? t : null
 }
 
 /** Mirrors identifiers inside set names, e.g. mandatory_content_spawn_A → _B. */
-const mirrorId = (s: string) => s.replace(/_A(?=$|_)/g, '_\u0000B').replace(/_B(?=$|_)/g, '_\u0000A').replace(/\u0000/g, '')
+const mirrorId = (s: string) => s.replace(/_([A-H])(?=$|_)/g, (_m, l: string) => '_' + LETTER_PAIRS[l])
 
 const FIELDS: [keyof Zone, string][] = [
   ['size', 'размер'], ['layout', 'ландшафт'],
