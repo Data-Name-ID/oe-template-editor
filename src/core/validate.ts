@@ -4,7 +4,7 @@ import type { Template } from './types'
 import { asList, asRuleList } from './types'
 
 export interface Issue {
-  level: 'error' | 'warning'
+  level: 'error' | 'warning' | 'info'
   text: string
   variant?: number
   zone?: string
@@ -26,6 +26,7 @@ export function validate(t: Template): Issue[] {
   const out: Issue[] = []
   const err = (text: string, extra: Partial<Issue> = {}) => out.push({ level: 'error', text, ...extra })
   const warn = (text: string, extra: Partial<Issue> = {}) => out.push({ level: 'warning', text, ...extra })
+  const info = (text: string, extra: Partial<Issue> = {}) => out.push({ level: 'info', text, ...extra })
 
   if (!t.name?.trim()) err('У шаблона нет имени', { section: 'description' })
   if (!(t.sizeX > 0) || !(t.sizeZ > 0)) err('Размер карты должен быть больше нуля', { section: 'rules' })
@@ -50,7 +51,7 @@ export function validate(t: Template): Issue[] {
     const zset = new Set(names)
     const cnames = new Set(v.connections.map(c => c.name))
     dupes(names).forEach(n => err(`Две зоны с именем «${n}»`, { variant: vi, zone: n }))
-    dupes(v.connections.map(c => c.name)).forEach(n => warn(`Две связи с именем «${n}»`, { variant: vi, connection: n }))
+    dupes(v.connections.map(c => c.name).filter(Boolean)).forEach(n => warn(`Две связи с именем «${n}»`, { variant: vi, connection: n }))
 
     const spawnOwners = new Map<string, string>()
     for (const z of v.zones) {
@@ -70,8 +71,12 @@ export function validate(t: Template): Issue[] {
         }
         if (sel.type === 'MatchZone' && sel.args[0] && !zset.has(sel.args[0])) warn(`Зона «${z.name}»: ${biomeLabel(key)} копируется с несуществующей зоны «${sel.args[0]}»`, at)
         for (const a of sel.args) {
-          const m = /^differentFrom:\s*(.+)$/.exec(a)
-          if (m) for (const tok of m[1].split(/[\s,]+/).filter(Boolean)) if (!/^\d+$/.test(tok) && !zset.has(tok)) warn(`Зона «${z.name}»: ${biomeLabel(key)} ссылается на несуществующую зону «${tok}»`, at)
+          if (!a.trim().startsWith('differentFrom:')) continue
+          // Some built-ins pack several clauses into one string: "differentFrom: A, differentFrom: B ".
+          for (const part of a.split(',').map(x => x.trim().replace(/^differentFrom:\s*/, '')).filter(Boolean)) {
+            const tok = part.replace(/^\d+\s*/, '').trim()
+            if (tok && !zset.has(tok)) warn(`Зона «${z.name}»: ${biomeLabel(key)} ссылается на несуществующую зону «${tok}»`, at)
+          }
         }
       }
 
@@ -123,18 +128,54 @@ export function validate(t: Template): Issue[] {
 
     for (const p of players) if (!spawnOwners.has(p)) err(`Вариант ${vi + 1}: у игрока ${p} нет стартовой зоны`, { variant: vi, section: 'rules' })
 
-    // Reachability: every zone should be reachable from player 1 through passable links.
-    const adj = new Map<string, string[]>()
-    for (const c of v.connections) {
-      if (c.connectionType === 'Proximity') continue
-      adj.set(c.from, [...(adj.get(c.from) ?? []), c.to])
-      adj.set(c.to, [...(adj.get(c.to) ?? []), c.from])
+    // Connectivity over all links (V8) and between players over passable links (V15).
+    const comp = (passable: boolean) => {
+      const adj = new Map<string, string[]>()
+      for (const c of v.connections) {
+        if (passable && c.connectionType === 'Proximity') continue
+        adj.set(c.from, [...(adj.get(c.from) ?? []), c.to])
+        adj.set(c.to, [...(adj.get(c.to) ?? []), c.from])
+      }
+      return (start: string) => {
+        const seen = new Set([start]), q = [start]
+        while (q.length) for (const nn of adj.get(q.shift()!) ?? []) if (!seen.has(nn)) { seen.add(nn); q.push(nn) }
+        return seen
+      }
     }
-    const start = names[0]
-    if (start) {
-      const seen = new Set([start]), q = [start]
-      while (q.length) for (const n of adj.get(q.shift()!) ?? []) if (!seen.has(n)) { seen.add(n); q.push(n) }
-      for (const n of names) if (!seen.has(n)) warn(`Зона «${n}» недостижима: нет пути через проходы и порталы`, { variant: vi, zone: n })
+    if (names.length) {
+      const all = comp(false)(names[0])
+      for (const nm of names) if (!all.has(nm)) err(`Зона «${nm}» не связана с остальной картой`, { variant: vi, zone: nm })
+      const spawnZones = [...spawnOwners.values()]
+      if (spawnZones.length > 1) {
+        const reach = comp(true)(spawnZones[0])
+        const separated = spawnZones.some(z => !reach.has(z))
+        const w = (t.gameRules.winConditions ?? {}) as Record<string, unknown>
+        const arena = v.connections.some(c => c.connectionType === 'GladiatorArena')
+        if (separated && !w.tournament && !arena) warn('Игроки не могут дойти друг до друга: между их стартами нет проходов (так делают только для турнира)', { variant: vi })
+        if (!separated && w.tournament) info('Включён турнир, но игроки могут встретиться на карте — во встроенных турнирах половины карты разделены', { variant: vi })
+      }
+    }
+    for (const c of v.connections) {
+      if ((c.portalPlacementRulesFrom || c.portalPlacementRulesTo) && c.connectionType !== 'Portal') warn(`Связь «${c.name ?? c.from + '—' + c.to}»: правила порталов есть, но тип не «Портал»`, { variant: vi, connection: c.name })
+    }
+    for (const z of v.zones) {
+      const at = { variant: vi, zone: z.name }
+      const fixed: [string, unknown, number][] = [['randomHireEnableWeeklyUnitIncrement', z.randomHireEnableWeeklyUnitIncrement, 7], ['randomHireEnableModificatorWeeklyUnitIncrement', z.randomHireEnableModificatorWeeklyUnitIncrement, 7], ['randomHireInitialUnitIncrement', z.randomHireInitialUnitIncrement, 7], ['guardReactionDistribution', z.guardReactionDistribution, 6]]
+      for (const [k, arr, len] of fixed) if (Array.isArray(arr) && arr.length !== len) err(`Зона «${z.name}»: в ${k} должно быть ${len} значений, а не ${arr.length}`, at)
+      if (Array.isArray(z.guardReactionDistribution) && z.guardReactionDistribution.length && z.guardReactionDistribution.every(n => !n)) warn(`Зона «${z.name}»: все веса нрава охраны нулевые`, at)
+      z.mainObjects.forEach((o, oi) => {
+        if (o.type !== 'Spawn' && o.spawn) warn(`Зона «${z.name}»: у объекта №${oi + 1} (${o.type}) указан игрок старта — возможно, имелся в виду владелец`, at)
+        if (o.placement === 'Connection' && o.placementArgs?.[0]) {
+          const c = v.connections.find(c => c.name === o.placementArgs![0])
+          if (c && c.from !== z.name && c.to !== z.name) warn(`Зона «${z.name}»: объект №${oi + 1} стоит у связи «${c.name}», которая не касается зоны`, at)
+        }
+        if (o.placement === 'NearZone' && o.placementArgs?.[0] && !zset.has(o.placementArgs[0])) err(`Зона «${z.name}»: объект №${oi + 1} стоит у несуществующей зоны «${o.placementArgs[0]}»`, at)
+      })
+      const groups = asList(z.mandatoryContent).map(n => t.mandatoryContent.find(m => m.name === n)).filter(Boolean)
+      const labels = new Set(groups.flatMap(g => g!.content.map(c => c.name).filter(Boolean)))
+      ;(z.roads ?? []).forEach((r, ri) => {
+        for (const s of [r.from, r.to]) if (s?.type === 'MandatoryContent' && s.args?.[0] && !labels.has(s.args[0])) warn(`Зона «${z.name}»: дорога №${ri + 1} ведёт к объекту «${s.args[0]}», которого нет в наборах наполнения зоны`, at)
+      })
     }
   })
 
@@ -148,9 +189,48 @@ export function validate(t: Template): Issue[] {
     })
   }
 
-  for (const l of t.zoneLayouts) if (!usedLayouts.has(l.name)) warn(`Ландшафт «${l.name}» нигде не используется`, { section: 'layouts' })
-  for (const l of t.mandatoryContent) if (!usedMandatory.has(l.name)) warn(`Набор наполнения «${l.name}» нигде не используется`, { section: 'content' })
-  for (const l of t.contentCountLimits) if (!usedLimits.has(l.name)) warn(`Набор лимитов «${l.name}» нигде не используется`, { section: 'content' })
+  for (const l of t.zoneLayouts) if (!usedLayouts.has(l.name)) info(`Ландшафт «${l.name}» нигде не используется`, { section: 'layouts' })
+  for (const l of t.mandatoryContent) if (!usedMandatory.has(l.name)) info(`Набор наполнения «${l.name}» нигде не используется`, { section: 'content' })
+  for (const l of t.contentCountLimits) if (!usedLimits.has(l.name)) info(`Набор лимитов «${l.name}» нигде не используется`, { section: 'content' })
+
+  for (const set of t.mandatoryContent) {
+    set.content.forEach((item, i) => {
+      const at = { section: 'content' as const }
+      if (!item.sid && !item.includeLists?.length) err(`Наполнение «${set.name}», элемент №${i + 1}: не задан ни объект, ни список`, at)
+      for (const r of asRuleList(item.rules)) {
+        if (r.targetMin !== undefined && r.targetMax !== undefined && r.targetMin > r.targetMax) err(`Наполнение «${set.name}», элемент №${i + 1}: в правиле «${r.type}» минимум больше максимума`, at)
+      }
+    })
+  }
+  for (const l of t.zoneLayouts) {
+    const at = { section: 'layouts' as const }
+    const m = l.elevationModes ?? []
+    if (!m.length || m.reduce((a, b) => a + (b.weight ?? 0), 0) <= 0) err(`Ландшафт «${l.name}»: нужен хотя бы один режим возвышенностей с весом больше 0`, at)
+    m.forEach((x, k) => { if (x.minElevatedFraction > x.maxElevatedFraction) err(`Ландшафт «${l.name}», режим ${k + 1}: минимум больше максимума`, at) })
+    for (const k of ['obstaclesFill', 'obstaclesFillVoid', 'lakesFill'] as const) if (typeof l[k] === 'number' && (l[k] < 0 || l[k] > 1)) err(`Ландшафт «${l.name}»: ${k} должно быть от 0 до 1`, at)
+    const g = l.ambientPickupDistribution?.groupSizeWeights
+    if (Array.isArray(g) && g.length !== 3) warn(`Ландшафт «${l.name}»: в groupSizeWeights ожидается 3 значения`, at)
+    const f = l.guardedEncounterResourceFractions
+    if (f && f.fractions?.length !== (f.countBounds?.length ?? 0) + 1) warn(`Ландшафт «${l.name}»: число fractions должно быть на 1 больше числа countBounds`, at)
+  }
+  const ov = new Set<string>()
+  for (const o of t.valueOverrides) {
+    const k = `${o.sid}|${o.variant ?? -1}`
+    if (ov.has(k)) err(`Охрана объектов: «${o.sid}» (вариант ${o.variant ?? 'все'}) задан дважды`, { section: 'overrides' })
+    ov.add(k)
+  }
+  const teams = t.spawnInfos.map(s => s.allianceIndex)
+  if (teams.some(a => a >= 1) && teams.some(a => a < 1)) err('Команды: у части игроков команда задана, у части нет', { section: 'rules' })
+  const w = (t.gameRules.winConditions ?? {}) as Record<string, unknown>
+  const td = (w.tournamentDays as number[] | undefined) ?? [], ta = (w.tournamentAnnounceDays as number[] | undefined) ?? []
+  if (td.length !== ta.length) err('Турнир: число дней объявления и дней ожидания не совпадает', { section: 'rules' })
+  if (ta.some((d, i) => i > 0 && d <= ta[i - 1])) err('Турнир: дни объявления раундов должны возрастать', { section: 'rules' })
+  if (w.tournament && ta.some((d, i) => d + (td[i] ?? 0) <= 1)) err('Турнир: битва не может быть в первый день', { section: 'rules' })
+  if ((w.tournament || w.gladiatorArena) && t.spawnInfos.length !== 2) warn('Турнир и финальная битва работают только для двух игроков', { section: 'rules' })
+  const arenaAny = t.variants.some(v => v.zones.some(z => z.mainObjects.some(o => o.type === 'GladiatorArena')) || v.connections.some(c => c.connectionType === 'GladiatorArena'))
+  if (w.gladiatorArena && !arenaAny) err('Финальная битва включена, но на карте нет арены гладиаторов', { section: 'rules' })
+  if (!w.gladiatorArena && arenaAny) warn('На карте есть арена гладиаторов, но финальная битва выключена', { section: 'rules' })
+  if (w.cityHold && !t.variants.some(v => v.zones.some(z => z.mainObjects.some(o => o.holdCityWinCon)))) warn('Удержание города включено, но ни один город не отмечен целью', { section: 'rules' })
 
   const hmin = Number(t.gameRules.heroCountMin ?? 0), hmax = Number(t.gameRules.heroCountMax ?? 0)
   if (hmin > hmax) err('Минимум героев больше максимума', { section: 'rules' })

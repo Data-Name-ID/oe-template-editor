@@ -55,7 +55,14 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
     const pts = Object.values(pos)
     if (!pts.length) { setView({ x: -40, y: -40, w: CANVAS + 80, h: CANVAS + 80 }); return }
     const xs = pts.map(p => p.x), ys = pts.map(p => p.y)
-    const minX = Math.min(...xs) - 90, maxX = Math.max(...xs) + 90, minY = Math.min(...ys) - 90, maxY = Math.max(...ys) + 90
+    let minX = Math.min(...xs) - 110, maxX = Math.max(...xs) + 110, minY = Math.min(...ys) - 90, maxY = Math.max(...ys) + 130
+    // Never zoom in past ~1 screen pixel per unit, so small maps keep normal-sized nodes.
+    const r = svgRef.current?.getBoundingClientRect()
+    if (r) {
+      const minW = r.width / 1.05, minH = r.height / 1.05
+      if (maxX - minX < minW) { const c = (minX + maxX) / 2; minX = c - minW / 2; maxX = c + minW / 2 }
+      if (maxY - minY < minH) { const c = (minY + maxY) / 2; minY = c - minH / 2; maxY = c + minH / 2 }
+    }
     setView({ x: minX, y: minY, w: maxX - minX, h: maxY - minY })
   }, [pos])
 
@@ -180,6 +187,30 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   }
 
   const bundles = useMemo(() => bundleConnections(v?.connections ?? []), [v])
+  // Draw layout-only links underneath passages, and bend straight links that would cross a third zone.
+  const routed = useMemo(() => {
+    const rank = (t: string) => (t === 'Proximity' ? 0 : t === 'Portal' ? 1 : 2)
+    const zr = new Map((v?.zones ?? []).map(z => [z.name, nodeRadius(z)]))
+    return bundles.filter(b => pos[b.from] && pos[b.to]).sort((a, b) => rank(a.type) - rank(b.type)).map(b => {
+      const a = pos[b.from], q = pos[b.to]
+      const dx = q.x - a.x, dy = q.y - a.y, L2 = dx * dx + dy * dy || 1
+      let push = 0
+      for (const [name, p] of Object.entries(pos)) {
+        if (name === b.from || name === b.to) continue
+        const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2
+        if (t <= 0.08 || t >= 0.92) continue
+        const cx = a.x + t * dx, cy = a.y + t * dy
+        const d = Math.hypot(p.x - cx, p.y - cy)
+        const need = (zr.get(name) ?? 30) + 16
+        if (d < need) {
+          const side = ((p.x - a.x) * dy - (p.y - a.y) * dx) > 0 ? 1 : -1
+          const amount = (need - d + 20) * side
+          if (Math.abs(amount) > Math.abs(push)) push = amount
+        }
+      }
+      return push ? { ...b, offset: push + b.offset } : b
+    })
+  }, [bundles, pos, v])
   const metric = useMemo(() => overlayValues(v, overlay), [v, overlay])
   const issues = issuesFor(doc)
   const zoneIssues = new Set(issues.filter(i => i.zone && i.variant === vi && i.level === 'error').map(i => i.zone!))
@@ -214,15 +245,16 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
         <rect className="bg" x={view.x - view.w} y={view.y - view.h} width={view.w * 3} height={view.h * 3} fill="url(#grid)" />
 
         <g className="edges">
-          {bundles.map(b => {
-            const a = pos[b.from], q = pos[b.to]
-            if (!a || !q) return null
-            const sel = selection?.kind === 'connection' && b.indices.includes(selection.index)
-            return (
-              <Edge key={b.key} b={b} cs={v.connections} a={a} b2={q} offset={b.offset} selected={sel} showLabel={showDetails} ls={labelScale}
-                dim={!!hover && b.from !== hover && b.to !== hover} />
-            )
-          })}
+          {routed.map(b => (
+            <Edge key={b.key} part="line" b={b} cs={v.connections} a={pos[b.from]} b2={pos[b.to]} offset={b.offset} selected={selection?.kind === 'connection' && b.indices.includes(selection.index)}
+              showLabel={showDetails} ls={labelScale} dim={!!hover && b.from !== hover && b.to !== hover} />
+          ))}
+        </g>
+        <g className="edge-labels">
+          {routed.map(b => (
+            <Edge key={b.key} part="label" b={b} cs={v.connections} a={pos[b.from]} b2={pos[b.to]} offset={b.offset} selected={selection?.kind === 'connection' && b.indices.includes(selection.index)}
+              showLabel={showDetails} ls={labelScale} dim={!!hover && b.from !== hover && b.to !== hover} />
+          ))}
         </g>
 
         <g className="nodes">
@@ -270,7 +302,7 @@ export function bundleConnections(cs: Connection[]): Bundle[] {
   return [...by.values()]
 }
 
-function Edge(props: { b: Bundle; cs: Connection[]; a: Point; b2: Point; offset: number; selected: boolean; showLabel: boolean; dim: boolean; ls: number }) {
+function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: Point; b2: Point; offset: number; selected: boolean; showLabel: boolean; dim: boolean; ls: number }) {
   const { b, a, b2: q, offset } = props
   const first = props.cs[b.indices[0]]
   const style = connectionStyle(first)
@@ -294,10 +326,17 @@ function Edge(props: { b: Bundle; cs: Connection[]; a: Point; b2: Point; offset:
   if (b.indices.length > 1) label = (label ? label + ' ' : '') + '×' + b.indices.length
   const roads = b.indices.some(i => props.cs[i].road !== false)
   const w = label.length * 7.4 + 14
+  const cls = `edge edge-${style.kind}${props.selected ? ' sel' : ''}${props.dim ? ' dim' : ''}${roads ? '' : ' noroad'}${b.indices.length > 1 ? ' multi' : ''}`
+  if (props.part === 'line') {
+    return (
+      <g className={cls}>
+        <path d={path} className="edge-hit" onPointerDown={select} />
+        <path d={path} className="edge-line" />
+      </g>
+    )
+  }
   return (
-    <g className={`edge edge-${style.kind}${props.selected ? ' sel' : ''}${props.dim ? ' dim' : ''}${roads ? '' : ' noroad'}${b.indices.length > 1 ? ' multi' : ''}`}>
-      <path d={path} className="edge-hit" onPointerDown={select} />
-      <path d={path} className="edge-line" />
+    <g className={cls}>
       {props.showLabel && label && (
         <g className="edge-label" transform={`translate(${lx},${ly}) scale(${props.ls})`} onPointerDown={select}>
           <rect x={-w / 2} y={-10} width={w} height={20} rx={3} />
@@ -305,7 +344,7 @@ function Edge(props: { b: Bundle; cs: Connection[]; a: Point; b2: Point; offset:
         </g>
       )}
       {b.type === 'Portal' && (
-        <g className="edge-glyph" transform={`translate(${lx},${ly + (label && props.showLabel ? 20 : 0)})`} onPointerDown={select}><ellipse rx={5} ry={8} /></g>
+        <g className="edge-glyph" transform={`translate(${lx},${ly + (label && props.showLabel ? 20 * props.ls : 0)}) scale(${props.ls})`} onPointerDown={select}><ellipse rx={5} ry={8} /></g>
       )}
     </g>
   )

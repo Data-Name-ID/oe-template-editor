@@ -399,3 +399,4 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .page .field > .seg, .page .field > .toggle { justify-self: start; }
 .page .field > .text, .page .field > .select, .page .field > .combo { max-width: 440px; }
 .field > .seg { justify-self: start; max-width: 100%; flex-wrap: wrap; }
+.problems .lvl.info { color: var(--text-dim); font-style: italic; }

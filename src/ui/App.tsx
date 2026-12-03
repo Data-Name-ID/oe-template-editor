@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Map as MapIcon, Scale, Ban, Package, Mountain, Coins, ScrollText, Braces,
-  FolderOpen, Save, Undo2, Redo2, FilePlus2, Search, Sun, Moon, PanelLeftClose, CircleAlert, Check, X,
+  FolderOpen, Save, Undo2, Redo2, FilePlus2, Search, Sun, Moon, PanelLeftClose, CircleAlert, Check, X, CircleHelp,
 } from 'lucide-react'
 import { useEditor, type Section } from '../core/store'
 import { issuesFor, type Issue } from '../core/validate'
 import { openFromDisk, openFromFile, saveToDisk } from '../core/files'
-import { addVariant, deleteVariant } from '../core/ops'
+import { addVariant, deleteVariant, relayout, addZone } from '../core/ops'
 import { StartScreen } from './StartScreen'
 import { MapView } from './MapView'
 import { Outline } from './Outline'
@@ -21,6 +21,7 @@ import { JsonPage } from './pages/JsonPage'
 import { CommandPalette, type Command } from './CommandPalette'
 import { NewTemplateDialog } from './NewTemplateDialog'
 import { MOD, jumpToIssue } from './nav'
+import { HelpDialog } from './HelpDialog'
 import { startAutosave, clearSession } from '../core/session'
 
 const SECTIONS: { id: Section; label: string; icon: typeof MapIcon; key: string }[] = [
@@ -43,6 +44,7 @@ export function App() {
   const [minimal, setMinimal] = useState(false)
   const [palette, setPalette] = useState(false)
   const [newDlg, setNewDlg] = useState(false)
+  const [help, setHelp] = useState(false)
   const [problemsOpen, setProblemsOpen] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const [confirmSave, setConfirmSave] = useState<Issue[] | null>(null)
@@ -91,6 +93,7 @@ export function App() {
       const sec = SECTIONS.find(s => s.key === e.key)
       if (sec) { st.setSection(sec.id); return }
       if (e.key === '\\') { setMinimal(m => !m); return }
+      if (e.key === '?') { setHelp(h => !h); return }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -135,6 +138,7 @@ export function App() {
         onSave={() => requestSave(false)}
         onNew={() => setNewDlg(true)}
         onPalette={() => setPalette(true)}
+        onHelp={() => setHelp(true)}
         onProblems={() => setProblemsOpen(o => !o)}
         theme={theme}
         setTheme={setTheme}
@@ -166,6 +170,7 @@ export function App() {
       {problemsOpen && <ProblemsPanel onClose={() => setProblemsOpen(false)} />}
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}
       {newDlg && <NewTemplateDialog onClose={() => setNewDlg(false)} />}
+      {help && <HelpDialog onClose={() => setHelp(false)} />}
       {confirmSave && (
         <div className="overlay" onMouseDown={() => setConfirmSave(null)}>
           <div className="dialog" role="alertdialog" aria-labelledby="cs-title" onMouseDown={e => e.stopPropagation()}>
@@ -203,7 +208,7 @@ function SectionCount({ id }: { id: Section }) {
   return n ? <span className="count">{n}</span> : null
 }
 
-function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => void; onPalette: () => void; onProblems: () => void; theme: string; setTheme: (t: 'dark' | 'parchment') => void; setMinimal: (f: (m: boolean) => boolean) => void }) {
+function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => void; onPalette: () => void; onHelp: () => void; onProblems: () => void; theme: string; setTheme: (t: 'dark' | 'parchment') => void; setMinimal: (f: (m: boolean) => boolean) => void }) {
   const doc = useEditor(s => s.doc)!
   const fileName = useEditor(s => s.fileName)
   const dirty = useEditor(s => s.dirty)
@@ -212,7 +217,7 @@ function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => vo
   const variant = useEditor(s => s.variant)
   const issues = issuesFor(doc)
   const errors = issues.filter(i => i.level === 'error').length
-  const warns = issues.length - errors
+  const warns = issues.filter(i => i.level === 'warning').length
   return (
     <header className="top">
       <span className="brand">Olden Era <small>·</small> шаблоны</span>
@@ -248,6 +253,7 @@ function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => vo
         {!errors && !warns && <span className="ok">без ошибок</span>}
       </button>
       <button className="btn" onClick={props.onPalette} title="Все команды"><Search aria-hidden /><kbd>{MOD}K</kbd></button>
+      <button className="btn icon" onClick={props.onHelp} title="Справка (?)"><CircleHelp aria-label="Справка" /></button>
       <button className="btn icon" onClick={() => props.setMinimal(m => !m)} title="Скрыть боковые панели ( \\ )"><PanelLeftClose aria-label="Скрыть панели" /></button>
       <button className="btn icon" onClick={() => props.setTheme(props.theme === 'dark' ? 'parchment' : 'dark')} title={props.theme === 'dark' ? 'Светлая тема «Пергамент»' : 'Тёмная тема'}>
         {props.theme === 'dark' ? <Sun aria-label="Светлая тема" /> : <Moon aria-label="Тёмная тема" />}
@@ -266,7 +272,7 @@ function ProblemsPanel({ onClose }: { onClose: () => void }) {
       <div className="bottom-head">
         Проверка шаблона
         <span className="muted" style={{ font: '12px var(--font-ui)' }}>
-          {issues.filter(i => i.level === 'error').length} ошибок, {issues.filter(i => i.level === 'warning').length} предупреждений
+          {issues.filter(i => i.level === 'error').length} ошибок, {issues.filter(i => i.level === 'warning').length} предупреждений, {issues.filter(i => i.level === 'info').length} замечаний
         </span>
         <span className="spacer" />
         <label className="toggle" style={{ font: '12px var(--font-ui)' }}><input type="checkbox" checked={onlyErrors} onChange={e => setOnlyErrors(e.target.checked)} />только ошибки</label>
@@ -278,7 +284,7 @@ function ProblemsPanel({ onClose }: { onClose: () => void }) {
         <ul className="problems">
           {list.map((i, k) => (
             <li key={k} onClick={() => jumpToIssue(i)}>
-              <span className={'lvl ' + i.level}>{i.level === 'error' ? '!' : '•'}</span>
+              <span className={'lvl ' + i.level}>{i.level === 'error' ? '!' : i.level === 'warning' ? '•' : 'i'}</span>
               <span>{i.text}</span>
               {i.variant !== undefined && doc.variants.length > 1 && <span className="where">вариант {i.variant + 1}</span>}
             </li>
@@ -318,8 +324,8 @@ function useCommands(o: {
       { id: 'theme', group: 'Вид', label: 'Переключить тему (тёмная / пергамент)', run: () => o.setTheme(t => (t === 'dark' ? 'parchment' : 'dark')) },
       { id: 'minimal', group: 'Вид', label: 'Скрыть/показать боковые панели', shortcut: '\\', run: () => o.setMinimal(m => !m), needsDoc: true },
       { id: 'fit', group: 'Карта', label: 'Показать всю карту', shortcut: 'F', run: () => { st().setSection('map'); setTimeout(() => window.dispatchEvent(new Event('oe:fit'))) }, needsDoc: true },
-      { id: 'relayout', group: 'Карта', label: 'Расставить зоны автоматически', shortcut: 'L', run: () => import('../core/ops').then(m => m.relayout()), needsDoc: true },
-      { id: 'addzone', group: 'Карта', label: 'Добавить зону', shortcut: 'N', run: () => import('../core/ops').then(m => { const n = m.addZone(); if (n) { st().setSection('map'); st().select({ kind: 'zone', name: n }) } }), needsDoc: true },
+      { id: 'relayout', group: 'Карта', label: 'Расставить зоны автоматически', shortcut: 'L', run: () => relayout(), needsDoc: true },
+      { id: 'addzone', group: 'Карта', label: 'Добавить зону', shortcut: 'N', run: () => { const n = addZone(); if (n) { st().setSection('map'); st().select({ kind: 'zone', name: n }) } }, needsDoc: true },
       { id: 'addvariant', group: 'Карта', label: 'Добавить вариант карты (копия текущего)', run: () => addVariant(st().variant), needsDoc: true },
     ]
     for (const s of SECTIONS) list.push({ id: 'go-' + s.id, group: 'Разделы', label: s.label, shortcut: s.key, run: () => st().setSection(s.id), needsDoc: true })

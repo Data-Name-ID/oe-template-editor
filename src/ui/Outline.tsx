@@ -3,7 +3,7 @@ import { useEditor } from '../core/store'
 import { zoneRole, fmtShort } from '../core/model'
 import { issuesFor } from '../core/validate'
 
-const TYPE_GLYPH: Record<string, string> = { Direct: '—', Default: '–', Portal: '◌', Proximity: '┈', GladiatorArena: '⚔' }
+const TYPE_GLYPH: Record<string, string> = { Direct: '—', Default: '–', Portal: '◌', Proximity: '┈', GladiatorArena: '◆' }
 
 /** Left-dock list of zones and connections of the current variant (map section only). */
 export function Outline() {

@@ -16,7 +16,9 @@ describe('built-in templates round-trip', () => {
     it(f, () => {
       const text = fs.readFileSync(path.join(dir, f), 'utf8')
       const parsed = parseTemplateText(text)
-      const out = serializeTemplate(parsed)
+      // Canonical key order must not change the content.
+      expect(parseTemplateText(serializeTemplate(parsed))).toEqual(parsed)
+      const out = serializeTemplate(parsed, false)
       expect(parseTemplateText(out)).toEqual(parsed)
       // Number formatting (1.0 vs 1) must match the original except in mixed-kind fields.
       const a = squash(text), b = squash(out)

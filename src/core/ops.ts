@@ -168,28 +168,35 @@ function renameConnRefs(rules: Draft<Rule>[] | Draft<Rule> | undefined, old: str
   }
 }
 
-/** Renames a connection and road/rule/placement references to it (variant + shared mandatory content). */
+/**
+ * Renames a connection and every road / placement / rule reference to it. Shared mandatory-content
+ * rules reference connections by name across variants, so the rename applies to every variant that
+ * has a connection with that name (variants are usually copies of each other).
+ */
 export function renameConnection(index: number, neu: string): string | null {
   neu = neu.trim()
   const { doc, variant } = st()
   const old = doc?.variants[variant].connections[index]?.name
   if (!doc || old === undefined || !neu || neu === old) return null
-  if (doc.variants[variant].connections.some(c => c.name === neu)) return `Связь «${neu}» уже есть`
-  // Built-ins sometimes reuse a name; references are only renamed when the name was unique.
+  if (doc.variants.some(v => v.connections.some(c => c.name === neu))) return `Связь «${neu}» уже есть`
+  // Built-ins sometimes reuse a name within a variant; then only this connection is renamed.
   const shared = doc.variants[variant].connections.filter(c => c.name === old).length > 1
-  st().edit(`Переименовать связь ${old} → ${neu}`, d => {
-    const dv = d.variants[variant]
-    dv.connections[index].name = neu
-    if (shared) return
-    for (const z of dv.zones) {
-      for (const r of z.roads ?? []) {
-        for (const s of [r.from, r.to]) if (s?.type === 'Connection') s.args = s.args.map(a => (a === old ? neu : a))
+  const others = doc.variants.filter((v, i) => i !== variant && v.connections.some(c => c.name === old)).length
+  st().edit(`Переименовать связь ${old} → ${neu}${others ? ` (во всех вариантах)` : ''}`, d => {
+    if (shared) { d.variants[variant].connections[index].name = neu; return }
+    for (const dv of d.variants) {
+      if (!dv.connections.some(c => c.name === old)) continue
+      for (const c of dv.connections) if (c.name === old) c.name = neu
+      for (const z of dv.zones) {
+        for (const r of z.roads ?? []) {
+          for (const s of [r.from, r.to]) if (s?.type === 'Connection' && s.args) s.args = s.args.map(a => (a === old ? neu : a))
+        }
+        for (const o of z.mainObjects as Draft<MainObject>[]) {
+          if (o.placement === 'Connection' && o.placementArgs) o.placementArgs = o.placementArgs.map(a => (a === old ? neu : a))
+        }
       }
-      for (const o of z.mainObjects as Draft<MainObject>[]) {
-        if (o.placement === 'Connection' && o.placementArgs) o.placementArgs = o.placementArgs.map(a => (a === old ? neu : a))
-      }
+      for (const c of dv.connections) { renameConnRefs(c.portalPlacementRulesFrom, old, neu); renameConnRefs(c.portalPlacementRulesTo, old, neu) }
     }
-    for (const c of dv.connections) { renameConnRefs(c.portalPlacementRulesFrom, old, neu); renameConnRefs(c.portalPlacementRulesTo, old, neu) }
     for (const set of d.mandatoryContent) for (const item of set.content) renameConnRefs(item.rules as Draft<Rule>[] | undefined, old, neu)
   })
   return null
