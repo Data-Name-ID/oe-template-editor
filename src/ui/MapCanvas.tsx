@@ -395,7 +395,7 @@ function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; met
   const ring = role === 'spawn' && player ? PLAYER_RING[(player - 1) % 8] : undefined
   const lines = wrapName(props.caption || z.name, props.caption ? 9 : 7)
   const longest = Math.max(...lines.map(l => l.length), 1)
-  const fs = Math.max(8, Math.min(r * 0.44, (1.8 * r) / (longest * 0.58)))
+  const fs = Math.max(8, Math.min(r * 0.46, (1.8 * r) / (longest * 0.54)))
   const icon = role === 'spawn' ? 'crown' : towns ? 'town' : outposts ? 'outpost' : props.deadEnd && (z.mandatoryContent?.length ?? 0) > 0 ? 'chest' : null
   const iconY = -r * 0.55
   const textTop = (icon ? r * 0.02 : 0) - ((lines.length - 1) * fs * 1.05) / 2 + fs * 0.35

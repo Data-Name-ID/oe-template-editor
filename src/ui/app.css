@@ -463,3 +463,4 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .canvas .edge-glyph ellipse { fill: var(--canvas); stroke: var(--edge-portal); }
 .canvas .link-preview, .canvas .box-select { stroke: #2f6fae; }
 .canvas .node-name { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0; }
+.canvas .node-name { font-family: 'IBM Plex Sans Condensed', var(--font-ui); font-weight: 700; }
