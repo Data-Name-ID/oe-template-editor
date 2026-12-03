@@ -1,0 +1,3482 @@
+{
+"objects": [
+{
+"id": "mine_gold",
+"label": "Gold Mine",
+"group": "Шахты"
+},
+{
+"id": "mine_wood",
+"label": "Sawmill",
+"group": "Шахты"
+},
+{
+"id": "mine_ore",
+"label": "Ore Mine",
+"group": "Шахты"
+},
+{
+"id": "mine_crystals",
+"label": "Crystal Vein",
+"group": "Шахты"
+},
+{
+"id": "mine_mercury",
+"label": "Mercury Fissure",
+"group": "Шахты"
+},
+{
+"id": "mine_gemstones",
+"label": "Gem Mound",
+"group": "Шахты"
+},
+{
+"id": "alchemy_lab",
+"label": "Alchemical Lab",
+"group": "Шахты"
+},
+{
+"id": "random_hire_1",
+"label": "Random dwelling, tier 1",
+"group": "Жилища"
+},
+{
+"id": "random_hire_2",
+"label": "Random dwelling, tier 2",
+"group": "Жилища"
+},
+{
+"id": "random_hire_3",
+"label": "Random dwelling, tier 3",
+"group": "Жилища"
+},
+{
+"id": "random_hire_4",
+"label": "Random dwelling, tier 4",
+"group": "Жилища"
+},
+{
+"id": "random_hire_5",
+"label": "Random dwelling, tier 5",
+"group": "Жилища"
+},
+{
+"id": "random_hire_6",
+"label": "Random dwelling, tier 6",
+"group": "Жилища"
+},
+{
+"id": "random_hire_7",
+"label": "Random dwelling, tier 7",
+"group": "Жилища"
+},
+{
+"id": "mercenary_guild",
+"label": "Mercenary Guild",
+"group": "Жилища"
+},
+{
+"id": "tavern",
+"label": "Tavern",
+"group": "Жилища"
+},
+{
+"id": "prison",
+"label": "Hero Cage",
+"group": "Жилища"
+},
+{
+"id": "dragon_utopia",
+"label": "Dragon Utopia",
+"group": "Банки ресурсов"
+},
+{
+"id": "unstable_ruins",
+"label": "Overgrown Vori Ruins",
+"group": "Банки ресурсов"
+},
+{
+"id": "research_laboratory",
+"label": "Research Laboratory",
+"group": "Банки ресурсов"
+},
+{
+"id": "troglodyte_throne",
+"label": "Troglodyte Throne",
+"group": "Банки ресурсов"
+},
+{
+"id": "twilight_bloom",
+"label": "Twilight Bloom",
+"group": "Банки ресурсов"
+},
+{
+"id": "black_tower",
+"label": "Black Tower",
+"group": "Банки ресурсов"
+},
+{
+"id": "abandoned_mansion",
+"label": "Abandoned Mansion",
+"group": "Банки ресурсов"
+},
+{
+"id": "mereas_shrine",
+"label": "Mearea's Altar",
+"group": "Банки ресурсов"
+},
+{
+"id": "shady_den",
+"label": "Trophy Hunter's Den",
+"group": "Банки ресурсов"
+},
+{
+"id": "raiders_camp",
+"label": "Raiders' Camp",
+"group": "Банки ресурсов"
+},
+{
+"id": "overgrown_grave",
+"label": "Ancient Crypt",
+"group": "Банки ресурсов"
+},
+{
+"id": "legions_memorial",
+"label": "Legion's Memorial",
+"group": "Банки ресурсов"
+},
+{
+"id": "alvars_eye",
+"label": "Alvar Outpost",
+"group": "Банки ресурсов"
+},
+{
+"id": "cursed_old_house",
+"label": "Cursed Old House",
+"group": "Банки ресурсов"
+},
+{
+"id": "abnormal_structure",
+"label": "Abnormal Structure",
+"group": "Банки ресурсов"
+},
+{
+"id": "prismatic_lair",
+"label": "Prismatic Nest",
+"group": "Банки ресурсов"
+},
+{
+"id": "uncanny_rite",
+"label": "Uncanny Rite",
+"group": "Банки ресурсов"
+},
+{
+"id": "circle_of_life",
+"label": "Circle of Life",
+"group": "Банки ресурсов"
+},
+{
+"id": "iridescent_abbey",
+"label": "Iridescent Abbey",
+"group": "Банки ресурсов"
+},
+{
+"id": "gardener",
+"label": "Magic Garden",
+"group": "Банки ресурсов"
+},
+{
+"id": "windmill",
+"label": "Windmill",
+"group": "Банки ресурсов"
+},
+{
+"id": "village",
+"label": "Village",
+"group": "Банки ресурсов"
+},
+{
+"id": "gingerbread_house",
+"label": "Gingerbread House",
+"group": "Банки ресурсов"
+},
+{
+"id": "peasant_cart",
+"label": "Abandoned Cart",
+"group": "Банки ресурсов"
+},
+{
+"id": "abandoned_corpse",
+"label": "Forgotten Remains",
+"group": "Банки ресурсов"
+},
+{
+"id": "crow_nest",
+"label": "Crow Nest",
+"group": "Банки ресурсов"
+},
+{
+"id": "goblin_cache",
+"label": "Goblin Cache",
+"group": "Банки ресурсов"
+},
+{
+"id": "monty_hall",
+"label": "The Monty Hall",
+"group": "Банки ресурсов"
+},
+{
+"id": "heros_crypt",
+"label": "Tomb of a Nameless Hero",
+"group": "Банки ресурсов"
+},
+{
+"id": "jousting_range",
+"label": "Colosseum (Grass)",
+"group": "Банки существ"
+},
+{
+"id": "unforgotten_grave",
+"label": "Tomb of Vigilance (Deathland)",
+"group": "Банки существ"
+},
+{
+"id": "petrified_memorial",
+"label": "Petrified Memorial (Dirt)",
+"group": "Банки существ"
+},
+{
+"id": "ritual_pyre",
+"label": "Ritual Pyre (Autumn)",
+"group": "Банки существ"
+},
+{
+"id": "boreal_call",
+"label": "Boreal Call (Snow)",
+"group": "Банки существ"
+},
+{
+"id": "the_gorge",
+"label": "Carrion Pile (Lava)",
+"group": "Банки существ"
+},
+{
+"id": "point_of_balance",
+"label": "Point of Balance (Sand)",
+"group": "Банки существ"
+},
+{
+"id": "mana_well",
+"label": "Well",
+"group": "Усиления героя"
+},
+{
+"id": "fountain",
+"label": "Fountain",
+"group": "Усиления героя"
+},
+{
+"id": "fountain_2",
+"label": "Fountain (2nd model)",
+"group": "Усиления героя"
+},
+{
+"id": "stables",
+"label": "Stables",
+"group": "Усиления героя"
+},
+{
+"id": "tear_of_truth",
+"label": "Tear of Truth",
+"group": "Усиления героя"
+},
+{
+"id": "beer_fountain",
+"label": "Beer Fountain",
+"group": "Усиления героя"
+},
+{
+"id": "quixs_path",
+"label": "Quix's Altar",
+"group": "Усиления героя"
+},
+{
+"id": "pile_of_books",
+"label": "Pile of Books",
+"group": "Усиления героя"
+},
+{
+"id": "mysterious_stone",
+"label": "Whispering Stones",
+"group": "Усиления героя"
+},
+{
+"id": "crystal_trail",
+"label": "Dragon Step",
+"group": "Усиления героя"
+},
+{
+"id": "huntsmans_camp",
+"label": "Explorer's Camp",
+"group": "Усиления героя"
+},
+{
+"id": "stinging_sword",
+"label": "Stinging Sword",
+"group": "Навыки и параметры"
+},
+{
+"id": "armory_automaton",
+"label": "Summit Automaton",
+"group": "Навыки и параметры"
+},
+{
+"id": "magic_wheel",
+"label": "Magic Wheel",
+"group": "Навыки и параметры"
+},
+{
+"id": "knowledge_garden",
+"label": "Knowledge Garden",
+"group": "Навыки и параметры"
+},
+{
+"id": "wise_owl",
+"label": "Wise Owl",
+"group": "Навыки и параметры"
+},
+{
+"id": "fort",
+"label": "Pauper Knight Order",
+"group": "Навыки и параметры"
+},
+{
+"id": "orb_observatory",
+"label": "Four Scholars Observatory",
+"group": "Навыки и параметры"
+},
+{
+"id": "university",
+"label": "University",
+"group": "Навыки и параметры"
+},
+{
+"id": "circus",
+"label": "Travelling Circus",
+"group": "Навыки и параметры"
+},
+{
+"id": "infernal_cirque",
+"label": "Infernal Cirque",
+"group": "Навыки и параметры"
+},
+{
+"id": "maze",
+"label": "Living Maze",
+"group": "Навыки и параметры"
+},
+{
+"id": "trial_scales",
+"label": "Scales of Worth",
+"group": "Навыки и параметры"
+},
+{
+"id": "college_of_wonder",
+"label": "Mountain Monastery",
+"group": "Навыки и параметры"
+},
+{
+"id": "learning_stone",
+"label": "Learning Stone",
+"group": "Навыки и параметры"
+},
+{
+"id": "lost_library",
+"label": "Lost Library",
+"group": "Навыки и параметры"
+},
+{
+"id": "tree_of_knowledge",
+"label": "Tree of Knowledge",
+"group": "Навыки и параметры"
+},
+{
+"id": "altar_of_magic_1",
+"label": "Nightshade Shrine",
+"group": "Магия"
+},
+{
+"id": "altar_of_magic_2",
+"label": "Daylight Shrine",
+"group": "Магия"
+},
+{
+"id": "altar_of_magic_3",
+"label": "Arcane Shrine",
+"group": "Магия"
+},
+{
+"id": "altar_of_magic_4",
+"label": "Primal Shrine",
+"group": "Магия"
+},
+{
+"id": "mystical_tower",
+"label": "Altar of Insight",
+"group": "Магия"
+},
+{
+"id": "celestial_sphere",
+"label": "Celestial Spire",
+"group": "Магия"
+},
+{
+"id": "fickle_shrine",
+"label": "Four Scholars Shrine",
+"group": "Магия"
+},
+{
+"id": "sacrificial_shrine",
+"label": "Sacrificial Shrine",
+"group": "Магия"
+},
+{
+"id": "watchtower",
+"label": "Redwood Observatory",
+"group": "Обзор"
+},
+{
+"id": "wind_rose",
+"label": "Wind Rose",
+"group": "Обзор"
+},
+{
+"id": "flattering_mirror",
+"label": "World Mirror",
+"group": "Обзор"
+},
+{
+"id": "insaras_eye",
+"label": "Insara's Eye",
+"group": "Обзор"
+},
+{
+"id": "market",
+"label": "Marketplace",
+"group": "Прочее"
+},
+{
+"id": "forge",
+"label": "Forge of the Second Man",
+"group": "Прочее"
+},
+{
+"id": "arena",
+"label": "Pit of Glory",
+"group": "Прочее"
+},
+{
+"id": "chimerologist",
+"label": "Chimerologist",
+"group": "Прочее"
+},
+{
+"id": "eternal_dragon",
+"label": "Eternal Dragon",
+"group": "Прочее"
+},
+{
+"id": "mirage",
+"label": "Mirage",
+"group": "Прочее"
+},
+{
+"id": "tree_of_abundance",
+"label": "Arborcopia (week of growth in all towns)",
+"group": "Прочее"
+},
+{
+"id": "town_gate",
+"label": "Town Gate",
+"group": "Перемещение"
+},
+{
+"id": "remote_foothold",
+"label": "Remote Foothold",
+"group": "Перемещение"
+},
+{
+"id": "portal",
+"label": "Portal (from Portal connections)",
+"group": "Перемещение"
+},
+{
+"id": "gladiator_spire",
+"label": "Hell Light Spire",
+"group": "Прочее"
+},
+{
+"id": "abandoned_outpost",
+"label": "Abandoned Outpost",
+"group": "Прочее"
+},
+{
+"id": "pandora_box",
+"label": "Pandora's Box",
+"group": "Находки"
+},
+{
+"id": "random_item_common",
+"label": "Random artifact: common",
+"group": "Находки"
+},
+{
+"id": "random_item_rare",
+"label": "Random artifact: rare",
+"group": "Находки"
+},
+{
+"id": "random_item_epic",
+"label": "Random artifact: epic",
+"group": "Находки"
+},
+{
+"id": "random_item_legendary",
+"label": "Random artifact: legendary",
+"group": "Находки"
+},
+{
+"id": "mythic_scroll_box",
+"label": "Mythic Magic Scroll",
+"group": "Находки"
+},
+{
+"id": "scroll_box",
+"label": "Magic Scroll",
+"group": "Находки"
+},
+{
+"id": "enchanted_scroll_box",
+"label": "Enchanted Magic Scroll",
+"group": "Находки"
+},
+{
+"id": "chest",
+"label": "Treasure Chest",
+"group": "Находки"
+},
+{
+"id": "camp_fire",
+"label": "Campfire",
+"group": "Находки"
+}
+],
+"skills": [
+{
+"id": "skill_assault",
+"label": "Offense"
+},
+{
+"id": "skill_battlemage",
+"label": "Battle Magic"
+},
+{
+"id": "skill_diplomacy",
+"label": "Diplomacy"
+},
+{
+"id": "skill_economy",
+"label": "Economy"
+},
+{
+"id": "skill_enlightenment",
+"label": "Insight"
+},
+{
+"id": "skill_first_aid",
+"label": "First Aid"
+},
+{
+"id": "skill_formation",
+"label": "Battlecraft"
+},
+{
+"id": "skill_leadership",
+"label": "Leadership"
+},
+{
+"id": "skill_logistic",
+"label": "Logistics"
+},
+{
+"id": "skill_luck",
+"label": "Luck"
+},
+{
+"id": "skill_magic_day",
+"label": "Daylight Magic"
+},
+{
+"id": "skill_magic_night",
+"label": "Nightshade Magic"
+},
+{
+"id": "skill_magic_primal",
+"label": "Primal Magic"
+},
+{
+"id": "skill_magic_space",
+"label": "Arcane Magic"
+},
+{
+"id": "skill_mastery",
+"label": "Wisdom"
+},
+{
+"id": "skill_protection",
+"label": "Defense"
+},
+{
+"id": "skill_resistance",
+"label": "Resistance"
+},
+{
+"id": "skill_scouting",
+"label": "Scouting"
+},
+{
+"id": "skill_siege",
+"label": "Siegecraft"
+},
+{
+"id": "skill_sorcery",
+"label": "Sorcery"
+},
+{
+"id": "skill_summoner",
+"label": "Summon Avatar"
+},
+{
+"id": "skill_tactics",
+"label": "Tactics"
+},
+{
+"id": "skill_trainer",
+"label": "Recruitment"
+},
+{
+"id": "skill_battle_artistry",
+"label": "Combat"
+},
+{
+"id": "skill_wisdom",
+"label": "Thaumaturgy"
+}
+],
+"heroes": [
+{
+"id": "human_hero_1",
+"label": "Ister",
+"group": "Храм"
+},
+{
+"id": "human_hero_2",
+"label": "Leon Sticky-Fingers",
+"group": "Храм"
+},
+{
+"id": "human_hero_3",
+"label": "John Johnson",
+"group": "Храм"
+},
+{
+"id": "human_hero_4",
+"label": "Kestrel",
+"group": "Храм"
+},
+{
+"id": "human_hero_5",
+"label": "Aeos the Exalted",
+"group": "Храм"
+},
+{
+"id": "human_hero_6",
+"label": "Heretic Avis",
+"group": "Храм"
+},
+{
+"id": "human_hero_7",
+"label": "Keandra",
+"group": "Храм"
+},
+{
+"id": "human_hero_8",
+"label": "Lord Edgar",
+"group": "Храм"
+},
+{
+"id": "human_hero_9",
+"label": "Old Lord Mandall",
+"group": "Храм"
+},
+{
+"id": "human_hero_10",
+"label": "Merry Elias",
+"group": "Храм"
+},
+{
+"id": "human_hero_11",
+"label": "Pip",
+"group": "Храм"
+},
+{
+"id": "human_hero_12",
+"label": "Zenith",
+"group": "Храм"
+},
+{
+"id": "human_hero_13",
+"label": "Lia the Untethered One",
+"group": "Храм"
+},
+{
+"id": "human_hero_14",
+"label": "Julius",
+"group": "Храм"
+},
+{
+"id": "human_hero_15",
+"label": "Vesper",
+"group": "Храм"
+},
+{
+"id": "human_hero_16",
+"label": "Anastasia the Meek",
+"group": "Храм"
+},
+{
+"id": "human_hero_17",
+"label": "Nadir",
+"group": "Храм"
+},
+{
+"id": "human_hero_18",
+"label": "Clarissa",
+"group": "Храм"
+},
+{
+"id": "necro_hero_1",
+"label": "Bulwark",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_2",
+"label": "King-of-Kings",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_3",
+"label": "Onkos",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_4",
+"label": "Kel'Ghul",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_5",
+"label": "Natalida",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_6",
+"label": "Artorius Veritas",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_7",
+"label": "Marl",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_8",
+"label": "Tarius",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_9",
+"label": "Zam",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_10",
+"label": "Mag",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_11",
+"label": "Adahn",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_12",
+"label": "Ethric",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_13",
+"label": "Guildmaster Klastor",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_14",
+"label": "Shadespinner Oona",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_15",
+"label": "Laura",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_16",
+"label": "Lord Rufus",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_17",
+"label": "Funerella",
+"group": "Некрополь"
+},
+{
+"id": "necro_hero_18",
+"label": "Milossa the Golden",
+"group": "Некрополь"
+},
+{
+"id": "nature_hero_1",
+"label": "Eith",
+"group": "Роща"
+},
+{
+"id": "nature_hero_2",
+"label": "Gorel Spearhead",
+"group": "Роща"
+},
+{
+"id": "nature_hero_3",
+"label": "Gingertail",
+"group": "Роща"
+},
+{
+"id": "nature_hero_4",
+"label": "Old Pilgrim",
+"group": "Роща"
+},
+{
+"id": "nature_hero_5",
+"label": "Octavia",
+"group": "Роща"
+},
+{
+"id": "nature_hero_6",
+"label": "Mreowa",
+"group": "Роща"
+},
+{
+"id": "nature_hero_7",
+"label": "Faleor",
+"group": "Роща"
+},
+{
+"id": "nature_hero_8",
+"label": "Alluring Sh'a",
+"group": "Роща"
+},
+{
+"id": "nature_hero_9",
+"label": "Aunt Daliar",
+"group": "Роща"
+},
+{
+"id": "nature_hero_10",
+"label": "Vatawna",
+"group": "Роща"
+},
+{
+"id": "nature_hero_11",
+"label": "Elder Tss'kish",
+"group": "Роща"
+},
+{
+"id": "nature_hero_12",
+"label": "Aeliniel",
+"group": "Роща"
+},
+{
+"id": "nature_hero_13",
+"label": "Glacia",
+"group": "Роща"
+},
+{
+"id": "nature_hero_14",
+"label": "Vim",
+"group": "Роща"
+},
+{
+"id": "nature_hero_15",
+"label": "Halon",
+"group": "Роща"
+},
+{
+"id": "nature_hero_16",
+"label": "Echolily",
+"group": "Роща"
+},
+{
+"id": "nature_hero_17",
+"label": "Sullie",
+"group": "Роща"
+},
+{
+"id": "nature_hero_18",
+"label": "The Minstrel",
+"group": "Роща"
+},
+{
+"id": "dungeon_hero_1",
+"label": "Enatee",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_2",
+"label": "Tellaris the Betrayed",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_3",
+"label": "Stinger",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_4",
+"label": "Kieran",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_5",
+"label": "Mouaren",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_6",
+"label": "Devir, son of Devir",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_7",
+"label": "Creta, daughter of Navarr",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_8",
+"label": "Rhea",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_9",
+"label": "Gleard the Grey",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_10",
+"label": "Kelarr, son of Navarr",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_11",
+"label": "Zakron the Great",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_12",
+"label": "Sister Deira",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_13",
+"label": "Motley",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_14",
+"label": "Ylwari",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_15",
+"label": "Glastor",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_16",
+"label": "Typhona",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_17",
+"label": "Sunny Rauktol",
+"group": "Подземелье"
+},
+{
+"id": "dungeon_hero_18",
+"label": "Lodos",
+"group": "Подземелье"
+},
+{
+"id": "demon_hero_1",
+"label": "Niev",
+"group": "Улей"
+},
+{
+"id": "demon_hero_2",
+"label": "Maelstrom",
+"group": "Улей"
+},
+{
+"id": "demon_hero_3",
+"label": "Nor",
+"group": "Улей"
+},
+{
+"id": "demon_hero_4",
+"label": "Zoran, the Self-Founded",
+"group": "Улей"
+},
+{
+"id": "demon_hero_5",
+"label": "Curson, Duke of Rage",
+"group": "Улей"
+},
+{
+"id": "demon_hero_6",
+"label": "Tavi",
+"group": "Улей"
+},
+{
+"id": "demon_hero_7",
+"label": "Lo",
+"group": "Улей"
+},
+{
+"id": "demon_hero_8",
+"label": "Goldentongue",
+"group": "Улей"
+},
+{
+"id": "demon_hero_9",
+"label": "Abigor, Duke of Battle",
+"group": "Улей"
+},
+{
+"id": "demon_hero_10",
+"label": "Fleu",
+"group": "Улей"
+},
+{
+"id": "demon_hero_11",
+"label": "Xirr",
+"group": "Улей"
+},
+{
+"id": "demon_hero_12",
+"label": "Bathym, Duke of Jewels",
+"group": "Улей"
+},
+{
+"id": "demon_hero_13",
+"label": "Leira",
+"group": "Улей"
+},
+{
+"id": "demon_hero_14",
+"label": "Groo",
+"group": "Улей"
+},
+{
+"id": "demon_hero_15",
+"label": "Mila",
+"group": "Улей"
+},
+{
+"id": "demon_hero_16",
+"label": "Oriax",
+"group": "Улей"
+},
+{
+"id": "demon_hero_17",
+"label": "Khariseth",
+"group": "Улей"
+},
+{
+"id": "demon_hero_18",
+"label": "Pauper",
+"group": "Улей"
+},
+{
+"id": "unfrozen_hero_1",
+"label": "Nihil",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_2",
+"label": "Blackhorn",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_3",
+"label": "Matastala the White",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_4",
+"label": "Jänhei",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_5",
+"label": "Mara Mat'ha",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_6",
+"label": "The Iron Master",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_7",
+"label": "Wal'kha",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_8",
+"label": "Changeling Urgo",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_9",
+"label": "Martyr Tho",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_10",
+"label": "Grellekh the Betrayer",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_11",
+"label": "Icequeen Hel'Ghat",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_12",
+"label": "Kwinri",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_13",
+"label": "The Eye Collective",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_14",
+"label": "Tölketh",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_15",
+"label": "Ulkuth",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_16",
+"label": "Ra'Davok",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_17",
+"label": "Sister Keiri",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_hero_18",
+"label": "Dhüvri",
+"group": "Раскол"
+}
+],
+"spells": [
+{
+"id": "day_2_magic_sharp_edge",
+"label": "Благословение",
+"en": "Blessing",
+"group": "Магия дня",
+"tier": 1
+},
+{
+"id": "day_3_magic_haste",
+"label": "Ускорение",
+"en": "Haste",
+"group": "Магия дня",
+"tier": 1
+},
+{
+"id": "day_1_magic_healing_water",
+"label": "Целебная вода",
+"en": "Healing Water",
+"group": "Магия дня",
+"tier": 1
+},
+{
+"id": "day_5_magic_shorten_shadow",
+"label": "Укоротить тень",
+"en": "Shorten Shadow",
+"group": "Магия дня",
+"tier": 1
+},
+{
+"id": "day_4_magic_favorable_wind",
+"label": "Благоприятный ветер",
+"en": "Favorable Wind",
+"group": "Магия дня",
+"tier": 2
+},
+{
+"id": "day_17_magic_clear_view",
+"label": "Небесное око",
+"en": "From a Bird’s Eye",
+"group": "Магия дня",
+"tier": 2
+},
+{
+"id": "day_7_magic_inner_light",
+"label": "Внутренний свет",
+"en": "Inner Light",
+"group": "Магия дня",
+"tier": 2
+},
+{
+"id": "day_6_magic_cleansing_ray",
+"label": "Ослабляющий луч",
+"en": "Weakening Ray",
+"group": "Магия дня",
+"tier": 2
+},
+{
+"id": "day_9_magic_arinas_hymn",
+"label": "Прикосновение Арины",
+"en": "Arina’s Touch",
+"group": "Магия дня",
+"tier": 3
+},
+{
+"id": "day_11_magic_masterful_parry",
+"label": "Парирование",
+"en": "Riposte",
+"group": "Магия дня",
+"tier": 3
+},
+{
+"id": "day_10_magic_second_song",
+"label": "Прилив сил",
+"en": "Song of Power",
+"group": "Магия дня",
+"tier": 3
+},
+{
+"id": "day_8_magic_taunt",
+"label": "Провокация",
+"en": "Taunt",
+"group": "Магия дня",
+"tier": 3
+},
+{
+"id": "day_18_magic_farsight",
+"label": "Разогнать туман",
+"en": "Clear Fog",
+"group": "Магия дня",
+"tier": 4
+},
+{
+"id": "day_13_magic_holy_arms",
+"label": "Небесные клинки",
+"en": "Heavenly Blades",
+"group": "Магия дня",
+"tier": 4
+},
+{
+"id": "day_12_magic_radiant_armor",
+"label": "Лучезарная броня",
+"en": "Radiant Armor",
+"group": "Магия дня",
+"tier": 4
+},
+{
+"id": "day_14_magic_vengeance",
+"label": "Возмездие",
+"en": "Vengeance",
+"group": "Магия дня",
+"tier": 4
+},
+{
+"id": "day_16_magic_arinas_chosen",
+"label": "Избранник Арины",
+"en": "Arina’s Chosen",
+"group": "Магия дня",
+"tier": 5
+},
+{
+"id": "day_15_magic_judgement",
+"label": "Кара",
+"en": "Judgement",
+"group": "Магия дня",
+"tier": 5
+},
+{
+"id": "neutral_1_magic_back_to_garrison",
+"label": "Back to Foothold!",
+"en": "Back to Foothold!",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "neutral_1_magic_back_to_city",
+"label": "Back to Town!",
+"en": "Back to Town!",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "bonus_magic_kill_summon",
+"label": "Dispel Summon",
+"en": "Dispel Summon",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "night_bonus_magic_1_magic",
+"label": "Dusk Dampening",
+"en": "Dusk Dampening",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "bonus_magic_pure_bolt",
+"label": "Magic Arrow",
+"en": "Magic Arrow",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "neutral_1_magic_mana_restore",
+"label": "Mana Rite",
+"en": "Mana Rite",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "neutral_1_magic_mana_transfer",
+"label": "Mana Transfusion",
+"en": "Mana Transfusion",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "change_use_necromancy",
+"label": "Necromancer Will",
+"en": "Necromancer Will",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "neutral_1_magic_units_replace",
+"label": "Relocation",
+"en": "Relocation",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "primal_bonus_magic_1_magic",
+"label": "Spell Eruption",
+"en": "Spell Eruption",
+"group": "Нейтральная",
+"tier": 1
+},
+{
+"id": "neutral_magic_pocket_dimension",
+"label": "Карманное измерение",
+"en": "Pocket Dimension",
+"group": "Нейтральная",
+"tier": 2
+},
+{
+"id": "neutral_magic_second_sight",
+"label": "Второе дыхание",
+"en": "Second Wind",
+"group": "Нейтральная",
+"tier": 2
+},
+{
+"id": "bonus_magic_astral_summon_1",
+"label": "bonus_magic_astral_summon_1",
+"en": "bonus_magic_astral_summon_1",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_2",
+"label": "bonus_magic_astral_summon_2",
+"en": "bonus_magic_astral_summon_2",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_3",
+"label": "bonus_magic_astral_summon_3",
+"en": "bonus_magic_astral_summon_3",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_4",
+"label": "bonus_magic_astral_summon_4",
+"en": "bonus_magic_astral_summon_4",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_5",
+"label": "bonus_magic_astral_summon_5",
+"en": "bonus_magic_astral_summon_5",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_nature_1",
+"label": "bonus_magic_astral_summon_nature_1",
+"en": "bonus_magic_astral_summon_nature_1",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_nature_2",
+"label": "bonus_magic_astral_summon_nature_2",
+"en": "bonus_magic_astral_summon_nature_2",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_nature_3",
+"label": "bonus_magic_astral_summon_nature_3",
+"en": "bonus_magic_astral_summon_nature_3",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_nature_4",
+"label": "bonus_magic_astral_summon_nature_4",
+"en": "bonus_magic_astral_summon_nature_4",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_nature_5",
+"label": "bonus_magic_astral_summon_nature_5",
+"en": "bonus_magic_astral_summon_nature_5",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_unfrozen_1",
+"label": "bonus_magic_astral_summon_unfrozen_1",
+"en": "bonus_magic_astral_summon_unfrozen_1",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_unfrozen_2",
+"label": "bonus_magic_astral_summon_unfrozen_2",
+"en": "bonus_magic_astral_summon_unfrozen_2",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_unfrozen_3",
+"label": "bonus_magic_astral_summon_unfrozen_3",
+"en": "bonus_magic_astral_summon_unfrozen_3",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_unfrozen_4",
+"label": "bonus_magic_astral_summon_unfrozen_4",
+"en": "bonus_magic_astral_summon_unfrozen_4",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "bonus_magic_astral_summon_unfrozen_5",
+"label": "bonus_magic_astral_summon_unfrozen_5",
+"en": "bonus_magic_astral_summon_unfrozen_5",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "neutral_magic_shadow_form",
+"label": "Полёт теней",
+"en": "Shadowflight",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "neutral_magic_town_portal",
+"label": "Портал в город",
+"en": "Town Portal",
+"group": "Нейтральная",
+"tier": 3
+},
+{
+"id": "neutral_magic_dimension_door",
+"label": "Дверь измерений",
+"en": "Dimension Door",
+"group": "Нейтральная",
+"tier": 4
+},
+{
+"id": "neutral_magic_light_gate",
+"label": "Врата света",
+"en": "Gate of Light",
+"group": "Нейтральная",
+"tier": 4
+},
+{
+"id": "night_4_magic_despair",
+"label": "Отчаяние",
+"en": "Despair",
+"group": "Магия ночи",
+"tier": 1
+},
+{
+"id": "night_3_magic_enlarge_shadow",
+"label": "Удлинить тень",
+"en": "Enlarge Shadow",
+"group": "Магия ночи",
+"tier": 1
+},
+{
+"id": "night_7_magic_fatal_decay",
+"label": "Разложение",
+"en": "Fatal Decay",
+"group": "Магия ночи",
+"tier": 1
+},
+{
+"id": "night_1_magic_unnatural_calm",
+"label": "Странный покой",
+"en": "Unnatural Calm",
+"group": "Магия ночи",
+"tier": 1
+},
+{
+"id": "night_17_magic_read_minds",
+"label": "Чтение мыслей",
+"en": "Read Minds",
+"group": "Магия ночи",
+"tier": 2
+},
+{
+"id": "night_5_magic_shade_cloak",
+"label": "Покров тьмы",
+"en": "Shade Cloak",
+"group": "Магия ночи",
+"tier": 2
+},
+{
+"id": "night_6_magic_deaths_grip",
+"label": "Хватка теней",
+"en": "Umbral Grip",
+"group": "Магия ночи",
+"tier": 2
+},
+{
+"id": "night_2_magic_web",
+"label": "Паутина",
+"en": "Web",
+"group": "Магия ночи",
+"tier": 2
+},
+{
+"id": "night_18_magic_nairas_veil",
+"label": "Вуаль Наиры",
+"en": "Naira’s Veil",
+"group": "Магия ночи",
+"tier": 3
+},
+{
+"id": "night_10_magic_silence",
+"label": "Немота",
+"en": "Silence",
+"group": "Магия ночи",
+"tier": 3
+},
+{
+"id": "night_8_magic_sleep",
+"label": "Сон",
+"en": "Sleep",
+"group": "Магия ночи",
+"tier": 3
+},
+{
+"id": "night_9_magic_twilight",
+"label": "Сумерки",
+"en": "Twilight",
+"group": "Магия ночи",
+"tier": 3
+},
+{
+"id": "night_13_magic_berserker",
+"label": "Берсерк",
+"en": "Berserk",
+"group": "Магия ночи",
+"tier": 4
+},
+{
+"id": "night_12_magic_summon_starchild",
+"label": "Призыв детей звёзд",
+"en": "Summon Starchild",
+"group": "Магия ночи",
+"tier": 4
+},
+{
+"id": "night_11_magic_vulnerability",
+"label": "Уязвимость",
+"en": "Vulnerability",
+"group": "Магия ночи",
+"tier": 4
+},
+{
+"id": "night_15_magic_deaths_call",
+"label": "Удар милосердия",
+"en": "Coup de Grâce",
+"group": "Магия ночи",
+"tier": 5
+},
+{
+"id": "night_14_magic_nairas_kiss",
+"label": "Поцелуй Наиры",
+"en": "Naira’s Kiss",
+"group": "Магия ночи",
+"tier": 5
+},
+{
+"id": "night_16_magic_shadow_army",
+"label": "Армия теней",
+"en": "Shadow Army",
+"group": "Магия ночи",
+"tier": 5
+},
+{
+"id": "primal_17_magic_groundsight",
+"label": "Просмотр земли",
+"en": "Groundsight",
+"group": "Первородная магия",
+"tier": 1
+},
+{
+"id": "primal_1_magic_thunderbolt",
+"label": "Молния",
+"en": "Lightning Bolt",
+"group": "Первородная магия",
+"tier": 1
+},
+{
+"id": "primal_2_magic_thick_hide",
+"label": "Толстая шкура",
+"en": "Thick Hide",
+"group": "Первородная магия",
+"tier": 1
+},
+{
+"id": "primal_5_magic_crystal_crown",
+"label": "Кристальная корона",
+"en": "Crystal Crown",
+"group": "Первородная магия",
+"tier": 2
+},
+{
+"id": "primal_4_magic_fire_globe",
+"label": "Огненный шар",
+"en": "Fireball",
+"group": "Первородная магия",
+"tier": 2
+},
+{
+"id": "primal_6_magic_ice_bolt",
+"label": "Ледяная стрела",
+"en": "Ice Bolt",
+"group": "Первородная магия",
+"tier": 2
+},
+{
+"id": "primal_3_magic_wean",
+"label": "Изгнание",
+"en": "Wean",
+"group": "Первородная магия",
+"tier": 2
+},
+{
+"id": "primal_8_magic_cave_in",
+"label": "Завал",
+"en": "Cave In",
+"group": "Первородная магия",
+"tier": 3
+},
+{
+"id": "primal_9_magic_earths_rage",
+"label": "Гнев земли",
+"en": "Earth’s Rage",
+"group": "Первородная магия",
+"tier": 3
+},
+{
+"id": "primal_7_magic_wall_of_flame",
+"label": "Стена огня",
+"en": "Firewall",
+"group": "Первородная магия",
+"tier": 3
+},
+{
+"id": "primal_16_magic_stone_fangs",
+"label": "Каменные клыки",
+"en": "Stone Fangs",
+"group": "Первородная магия",
+"tier": 3
+},
+{
+"id": "primal_10_magic_primordial_purity",
+"label": "Антимагия",
+"en": "Anti‑Magic",
+"group": "Первородная магия",
+"tier": 4
+},
+{
+"id": "primal_12_magic_chain_lightning",
+"label": "Цепная молния",
+"en": "Chain Lightning",
+"group": "Первородная магия",
+"tier": 4
+},
+{
+"id": "primal_13_magic_avalanche",
+"label": "Кольцо холода",
+"en": "Circle of Winter",
+"group": "Первородная магия",
+"tier": 4
+},
+{
+"id": "primal_18_magic_primordial_chaos",
+"label": "Первозданный хаос",
+"en": "Primordial Chaos",
+"group": "Первородная магия",
+"tier": 4
+},
+{
+"id": "primal_11_magic_armageddon",
+"label": "Армагеддон",
+"en": "Armageddon",
+"group": "Первородная магия",
+"tier": 5
+},
+{
+"id": "primal_14_magic_hksmillas_rampage",
+"label": "Ярость Кшмильи",
+"en": "Hksmilla’s Rampage",
+"group": "Первородная магия",
+"tier": 5
+},
+{
+"id": "primal_15_magic_summon_primal_remnant",
+"label": "Призыв первородных существ",
+"en": "Summon Primal Remnant",
+"group": "Первородная магия",
+"tier": 5
+},
+{
+"id": "space_1_magic_early_start",
+"label": "Ранний старт",
+"en": "Early Start",
+"group": "Арканная магия",
+"tier": 1
+},
+{
+"id": "space_3_magic_energyze",
+"label": "Подзарядка",
+"en": "Energize",
+"group": "Арканная магия",
+"tier": 1
+},
+{
+"id": "space_11_magic_decimate",
+"label": "Гильотина",
+"en": "Guillotine",
+"group": "Арканная магия",
+"tier": 1
+},
+{
+"id": "space_4_magic_optical_illusion",
+"label": "Оптическая иллюзия",
+"en": "Optical Illusion",
+"group": "Арканная магия",
+"tier": 1
+},
+{
+"id": "space_6_magic_blink",
+"label": "Скачок",
+"en": "Blink",
+"group": "Арканная магия",
+"tier": 2
+},
+{
+"id": "space_8_magic_carapace",
+"label": "Панцирь",
+"en": "Carapace",
+"group": "Арканная магия",
+"tier": 2
+},
+{
+"id": "space_2_magic_energy_explosion",
+"label": "Взрыв магии",
+"en": "Energy Explosion",
+"group": "Арканная магия",
+"tier": 2
+},
+{
+"id": "space_17_magic_reinforcements",
+"label": "Подкрепление",
+"en": "Reinforcements",
+"group": "Арканная магия",
+"tier": 2
+},
+{
+"id": "space_18_magic_assemble",
+"label": "Общий сбор!",
+"en": "Assemble!",
+"group": "Арканная магия",
+"tier": 3
+},
+{
+"id": "space_9_magic_impending_fate",
+"label": "Неотвратимость",
+"en": "Impending Fate",
+"group": "Арканная магия",
+"tier": 3
+},
+{
+"id": "space_7_magic_shackles",
+"label": "Оковы",
+"en": "Shackles",
+"group": "Арканная магия",
+"tier": 3
+},
+{
+"id": "space_5_magic_trap_jaws",
+"label": "Темпоральные сферы",
+"en": "Temporal Spheres",
+"group": "Арканная магия",
+"tier": 3
+},
+{
+"id": "space_10_magic_mirror_copy",
+"label": "Зеркальная копия",
+"en": "Mirror Copy",
+"group": "Арканная магия",
+"tier": 4
+},
+{
+"id": "space_12_magic_rewind",
+"label": "Перемотка жизни",
+"en": "Rewind Life",
+"group": "Арканная магия",
+"tier": 4
+},
+{
+"id": "space_15_magic_trap_snare",
+"label": "Пространственные силки",
+"en": "Spatial Snare",
+"group": "Арканная магия",
+"tier": 4
+},
+{
+"id": "space_13_magic_black_hole",
+"label": "Чёрная дыра",
+"en": "Black Hole",
+"group": "Арканная магия",
+"tier": 5
+},
+{
+"id": "space_14_magic_doreaths_tide",
+"label": "Волна Дореата",
+"en": "Doreath’s Tide",
+"group": "Арканная магия",
+"tier": 5
+},
+{
+"id": "space_16_magic_reality_distortion",
+"label": "Искажение реальности",
+"en": "Reality Distortion",
+"group": "Арканная магия",
+"tier": 5
+}
+],
+"artifacts": [
+{
+"id": "pole_star_artifact",
+"label": "Путеводная звезда"
+},
+{
+"id": "seven_league_boots_artifact",
+"label": "Сапоги-скороходы"
+},
+{
+"id": "swamp_boots_artifact",
+"label": "Болотники"
+},
+{
+"id": "warlord_boots_artifact",
+"label": "Сапоги воеводы"
+},
+{
+"id": "magic_key_ring_artifact",
+"label": "Связка зачарованных ключей"
+},
+{
+"id": "legions_step_artifact",
+"label": "Нога Легиона"
+},
+{
+"id": "fallen_angel_wings_artifact",
+"label": "Крылья падшего ангела"
+},
+{
+"id": "banner_of_four_winds_artifact",
+"label": "Стяг шести ветров"
+},
+{
+"id": "spyglass_artifact",
+"label": "Подзорная труба"
+},
+{
+"id": "voodoosh_doll_artifact",
+"label": "Кукла вуду"
+},
+{
+"id": "flag_of_truce_artifact",
+"label": "Белый флаг"
+},
+{
+"id": "ring_of_neutrality_artifact",
+"label": "Кольцо нейтралитета"
+},
+{
+"id": "shackles_of_war_artifact",
+"label": "Оковы войны"
+},
+{
+"id": "ogres_club_of_havoc_artifact",
+"label": "Карающая дубина огра"
+},
+{
+"id": "tarq_of_the_rampaging_ogre_artifact",
+"label": "Щит яростного огра"
+},
+{
+"id": "tunic_of_the_cyclops_king_artifact",
+"label": "Доспех короля циклопов"
+},
+{
+"id": "garotte_artifact",
+"label": "Удавка"
+},
+{
+"id": "hourglass_of_protection_artifact",
+"label": "Часы морских пучин"
+},
+{
+"id": "shoddy_shield_artifact",
+"label": "Хлипкий щит"
+},
+{
+"id": "eagle_armor_artifact",
+"label": "Нагрудник орла"
+},
+{
+"id": "chain_mail_artifact",
+"label": "Кольчуга"
+},
+{
+"id": "head_torch_artifact",
+"label": "Шахтёрский фонарь"
+},
+{
+"id": "fine_wand_artifact",
+"label": "Волшебная палочка"
+},
+{
+"id": "lords_ring_artifact",
+"label": "Кольцо лорда"
+},
+{
+"id": "catechism_of_night_magic_artifact",
+"label": "Фолиант магии ночи"
+},
+{
+"id": "catechism_of_daylight_magic_artifact",
+"label": "Фолиант магии дня"
+},
+{
+"id": "catechism_of_spacetime_magic_artifact",
+"label": "Фолиант арканной магии"
+},
+{
+"id": "catechism_of_primal_magic_artifact",
+"label": "Фолиант первородной магии"
+},
+{
+"id": "spellbinders_hat_artifact",
+"label": "Шляпа волшебника"
+},
+{
+"id": "spells_in_a_bottle_artifact",
+"label": "Заклинания в бутыльках"
+},
+{
+"id": "orb_of_inhibition_artifact",
+"label": "Сфера запретов"
+},
+{
+"id": "orb_of_destruction_artifact",
+"label": "Сфера разрушения"
+},
+{
+"id": "seal_of_silence_artifact",
+"label": "Печатка молчания"
+},
+{
+"id": "crown_of_the_supreme_magi_artifact",
+"label": "Корона великих магов"
+},
+{
+"id": "clothes_of_enlightenment_artifact",
+"label": "Одежды просвещённости"
+},
+{
+"id": "cards_deck_artifact",
+"label": "Колода заклинаний"
+},
+{
+"id": "runestone_shards_artifact",
+"label": "Осколки рун"
+},
+{
+"id": "golden_goose_egg_artifact",
+"label": "Яйцо золотого гуся"
+},
+{
+"id": "tactical_guide_artifact",
+"label": "Руководство по тактике"
+},
+{
+"id": "endless_bag_artifact",
+"label": "Бездонная сумка"
+},
+{
+"id": "soulless_sash_artifact",
+"label": "Бездушный пояс"
+},
+{
+"id": "monster_head_artifact",
+"label": "Голова чудовища"
+},
+{
+"id": "omencaller_artifact",
+"label": "Талисман на несчастье"
+},
+{
+"id": "sixth_finger_artifact",
+"label": "Шестой палец"
+},
+{
+"id": "soulscaller_ring_artifact",
+"label": "Кольцо душ"
+},
+{
+"id": "chain_link_artifact",
+"label": "Звено цепи"
+},
+{
+"id": "demonic_heart_artifact",
+"label": "Демоническое сердце"
+},
+{
+"id": "two_faced_mask_artifact",
+"label": "Маска двуликого"
+},
+{
+"id": "ancient_idol_artifact",
+"label": "Древний идол"
+},
+{
+"id": "excalibur_artifact",
+"label": "Экскалибур"
+},
+{
+"id": "caduceus_artifact",
+"label": "Кадуцей"
+},
+{
+"id": "resonant_sphere_orb_of_twilight_artifact",
+"label": "Сумеречная сфера"
+},
+{
+"id": "resonant_sphere_orb_of_daylight_artifact",
+"label": "Рассветная сфера"
+},
+{
+"id": "resonant_sphere_orb_of_eternity_artifact",
+"label": "Сфера вечности"
+},
+{
+"id": "resonant_sphere_primal_orb_artifact",
+"label": "Первородная сфера"
+},
+{
+"id": "tranquility_brightmind_tiara_artifact",
+"label": "Зеркальная тиара"
+},
+{
+"id": "tranquility_magic_mirror_artifact",
+"label": "Зачарованное зеркальце"
+},
+{
+"id": "tranquility_ring_of_serenity_artifact",
+"label": "Осколок безмятежности"
+},
+{
+"id": "shamaniac_soul_shaman_staff_artifact",
+"label": "Посох шамана"
+},
+{
+"id": "shamaniac_soul_iridescent_cloak_artifact",
+"label": "Пёстрая мантия"
+},
+{
+"id": "shamaniac_soul_gemwood_mask_artifact",
+"label": "Маска сирина"
+},
+{
+"id": "shamaniac_soul_clutching_ring_artifact",
+"label": "Хваткое кольцо"
+},
+{
+"id": "knights_honor_drums_of_war_artifact",
+"label": "Барабан войны"
+},
+{
+"id": "knights_honor_lance_artifact",
+"label": "Пика"
+},
+{
+"id": "knights_honor_misericorde_artifact",
+"label": "Мизерикорд"
+},
+{
+"id": "knights_honor_plate_armor_artifact",
+"label": "Латный доспех"
+},
+{
+"id": "knights_honor_armet_artifact",
+"label": "Армет"
+},
+{
+"id": "ukhtabar_seal_ukh_seal_artifact",
+"label": "Печать «Укх»"
+},
+{
+"id": "ukhtabar_seal_tabar_seal_artifact",
+"label": "Перстень-печатка «Табар»"
+},
+{
+"id": "milos_curse_golden_pig_artifact",
+"label": "Золотая свинья"
+},
+{
+"id": "milos_curse_golden_moth_artifact",
+"label": "Золотой мотылёк"
+},
+{
+"id": "milos_curse_skull_of_milos_artifact",
+"label": "Череп Милоса"
+},
+{
+"id": "paupers_glory_wooden_ring_artifact",
+"label": "Деревянное кольцо"
+},
+{
+"id": "paupers_glory_straw_hat_artifact",
+"label": "Соломенная шляпа"
+},
+{
+"id": "paupers_glory_rope_belt_artifact",
+"label": "Пояс из верёвки"
+},
+{
+"id": "paupers_glory_rags_artifact",
+"label": "Лохмотья"
+},
+{
+"id": "paupers_glory_dumb_club_artifact",
+"label": "Добротный лещ"
+},
+{
+"id": "paupers_glory_last_coin_artifact",
+"label": "Последняя монетка"
+},
+{
+"id": "angelic_alliance_sword_of_judgement_artifact",
+"label": "Меч правосудия"
+},
+{
+"id": "angelic_alliance_celestial_sash_of_bliss_artifact",
+"label": "Пояс небесной благодати"
+},
+{
+"id": "angelic_alliance_lions_shield_of_courage_artifact",
+"label": "Щит львиной храбрости"
+},
+{
+"id": "angelic_alliance_armor_of_wonder_artifact",
+"label": "Дивный доспех"
+},
+{
+"id": "angelic_alliance_helm_of_heavenly_enlightenment_artifact",
+"label": "Шлем небесного просветления"
+},
+{
+"id": "angelic_alliance_sandals_of_the_saint_artifact",
+"label": "Сандалии святого"
+},
+{
+"id": "gifts_of_dwarven_lords_automated_antimagic_shield_artifact",
+"label": "Антимагический щит"
+},
+{
+"id": "gifts_of_dwarven_lords_protective_belt_artifact",
+"label": "Защитный пояс"
+},
+{
+"id": "gifts_of_dwarven_lords_crimson_resonance_controller_artifact",
+"label": "Алый контроллер резонанса"
+},
+{
+"id": "gifts_of_dwarven_lords_emerald_resonance_controller_artifact",
+"label": "Изумрудный контроллер резонанса"
+},
+{
+"id": "elixir_of_life_flask_of_oblivion_artifact",
+"label": "Фляга забвения"
+},
+{
+"id": "elixir_of_life_lifeblood_fairy_artifact",
+"label": "Кровавая фея"
+},
+{
+"id": "elixir_of_life_ring_of_life_artifact",
+"label": "Кольцо жизни"
+},
+{
+"id": "shadow_of_death_cursed_armor_artifact",
+"label": "Рёбра"
+},
+{
+"id": "shadow_of_death_bone_boots_artifact",
+"label": "Костяные сапоги"
+},
+{
+"id": "shadow_of_death_second_shade_artifact",
+"label": "Вторая тень"
+},
+{
+"id": "shadow_of_death_dark_hatchet_artifact",
+"label": "Секира тьмы"
+},
+{
+"id": "wanderers_way_boots_of_travel_artifact",
+"label": "Походные сапоги"
+},
+{
+"id": "wanderers_way_backpack_artifact",
+"label": "Рюкзак"
+},
+{
+"id": "living_arrows_shroomwood_bow_artifact",
+"label": "Лук из грибодрева"
+},
+{
+"id": "living_arrows_light_and_shade_cloak_artifact",
+"label": "Накидка светотени"
+},
+{
+"id": "living_arrows_quivering_quiver_artifact",
+"label": "Чуткий колчан"
+},
+{
+"id": "duelists_pride_rapier_artifact",
+"label": "Рапира"
+},
+{
+"id": "duelists_pride_buckler_artifact",
+"label": "Баклер"
+},
+{
+"id": "duelists_pride_brass_knuckles_artifact",
+"label": "Кастет"
+},
+{
+"id": "ethereal_knowledge_glass_dagger_artifact",
+"label": "Кинжал-полумесяц"
+},
+{
+"id": "ethereal_knowledge_mirror_shoes_artifact",
+"label": "Волшебные туфельки"
+},
+{
+"id": "ethereal_knowledge_vortex_dress_artifact",
+"label": "Спиральная мантия"
+},
+{
+"id": "ethereal_knowledge_third_eye_artifact",
+"label": "Семь глаз"
+},
+{
+"id": "inner_song_music_sheet_artifact",
+"label": "Нотный лист"
+},
+{
+"id": "inner_song_singing_pan_pipe_artifact",
+"label": "Певучая свирель"
+},
+{
+"id": "inner_song_fancy_mask_artifact",
+"label": "Карнавальная маска"
+},
+{
+"id": "power_of_the_dragon_father_red_dragon_flame_tongue_artifact",
+"label": "Огненное жало красного дракона"
+},
+{
+"id": "power_of_the_dragon_father_dragon_scale_shield_artifact",
+"label": "Щит из чешуи дракона"
+},
+{
+"id": "power_of_the_dragon_father_dragon_scale_armor_artifact",
+"label": "Доспех из чешуи дракона"
+},
+{
+"id": "power_of_the_dragon_father_dragon_crest_artifact",
+"label": "Корона из зубов дракона"
+},
+{
+"id": "power_of_the_dragon_father_dragonbone_greaves_artifact",
+"label": "Поножи из драконьих костей"
+},
+{
+"id": "power_of_the_dragon_father_slithering_sash_artifact",
+"label": "Пояс-полоз"
+},
+{
+"id": "power_of_the_dragon_father_dragon_wing_artifact",
+"label": "Плащ из крыльев дракона"
+},
+{
+"id": "power_of_the_dragon_father_piercing_eye_of_a_dragon_artifact",
+"label": "Неподвижный глаз дракона"
+},
+{
+"id": "beelzebubs_blessing_demon_claw_artifact",
+"label": "Коготь демона"
+},
+{
+"id": "beelzebubs_blessing_chitinous_shield_artifact",
+"label": "Хитиновый щит"
+},
+{
+"id": "beelzebubs_blessing_heartbeat_artifact",
+"label": "Сердцебиение"
+},
+{
+"id": "beelzebubs_blessing_demon_crest_artifact",
+"label": "Благословение Вельзевула"
+},
+{
+"id": "boreolos_hand_artifact",
+"label": "Лапа Бореолоса"
+},
+{
+"id": "boreolos_foot_artifact",
+"label": "Хвост Бореолоса"
+},
+{
+"id": "boreolos_heart_artifact",
+"label": "Сердце Бореолоса"
+},
+{
+"id": "boreolos_head_artifact",
+"label": "Голова Бореолоса"
+},
+{
+"id": "holy_sigil_of_roph_artifact",
+"label": "Святой знак Рофа"
+},
+{
+"id": "holy_sigil_of_eridore_artifact",
+"label": "Святой знак Эридорэ"
+},
+{
+"id": "holy_sigil_of_mearea_artifact",
+"label": "Святой знак Меарии"
+},
+{
+"id": "holy_sigil_of_insara_artifact",
+"label": "Святой знак Инсары"
+},
+{
+"id": "holy_sigil_of_quix_artifact",
+"label": "Святой знак Кииха"
+},
+{
+"id": "holy_sigil_of_the_seven_magi_artifact",
+"label": "Святой знак семи волхвов"
+},
+{
+"id": "holy_sigil_of_the_second_man_artifact",
+"label": "Святой знак Второго человека"
+},
+{
+"id": "holy_sigil_of_uurdt_artifact",
+"label": "Святой знак Уурдта"
+},
+{
+"id": "rule_of_shadow_liquid_silence_artifact",
+"label": "Молчание в бутылке"
+},
+{
+"id": "rule_of_shadow_the_truthmaker_artifact",
+"label": "Создатель правды"
+},
+{
+"id": "rule_of_shadow_the_truthseeker_artifact",
+"label": "Искатель правды"
+},
+{
+"id": "rule_of_shadow_nostrias_gaze_artifact",
+"label": "Слово Амельхии"
+},
+{
+"id": "ambassadors_word_diplomatic_gifts_artifact",
+"label": "Дипломатические дары"
+},
+{
+"id": "ambassadors_word_ambassadors_sash_artifact",
+"label": "Лента дипломата"
+},
+{
+"id": "warriors_strength_warriors_belt_artifact",
+"label": "Пояс воителя"
+},
+{
+"id": "warriors_strength_warriors_oberegus_artifact",
+"label": "Оберег воителя"
+},
+{
+"id": "keepers_fortitude_keepers_ring_artifact",
+"label": "Кольцо хранителя"
+},
+{
+"id": "keepers_fortitude_keepers_oberegus_artifact",
+"label": "Оберег хранителя"
+},
+{
+"id": "wizards_might_wizards_cloak_artifact",
+"label": "Мантия волшебника"
+},
+{
+"id": "wizards_might_wizards_oberegus_artifact",
+"label": "Оберег волшебника"
+},
+{
+"id": "scholars_wisdom_scholars_tiara_artifact",
+"label": "Диадема учёного"
+},
+{
+"id": "scholars_wisdom_scholars_oberegus_artifact",
+"label": "Оберег учёного"
+}
+],
+"units": [
+{
+"id": "esquire",
+"label": "esquire",
+"group": "Храм"
+},
+{
+"id": "esquire_upg",
+"label": "esquire_upg",
+"group": "Храм"
+},
+{
+"id": "esquire_upg_alt",
+"label": "esquire_upg_alt",
+"group": "Храм"
+},
+{
+"id": "crossbowman",
+"label": "crossbowman",
+"group": "Храм"
+},
+{
+"id": "crossbowman_upg",
+"label": "crossbowman_upg",
+"group": "Храм"
+},
+{
+"id": "crossbowman_upg_alt",
+"label": "crossbowman_upg_alt",
+"group": "Храм"
+},
+{
+"id": "griffin",
+"label": "griffin",
+"group": "Храм"
+},
+{
+"id": "griffin_upg",
+"label": "griffin_upg",
+"group": "Храм"
+},
+{
+"id": "griffin_upg_alt",
+"label": "griffin_upg_alt",
+"group": "Храм"
+},
+{
+"id": "lightweaver",
+"label": "lightweaver",
+"group": "Храм"
+},
+{
+"id": "lightweaver_upg",
+"label": "lightweaver_upg",
+"group": "Храм"
+},
+{
+"id": "lightweaver_upg_alt",
+"label": "lightweaver_upg_alt",
+"group": "Храм"
+},
+{
+"id": "sunlight_cavalry",
+"label": "sunlight_cavalry",
+"group": "Храм"
+},
+{
+"id": "sunlight_cavalry_upg",
+"label": "sunlight_cavalry_upg",
+"group": "Храм"
+},
+{
+"id": "sunlight_cavalry_upg_alt",
+"label": "sunlight_cavalry_upg_alt",
+"group": "Храм"
+},
+{
+"id": "inquisitor",
+"label": "inquisitor",
+"group": "Храм"
+},
+{
+"id": "inquisitor_upg",
+"label": "inquisitor_upg",
+"group": "Храм"
+},
+{
+"id": "inquisitor_upg_alt",
+"label": "inquisitor_upg_alt",
+"group": "Храм"
+},
+{
+"id": "angel",
+"label": "angel",
+"group": "Храм"
+},
+{
+"id": "angel_upg",
+"label": "angel_upg",
+"group": "Храм"
+},
+{
+"id": "angel_upg_alt",
+"label": "angel_upg_alt",
+"group": "Храм"
+},
+{
+"id": "skeleton",
+"label": "skeleton",
+"group": "Некрополь"
+},
+{
+"id": "skeleton_upg",
+"label": "skeleton_upg",
+"group": "Некрополь"
+},
+{
+"id": "skeleton_upg_alt",
+"label": "skeleton_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "flicker",
+"label": "flicker",
+"group": "Некрополь"
+},
+{
+"id": "flicker_upg",
+"label": "flicker_upg",
+"group": "Некрополь"
+},
+{
+"id": "flicker_upg_alt",
+"label": "flicker_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "pet",
+"label": "pet",
+"group": "Некрополь"
+},
+{
+"id": "pet_upg",
+"label": "pet_upg",
+"group": "Некрополь"
+},
+{
+"id": "pet_upg_alt",
+"label": "pet_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "graverobber",
+"label": "graverobber",
+"group": "Некрополь"
+},
+{
+"id": "graverobber_upg",
+"label": "graverobber_upg",
+"group": "Некрополь"
+},
+{
+"id": "graverobber_upg_alt",
+"label": "graverobber_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "lich",
+"label": "lich",
+"group": "Некрополь"
+},
+{
+"id": "lich_upg",
+"label": "lich_upg",
+"group": "Некрополь"
+},
+{
+"id": "lich_upg_alt",
+"label": "lich_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "avatar_of_war",
+"label": "avatar_of_war",
+"group": "Некрополь"
+},
+{
+"id": "avatar_of_war_upg",
+"label": "avatar_of_war_upg",
+"group": "Некрополь"
+},
+{
+"id": "avatar_of_war_upg_alt",
+"label": "avatar_of_war_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "vampire",
+"label": "vampire",
+"group": "Некрополь"
+},
+{
+"id": "vampire_upg",
+"label": "vampire_upg",
+"group": "Некрополь"
+},
+{
+"id": "vampire_upg_alt",
+"label": "vampire_upg_alt",
+"group": "Некрополь"
+},
+{
+"id": "trogl",
+"label": "trogl",
+"group": "Подземелье"
+},
+{
+"id": "trogl_upg",
+"label": "trogl_upg",
+"group": "Подземелье"
+},
+{
+"id": "trogl_upg_alt",
+"label": "trogl_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "assassin",
+"label": "assassin",
+"group": "Подземелье"
+},
+{
+"id": "assassin_upg",
+"label": "assassin_upg",
+"group": "Подземелье"
+},
+{
+"id": "assassin_upg_alt",
+"label": "assassin_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "blade_dancer",
+"label": "blade_dancer",
+"group": "Подземелье"
+},
+{
+"id": "blade_dancer_upg",
+"label": "blade_dancer_upg",
+"group": "Подземелье"
+},
+{
+"id": "blade_dancer_upg_alt",
+"label": "blade_dancer_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "minos",
+"label": "minos",
+"group": "Подземелье"
+},
+{
+"id": "minos_upg",
+"label": "minos_upg",
+"group": "Подземелье"
+},
+{
+"id": "minos_upg_alt",
+"label": "minos_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "medusa",
+"label": "medusa",
+"group": "Подземелье"
+},
+{
+"id": "medusa_upg",
+"label": "medusa_upg",
+"group": "Подземелье"
+},
+{
+"id": "medusa_upg_alt",
+"label": "medusa_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "hydra",
+"label": "hydra",
+"group": "Подземелье"
+},
+{
+"id": "hydra_upg",
+"label": "hydra_upg",
+"group": "Подземелье"
+},
+{
+"id": "hydra_upg_alt",
+"label": "hydra_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "black_dragon",
+"label": "black_dragon",
+"group": "Подземелье"
+},
+{
+"id": "black_dragon_upg",
+"label": "black_dragon_upg",
+"group": "Подземелье"
+},
+{
+"id": "black_dragon_upg_alt",
+"label": "black_dragon_upg_alt",
+"group": "Подземелье"
+},
+{
+"id": "lesser_eldritch",
+"label": "lesser_eldritch",
+"group": "Раскол"
+},
+{
+"id": "lesser_eldritch_upg",
+"label": "lesser_eldritch_upg",
+"group": "Раскол"
+},
+{
+"id": "lesser_eldritch_upg_alt",
+"label": "lesser_eldritch_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_cultist",
+"label": "unfrozen_cultist",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_cultist_upg",
+"label": "unfrozen_cultist_upg",
+"group": "Раскол"
+},
+{
+"id": "unfrozen_cultist_upg_alt",
+"label": "unfrozen_cultist_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "frostworm_rider",
+"label": "frostworm_rider",
+"group": "Раскол"
+},
+{
+"id": "frostworm_rider_upg",
+"label": "frostworm_rider_upg",
+"group": "Раскол"
+},
+{
+"id": "frostworm_rider_upg_alt",
+"label": "frostworm_rider_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "eldritch_flyer",
+"label": "eldritch_flyer",
+"group": "Раскол"
+},
+{
+"id": "eldritch_flyer_upg",
+"label": "eldritch_flyer_upg",
+"group": "Раскол"
+},
+{
+"id": "eldritch_flyer_upg_alt",
+"label": "eldritch_flyer_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "succubus",
+"label": "succubus",
+"group": "Раскол"
+},
+{
+"id": "succubus_upg",
+"label": "succubus_upg",
+"group": "Раскол"
+},
+{
+"id": "succubus_upg_alt",
+"label": "succubus_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "arbitrator",
+"label": "arbitrator",
+"group": "Раскол"
+},
+{
+"id": "arbitrator_upg",
+"label": "arbitrator_upg",
+"group": "Раскол"
+},
+{
+"id": "arbitrator_upg_alt",
+"label": "arbitrator_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "unspeakable",
+"label": "unspeakable",
+"group": "Раскол"
+},
+{
+"id": "unspeakable_upg",
+"label": "unspeakable_upg",
+"group": "Раскол"
+},
+{
+"id": "unspeakable_upg_alt",
+"label": "unspeakable_upg_alt",
+"group": "Раскол"
+},
+{
+"id": "trick_demon",
+"label": "trick_demon",
+"group": "Улей"
+},
+{
+"id": "trick_demon_upg",
+"label": "trick_demon_upg",
+"group": "Улей"
+},
+{
+"id": "trick_demon_upg_alt",
+"label": "trick_demon_upg_alt",
+"group": "Улей"
+},
+{
+"id": "locust",
+"label": "locust",
+"group": "Улей"
+},
+{
+"id": "locust_upg",
+"label": "locust_upg",
+"group": "Улей"
+},
+{
+"id": "locust_upg_alt",
+"label": "locust_upg_alt",
+"group": "Улей"
+},
+{
+"id": "wasp",
+"label": "wasp",
+"group": "Улей"
+},
+{
+"id": "wasp_upg",
+"label": "wasp_upg",
+"group": "Улей"
+},
+{
+"id": "wasp_upg_alt",
+"label": "wasp_upg_alt",
+"group": "Улей"
+},
+{
+"id": "jaw",
+"label": "jaw",
+"group": "Улей"
+},
+{
+"id": "jaw_upg",
+"label": "jaw_upg",
+"group": "Улей"
+},
+{
+"id": "jaw_upg_alt",
+"label": "jaw_upg_alt",
+"group": "Улей"
+},
+{
+"id": "godslayer",
+"label": "godslayer",
+"group": "Улей"
+},
+{
+"id": "godslayer_upg",
+"label": "godslayer_upg",
+"group": "Улей"
+},
+{
+"id": "godslayer_upg_alt",
+"label": "godslayer_upg_alt",
+"group": "Улей"
+},
+{
+"id": "olgoi",
+"label": "olgoi",
+"group": "Улей"
+},
+{
+"id": "olgoi_upg",
+"label": "olgoi_upg",
+"group": "Улей"
+},
+{
+"id": "olgoi_upg_alt",
+"label": "olgoi_upg_alt",
+"group": "Улей"
+},
+{
+"id": "hive_queen",
+"label": "hive_queen",
+"group": "Улей"
+},
+{
+"id": "hive_queen_upg",
+"label": "hive_queen_upg",
+"group": "Улей"
+},
+{
+"id": "hive_queen_upg_alt",
+"label": "hive_queen_upg_alt",
+"group": "Улей"
+},
+{
+"id": "lava_larva",
+"label": "lava_larva",
+"group": "Улей"
+},
+{
+"id": "lava_larva_upg",
+"label": "lava_larva_upg",
+"group": "Улей"
+},
+{
+"id": "lava_larva_upg_alt",
+"label": "lava_larva_upg_alt",
+"group": "Улей"
+},
+{
+"id": "elf_tracker",
+"label": "elf_tracker",
+"group": "Роща"
+},
+{
+"id": "elf_tracker_upg",
+"label": "elf_tracker_upg",
+"group": "Роща"
+},
+{
+"id": "elf_tracker_upg_alt",
+"label": "elf_tracker_upg_alt",
+"group": "Роща"
+},
+{
+"id": "twinkle",
+"label": "twinkle",
+"group": "Роща"
+},
+{
+"id": "twinkle_upg",
+"label": "twinkle_upg",
+"group": "Роща"
+},
+{
+"id": "twinkle_upg_alt",
+"label": "twinkle_upg_alt",
+"group": "Роща"
+},
+{
+"id": "ent",
+"label": "ent",
+"group": "Роща"
+},
+{
+"id": "ent_upg",
+"label": "ent_upg",
+"group": "Роща"
+},
+{
+"id": "ent_upg_alt",
+"label": "ent_upg_alt",
+"group": "Роща"
+},
+{
+"id": "aqualotl",
+"label": "aqualotl",
+"group": "Роща"
+},
+{
+"id": "aqualotl_upg",
+"label": "aqualotl_upg",
+"group": "Роща"
+},
+{
+"id": "aqualotl_upg_alt",
+"label": "aqualotl_upg_alt",
+"group": "Роща"
+},
+{
+"id": "druid",
+"label": "druid",
+"group": "Роща"
+},
+{
+"id": "druid_upg",
+"label": "druid_upg",
+"group": "Роща"
+},
+{
+"id": "druid_upg_alt",
+"label": "druid_upg_alt",
+"group": "Роща"
+},
+{
+"id": "qilin",
+"label": "qilin",
+"group": "Роща"
+},
+{
+"id": "qilin_upg",
+"label": "qilin_upg",
+"group": "Роща"
+},
+{
+"id": "qilin_upg_alt",
+"label": "qilin_upg_alt",
+"group": "Роща"
+},
+{
+"id": "phoenix",
+"label": "phoenix",
+"group": "Роща"
+},
+{
+"id": "phoenix_upg",
+"label": "phoenix_upg",
+"group": "Роща"
+},
+{
+"id": "phoenix_upg_alt",
+"label": "phoenix_upg_alt",
+"group": "Роща"
+},
+{
+"id": "peasant",
+"label": "peasant",
+"group": "Нейтральные"
+},
+{
+"id": "peasant_upg",
+"label": "peasant_upg",
+"group": "Нейтральные"
+},
+{
+"id": "peasant_upg_alt",
+"label": "peasant_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "halfling",
+"label": "halfling",
+"group": "Нейтральные"
+},
+{
+"id": "halfling_upg",
+"label": "halfling_upg",
+"group": "Нейтральные"
+},
+{
+"id": "halfling_upg_alt",
+"label": "halfling_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "pixie",
+"label": "pixie",
+"group": "Нейтральные"
+},
+{
+"id": "pixie_upg",
+"label": "pixie_upg",
+"group": "Нейтральные"
+},
+{
+"id": "pixie_upg_alt",
+"label": "pixie_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "gorilla",
+"label": "gorilla",
+"group": "Нейтральные"
+},
+{
+"id": "gorilla_upg",
+"label": "gorilla_upg",
+"group": "Нейтральные"
+},
+{
+"id": "gorilla_upg_alt",
+"label": "gorilla_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "animated_armor",
+"label": "animated_armor",
+"group": "Нейтральные"
+},
+{
+"id": "animated_armor_upg",
+"label": "animated_armor_upg",
+"group": "Нейтральные"
+},
+{
+"id": "animated_armor_upg_alt",
+"label": "animated_armor_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "kitten_horn",
+"label": "kitten_horn",
+"group": "Нейтральные"
+},
+{
+"id": "kitten_horn_upg",
+"label": "kitten_horn_upg",
+"group": "Нейтральные"
+},
+{
+"id": "kitten_horn_upg_alt",
+"label": "kitten_horn_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "star_child",
+"label": "star_child",
+"group": "Нейтральные"
+},
+{
+"id": "star_child_upg",
+"label": "star_child_upg",
+"group": "Нейтральные"
+},
+{
+"id": "star_child_upg_alt",
+"label": "star_child_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "primal_remnant",
+"label": "primal_remnant",
+"group": "Нейтральные"
+},
+{
+"id": "primal_remnant_upg",
+"label": "primal_remnant_upg",
+"group": "Нейтральные"
+},
+{
+"id": "primal_remnant_upg_alt",
+"label": "primal_remnant_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "mummy",
+"label": "mummy",
+"group": "Нейтральные"
+},
+{
+"id": "mummy_upg",
+"label": "mummy_upg",
+"group": "Нейтральные"
+},
+{
+"id": "mummy_upg_alt",
+"label": "mummy_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "coatl",
+"label": "coatl",
+"group": "Нейтральные"
+},
+{
+"id": "coatl_upg",
+"label": "coatl_upg",
+"group": "Нейтральные"
+},
+{
+"id": "coatl_upg_alt",
+"label": "coatl_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "fairy_dragon",
+"label": "fairy_dragon",
+"group": "Нейтральные"
+},
+{
+"id": "fairy_dragon_upg",
+"label": "fairy_dragon_upg",
+"group": "Нейтральные"
+},
+{
+"id": "fairy_dragon_upg_alt",
+"label": "fairy_dragon_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "dragon_hunter",
+"label": "dragon_hunter",
+"group": "Нейтральные"
+},
+{
+"id": "dragon_hunter_upg",
+"label": "dragon_hunter_upg",
+"group": "Нейтральные"
+},
+{
+"id": "dragon_hunter_upg_alt",
+"label": "dragon_hunter_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "giant_frog",
+"label": "giant_frog",
+"group": "Нейтральные"
+},
+{
+"id": "giant_frog_upg",
+"label": "giant_frog_upg",
+"group": "Нейтральные"
+},
+{
+"id": "giant_frog_upg_alt",
+"label": "giant_frog_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "unicorn",
+"label": "unicorn",
+"group": "Нейтральные"
+},
+{
+"id": "unicorn_upg",
+"label": "unicorn_upg",
+"group": "Нейтральные"
+},
+{
+"id": "unicorn_upg_alt",
+"label": "unicorn_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "mech_guard",
+"label": "mech_guard",
+"group": "Нейтральные"
+},
+{
+"id": "mech_guard_upg",
+"label": "mech_guard_upg",
+"group": "Нейтральные"
+},
+{
+"id": "mech_guard_upg_alt",
+"label": "mech_guard_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "sentinel",
+"label": "sentinel",
+"group": "Нейтральные"
+},
+{
+"id": "sentinel_upg",
+"label": "sentinel_upg",
+"group": "Нейтральные"
+},
+{
+"id": "sentinel_upg_alt",
+"label": "sentinel_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "trickster",
+"label": "trickster",
+"group": "Нейтральные"
+},
+{
+"id": "trickster_upg",
+"label": "trickster_upg",
+"group": "Нейтральные"
+},
+{
+"id": "trickster_upg_alt",
+"label": "trickster_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "lich_dragon",
+"label": "lich_dragon",
+"group": "Нейтральные"
+},
+{
+"id": "lich_dragon_upg",
+"label": "lich_dragon_upg",
+"group": "Нейтральные"
+},
+{
+"id": "lich_dragon_upg_alt",
+"label": "lich_dragon_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "undead_peasant",
+"label": "undead_peasant",
+"group": "Нейтральные"
+},
+{
+"id": "undead_peasant_upg",
+"label": "undead_peasant_upg",
+"group": "Нейтральные"
+},
+{
+"id": "undead_peasant_upg_alt",
+"label": "undead_peasant_upg_alt",
+"group": "Нейтральные"
+},
+{
+"id": "gnat",
+"label": "gnat",
+"group": "Нейтральные"
+},
+{
+"id": "gnat_upg",
+"label": "gnat_upg",
+"group": "Нейтральные"
+},
+{
+"id": "gnat_upg_alt",
+"label": "gnat_upg_alt",
+"group": "Нейтральные"
+}
+]
+}

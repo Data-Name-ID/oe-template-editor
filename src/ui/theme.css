@@ -1,0 +1,93 @@
+/* Design tokens. Dark "lacquer" theme follows the game's navy UI, with gilt as a sparing
+   identity accent and azure for selection/focus only. "Parchment" is the light variant. */
+
+:root {
+  --bg-0: #0e1520;
+  --bg-1: #141c29;
+  --bg-2: #1b2535;
+  --bg-3: #233047;
+  --sel: #1d3a56;
+  --line: #2c3a52;
+  --line-strong: #46536b;
+  --text-hi: #e8eaee;
+  --text: #c5cad3;
+  --text-dim: #97a0b0;
+  --text-faint: #6b7586;
+  --azure: #5aa0e0;
+  --azure-ink: #0e1520;
+  --gilt: #c8a865;
+  --bronze: #725a48;
+  --danger: #ec6f5c;
+  --warn: #e8963c;
+  --ok: #82b56c;
+
+  /* graph */
+  --canvas: #101824;
+  --grid: rgb(255 255 255 / 0.035);
+  --node: #1f2b3d;
+  --node-rim: #3a4a64;
+  --node-spawn: #5c1f22;
+  --node-spawn-rim: #c8a865;
+  --node-town: #2b3346;
+  --node-text: #e8eaee;
+  --node-sub: #8a94a6;
+  --edge: #8592a8;
+  --edge-road: #b7c0cf;
+  --edge-portal: #8fb4e8;
+  --chip-bg: #141c29;
+  --heat-lo: #1f2b3d;
+  --heat-hi: #9a6a2a;
+
+  --biome-sand: #d2c08a;
+  --biome-grass: #b4ba8a;
+  --biome-snow: #ccc8d0;
+  --biome-autumn: #c0724e;
+  --biome-dirt: #5a483c;
+  --biome-deathland: #66545a;
+  --biome-lava: #2a2424;
+
+  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-head: 'Alegreya SC', Georgia, serif;
+
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+:root[data-theme='parchment'] {
+  --bg-0: #e6dcc4;
+  --bg-1: #f3ecdb;
+  --bg-2: #fbf7ee;
+  --bg-3: #ebe2cc;
+  --sel: #d9e4f0;
+  --line: #d6cab0;
+  --line-strong: #b5a685;
+  --text-hi: #1a1f2a;
+  --text: #2d3340;
+  --text-dim: #5b6170;
+  --text-faint: #8b8f98;
+  --azure: #2f6fae;
+  --azure-ink: #ffffff;
+  --gilt: #8a6d2f;
+  --danger: #b8402e;
+  --warn: #a45c12;
+  --ok: #3f7a2c;
+
+  --canvas: #e9dfc7;
+  --grid: rgb(90 60 20 / 0.07);
+  --node: #f6f0e0;
+  --node-rim: #8b7556;
+  --node-spawn: #5c1f22;
+  --node-spawn-rim: #b8954e;
+  --node-town: #efe5cd;
+  --node-text: #2a1d14;
+  --node-sub: #6e5f4c;
+  --edge: #7a6248;
+  --edge-road: #4a3424;
+  --edge-portal: #2f6fae;
+  --chip-bg: #f6f0e0;
+  --heat-lo: #f3ecdb;
+  --heat-hi: #c98f3a;
+  --shadow-float: 0 8px 24px rgb(60 40 10 / 0.22);
+  color-scheme: light;
+}

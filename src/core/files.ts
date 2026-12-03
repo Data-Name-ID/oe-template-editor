@@ -1,0 +1,120 @@
+// Opening and saving template files. Uses the File System Access API where the browser has it
+// (save back to the same file), and falls back to <input type=file> / download elsewhere.
+import { parseTemplateText, serializeTemplate } from './format'
+import type { Template } from './types'
+
+const builtinTexts = import.meta.glob('../../reference/builtin-templates/*.rmg.json', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>
+const builtinPreviews = import.meta.glob('../../reference/builtin-templates/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+
+export interface BuiltinEntry { file: string; name: string; players: number; sizeX: number; sizeZ: number; gameMode: string; preview: boolean }
+
+export function builtinPreviewUrl(file: string): string | undefined {
+  const key = Object.keys(builtinPreviews).find(k => k.endsWith('/' + file.replace('.rmg.json', '.png')))
+  return key ? builtinPreviews[key] : undefined
+}
+
+export async function loadBuiltin(file: string): Promise<Template> {
+  const key = Object.keys(builtinTexts).find(k => k.endsWith('/' + file))
+  if (!key) throw new Error('Встроенный шаблон не найден: ' + file)
+  return validateShape(parseTemplateText(await builtinTexts[key]()))
+}
+
+export function validateShape(j: unknown): Template {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('Файл не похож на шаблон: ожидался JSON-объект')
+  const t = j as Template
+  if (!Array.isArray(t.variants)) throw new Error('В файле нет массива "variants": это не шаблон генератора карт (.rmg.json)')
+  // Fill containers the editor relies on, without touching anything else.
+  t.zoneLayouts ??= []
+  t.mandatoryContent ??= []
+  t.contentCountLimits ??= []
+  t.valueOverrides ??= []
+  t.globalBans ??= { heroes: [], skills: [], magics: [], items: [], units: [] }
+  t.gameRules ??= {}
+  t.spawnInfos ??= []
+  for (const v of t.variants) {
+    v.zones ??= []
+    v.connections ??= []
+    for (const z of v.zones) z.mainObjects ??= []
+  }
+  return t
+}
+
+type FileHandle = { name: string; createWritable(): Promise<{ write(d: string): Promise<void>; close(): Promise<void> }>; getFile(): Promise<File> }
+let currentHandle: FileHandle | null = null
+
+const pickerTypes = [{ description: 'Шаблон карты Olden Era', accept: { 'application/json': ['.json'] } }]
+
+export async function openFromDisk(): Promise<{ doc: Template; fileName: string } | null> {
+  const w = window as unknown as { showOpenFilePicker?: (o: unknown) => Promise<FileHandle[]> }
+  if (w.showOpenFilePicker) {
+    try {
+      const [h] = await w.showOpenFilePicker({ types: pickerTypes, multiple: false })
+      const file = await h.getFile()
+      const doc = validateShape(parseTemplateText(await file.text()))
+      currentHandle = h
+      return { doc, fileName: file.name }
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return null
+      throw e
+    }
+  }
+  return new Promise((resolve, reject) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json,application/json'
+    input.onchange = async () => {
+      const f = input.files?.[0]
+      if (!f) return resolve(null)
+      try {
+        currentHandle = null
+        resolve({ doc: validateShape(parseTemplateText(await f.text())), fileName: f.name })
+      } catch (e) { reject(e) }
+    }
+    input.click()
+  })
+}
+
+export async function openFromFile(f: File): Promise<{ doc: Template; fileName: string }> {
+  currentHandle = null
+  return { doc: validateShape(parseTemplateText(await f.text())), fileName: f.name }
+}
+
+export function forgetHandle() { currentHandle = null }
+
+export function suggestedFileName(doc: Template, current: string): string {
+  if (current && current.endsWith('.rmg.json')) return current
+  return (doc.name || 'template').replace(/[\\/:*?"<>|]+/g, '_') + '.rmg.json'
+}
+
+/** Saves to the open file handle if any; otherwise asks where to save (or downloads). Returns the file name or null if cancelled. */
+export async function saveToDisk(doc: Template, fileName: string, saveAs = false): Promise<string | null> {
+  const text = serializeTemplate(doc)
+  const w = window as unknown as { showSaveFilePicker?: (o: unknown) => Promise<FileHandle> }
+  if (currentHandle && !saveAs) {
+    const wr = await currentHandle.createWritable()
+    await wr.write(text)
+    await wr.close()
+    return currentHandle.name
+  }
+  const name = suggestedFileName(doc, fileName)
+  if (w.showSaveFilePicker) {
+    try {
+      const h = await w.showSaveFilePicker({ suggestedName: name, types: pickerTypes })
+      const wr = await h.createWritable()
+      await wr.write(text)
+      await wr.close()
+      currentHandle = h
+      return h.name
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return null
+      throw e
+    }
+  }
+  const blob = new Blob([text], { type: 'application/json' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  return name
+}

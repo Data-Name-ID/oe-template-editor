@@ -1,0 +1,342 @@
+// Editing operations with reference maintenance (rename/delete keep the template consistent).
+import type { Draft } from 'immer'
+import { useEditor, type Point } from './store'
+import type { Connection, MainObject, Rule, Selector, Template, Variant, Zone } from './types'
+import { uniqueName } from './model'
+import { autoLayout } from './layout'
+
+type D = Draft<Template>
+type DV = Draft<Variant>
+
+const st = () => useEditor.getState()
+
+export function editVariant(label: string, fn: (v: DV, d: D) => void, coalesce?: string) {
+  const vi = st().variant
+  st().edit(label, d => { const v = d.variants[vi]; if (v) fn(v, d) }, coalesce)
+}
+
+export function editZone(name: string, label: string, fn: (z: Draft<Zone>, v: DV, d: D) => void, coalesce?: string) {
+  editVariant(label, (v, d) => { const z = v.zones.find(z => z.name === name); if (z) fn(z, v, d) }, coalesce)
+}
+
+export function editConnection(index: number, label: string, fn: (c: Draft<Connection>, v: DV) => void, coalesce?: string) {
+  editVariant(label, v => { const c = v.connections[index]; if (c) fn(c, v) }, coalesce)
+}
+
+// ---------------------------------------------------------------- zones
+
+export function defaultZone(name: string, d: Template): Zone {
+  const layout = d.zoneLayouts.find(l => /treasure|side|center/.test(l.name))?.name ?? d.zoneLayouts[0]?.name ?? 'zone_layout_treasure_zone'
+  const limits = d.contentCountLimits.find(l => /treasure/.test(l.name))?.name
+  const mandatory = d.mandatoryContent.find(l => /treasure/.test(l.name))?.name
+  return {
+    name,
+    size: 1.0,
+    layout,
+    zoneBiome: { type: 'FromList', args: [] },
+    contentBiome: { type: 'FromList', args: [] },
+    metaObjectsBiome: { type: 'FromList', args: [] },
+    mainObjects: [],
+    crossroadsPosition: 0,
+    roads: [],
+    mandatoryContent: mandatory ? [mandatory] : [],
+    contentCountLimits: limits ? [limits] : [],
+    guardedContentPool: [],
+    unguardedContentPool: [],
+    resourcesContentPool: ['content_pool_general_resources_treasure_zone_poor'],
+    guardedContentValue: 250000,
+    guardedContentValuePerArea: 0,
+    unguardedContentValue: 25000,
+    unguardedContentValuePerArea: 0,
+    resourcesValue: 20000,
+    resourcesValuePerArea: 0,
+    randomHireEnableWeeklyUnitIncrement: [true, true, true, true, true, true, true],
+    randomHireEnableModificatorWeeklyUnitIncrement: [true, true, true, true, true, true, true],
+    randomHireInitialUnitIncrement: [1, 1, 1, 1, 1, 1, 1],
+    diplomacyModifier: -0.5,
+    guardReactionDistribution: [0, 1, 2, 4, 10, 20],
+    guardMultiplier: 1.0,
+    guardRandomization: 0.05,
+    guardWeeklyIncrement: 0.1,
+    guardCutoffValue: 1500,
+    encounterHolesSettings: { affectedEncounters: 0.0, twoHoleEncounters: 0.0 },
+  }
+}
+
+/** Adds a zone (a copy of `copyFrom` if given) at a canvas position. Returns its name. */
+export function addZone(copyFrom?: string, at?: Point): string | null {
+  const { doc, variant } = st()
+  if (!doc) return null
+  const v = doc.variants[variant]
+  const src = copyFrom ? v.zones.find(z => z.name === copyFrom) : undefined
+  const name = uniqueName(src ? src.name : 'Zone-1', v.zones.map(z => z.name))
+  const zone: Zone = src ? structuredClone(src) as Zone : defaultZone(name, doc)
+  zone.name = name
+  if (src) {
+    // A copied start zone would duplicate a player; copies become neutral zones.
+    zone.mainObjects = zone.mainObjects.filter(o => o.type !== 'Spawn')
+  }
+  st().edit(src ? `Копия зоны ${src.name}` : 'Новая зона', d => { d.variants[variant].zones.push(zone as Draft<Zone>) })
+  const pos = st().positions[variant] ?? {}
+  const p = at ?? (src && pos[src.name] ? { x: pos[src.name].x + 60, y: pos[src.name].y + 60 } : { x: 500, y: 500 })
+  st().moveNode(variant, name, { x: Math.round(p.x), y: Math.round(p.y) })
+  return name
+}
+
+export function deleteZones(names: string[]) {
+  const set = new Set(names)
+  editVariant(names.length > 1 ? `Удалить зоны (${names.length})` : `Удалить зону ${names[0]}`, v => {
+    v.zones = v.zones.filter(z => !set.has(z.name))
+    v.connections = v.connections.filter(c => !set.has(c.from) && !set.has(c.to))
+  })
+  st().select(null)
+}
+
+const tokenRe = (old: string) => new RegExp(`(^|[\\s:])${old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|\\s)`, 'g')
+function replaceToken(s: string, old: string, neu: string): string {
+  return s.replace(tokenRe(old), (_m, pre) => pre + neu)
+}
+
+function renameInSelector(sel: Draft<Selector> | undefined, old: string, neu: string) {
+  if (!sel?.args) return
+  sel.args = sel.args.map(a => (typeof a === 'string' ? replaceToken(a, old, neu) : a))
+}
+
+/** Renames a zone and every reference to it inside the variant. */
+export function renameZone(old: string, neu: string): string | null {
+  neu = neu.trim()
+  const { doc, variant } = st()
+  if (!doc || !neu || neu === old) return null
+  const v = doc.variants[variant]
+  if (v.zones.some(z => z.name === neu)) return `Зона «${neu}» уже есть`
+  st().edit(`Переименовать зону ${old} → ${neu}`, d => {
+    const dv = d.variants[variant]
+    for (const z of dv.zones) {
+      if (z.name === old) z.name = neu
+      renameInSelector(z.zoneBiome, old, neu)
+      renameInSelector(z.contentBiome, old, neu)
+      renameInSelector(z.metaObjectsBiome, old, neu)
+      for (const o of z.mainObjects) {
+        renameInSelector(o.faction, old, neu)
+        for (const a of o.uniformPlacementAnchors ?? []) if (a.zoneName === old) a.zoneName = neu
+      }
+    }
+    for (const c of dv.connections) {
+      if (c.from === old) c.from = neu
+      if (c.to === old) c.to = neu
+      if (c.guardZone === old) c.guardZone = neu
+      for (const r of [...(c.portalPlacementRulesFrom ?? []), ...(c.portalPlacementRulesTo ?? [])]) {
+        if (r.type !== 'Connection' && r.args) r.args = r.args.map(a => (a === old ? neu : a))
+      }
+    }
+    if (dv.orientation?.zeroAngleZone === old) dv.orientation.zeroAngleZone = neu
+  })
+  const pos = { ...(st().positions[variant] ?? {}) }
+  if (pos[old]) { pos[neu] = pos[old]; delete pos[old]; st().setPositions(variant, pos) }
+  const sel = st().selection
+  if (sel?.kind === 'zone' && sel.name === old) st().select({ kind: 'zone', name: neu })
+  return null
+}
+
+// ---------------------------------------------------------------- connections
+
+export function defaultConnection(name: string, from: string, to: string): Connection {
+  return { name, from, to, connectionType: 'Direct', guardValue: 15000, guardWeeklyIncrement: 0.1, road: true }
+}
+
+export function addConnection(from: string, to: string, copy?: Connection): string | null {
+  const { doc, variant } = st()
+  if (!doc || from === to) return null
+  const v = doc.variants[variant]
+  const name = uniqueName(`${from}-${to}`, v.connections.map(c => c.name))
+  const c: Connection = copy ? { ...structuredClone(copy), name, from, to } : defaultConnection(name, from, to)
+  st().edit(`Связь ${from} — ${to}`, d => { d.variants[variant].connections.push(c as Draft<Connection>) })
+  st().select({ kind: 'connection', index: v.connections.length })
+  return name
+}
+
+export function deleteConnections(indices: number[]) {
+  const set = new Set(indices)
+  editVariant(indices.length > 1 ? `Удалить связи (${indices.length})` : 'Удалить связь', v => { v.connections = v.connections.filter((_, i) => !set.has(i)) })
+  st().select(null)
+}
+
+function renameConnRefs(rules: Draft<Rule>[] | Draft<Rule> | undefined, old: string, neu: string) {
+  if (!rules) return
+  for (const r of Array.isArray(rules) ? rules : [rules]) {
+    if (r.type === 'Connection' && r.args) r.args = r.args.map(a => (a === old ? neu : a))
+  }
+}
+
+/** Renames a connection and road/rule/placement references to it (variant + shared mandatory content). */
+export function renameConnection(index: number, neu: string): string | null {
+  neu = neu.trim()
+  const { doc, variant } = st()
+  const old = doc?.variants[variant].connections[index]?.name
+  if (!doc || old === undefined || !neu || neu === old) return null
+  if (doc.variants[variant].connections.some(c => c.name === neu)) return `Связь «${neu}» уже есть`
+  // Built-ins sometimes reuse a name; references are only renamed when the name was unique.
+  const shared = doc.variants[variant].connections.filter(c => c.name === old).length > 1
+  st().edit(`Переименовать связь ${old} → ${neu}`, d => {
+    const dv = d.variants[variant]
+    dv.connections[index].name = neu
+    if (shared) return
+    for (const z of dv.zones) {
+      for (const r of z.roads ?? []) {
+        for (const s of [r.from, r.to]) if (s?.type === 'Connection') s.args = s.args.map(a => (a === old ? neu : a))
+      }
+      for (const o of z.mainObjects as Draft<MainObject>[]) {
+        if (o.placement === 'Connection' && o.placementArgs) o.placementArgs = o.placementArgs.map(a => (a === old ? neu : a))
+      }
+    }
+    for (const c of dv.connections) { renameConnRefs(c.portalPlacementRulesFrom, old, neu); renameConnRefs(c.portalPlacementRulesTo, old, neu) }
+    for (const set of d.mandatoryContent) for (const item of set.content) renameConnRefs(item.rules as Draft<Rule>[] | undefined, old, neu)
+  })
+  return null
+}
+
+export function deleteSelection() {
+  const s = st().selection
+  if (!s) return
+  if (s.kind === 'zone') deleteZones([s.name])
+  else if (s.kind === 'multi') deleteZones(s.zones)
+  else if (s.kind === 'connection') deleteConnections([s.index])
+}
+
+export function relayout(keepExisting = false) {
+  const { doc, variant, positions } = st()
+  if (!doc) return
+  st().setPositions(variant, autoLayout(doc.variants[variant], keepExisting ? positions[variant] : {}))
+  window.dispatchEvent(new Event('oe:fit'))
+}
+
+// ---------------------------------------------------------------- variants
+
+export function addVariant(copyOf: number) {
+  const { doc } = st()
+  if (!doc) return
+  st().edit('Новый вариант', d => { d.variants.push(structuredClone(doc.variants[copyOf]) as Draft<Variant>) })
+  const idx = doc.variants.length
+  const pos = st().positions[copyOf]
+  if (pos) st().setPositions(idx, { ...pos })
+  st().setVariant(idx)
+}
+
+export function deleteVariant(i: number) {
+  const { doc } = st()
+  if (!doc || doc.variants.length <= 1) return
+  st().edit(`Удалить вариант ${i + 1}`, d => { d.variants.splice(i, 1) })
+  const pos = { ...st().positions }
+  const shifted: typeof pos = {}
+  for (const [k, p] of Object.entries(pos)) {
+    const n = Number(k)
+    if (n < i) shifted[n] = p
+    else if (n > i) shifted[n - 1] = p
+  }
+  useEditor.setState({ positions: shifted, variant: Math.max(0, Math.min(i, doc.variants.length - 2)), selection: null })
+}
+
+// ---------------------------------------------------------------- main objects (index-referenced!)
+
+/**
+ * Rewrites every index reference to main objects of `zoneName` after a reorder/delete.
+ * `map[old] = new index`, or -1 when the object was removed (references are then left
+ * pointing at the old index so the validator flags them rather than silently retargeting).
+ */
+function remapMainObjectRefs(v: DV, zoneName: string, map: number[]) {
+  const re = (s: string) => {
+    const n = Number(s)
+    if (!/^\d+$/.test(s) || map[n] === undefined || map[n] < 0) return s
+    return String(map[n])
+  }
+  const reDiff = (a: string, self: boolean) => {
+    // "differentFrom: N" (own zone) or "differentFrom: N Zone"
+    const m = /^differentFrom:\s*(\d+)(?:\s+(.+))?$/.exec(a)
+    if (!m) return a
+    const target = m[2]?.trim()
+    if ((target === undefined && self) || target === zoneName) return `differentFrom: ${re(m[1])}${m[2] ? ' ' + m[2] : ''}`
+    return a
+  }
+  for (const z of v.zones) {
+    const self = z.name === zoneName
+    for (const sel of [z.zoneBiome, z.contentBiome, z.metaObjectsBiome]) {
+      if (!sel) continue
+      if (sel.type === 'MatchMainObject' && sel.args.length && ((sel.args[1] === undefined && self) || sel.args[1] === zoneName)) sel.args[0] = re(sel.args[0])
+      sel.args = sel.args.map(a => reDiff(a, self))
+    }
+    for (const o of z.mainObjects) {
+      const f = o.faction
+      if (!f) continue
+      if (f.type === 'Match' && f.args.length && ((f.args[1] === undefined && self) || f.args[1] === zoneName)) f.args[0] = re(f.args[0])
+      f.args = f.args.map(a => reDiff(a, self))
+    }
+    if (self) for (const r of z.roads ?? []) for (const s of [r.from, r.to]) if (s?.type === 'MainObject' && s.args?.length) s.args[0] = re(String(s.args[0]))
+  }
+  for (const c of v.connections) {
+    for (const [rules, side] of [[c.portalPlacementRulesFrom, c.from], [c.portalPlacementRulesTo, c.to]] as const) {
+      for (const r of rules ?? []) {
+        if (r.type !== 'MainObject' || !r.args?.length) continue
+        const target = (r.args[1] as string | undefined) ?? side
+        if (target === zoneName) r.args[0] = re(String(r.args[0]))
+      }
+    }
+  }
+}
+
+export function moveMainObject(zoneName: string, from: number, to: number) {
+  editZone(zoneName, 'Переставить главный объект', (z, v) => {
+    if (to < 0 || to >= z.mainObjects.length) return
+    const order = z.mainObjects.map((_, i) => i)
+    const [x] = order.splice(from, 1)
+    order.splice(to, 0, x)
+    const map: number[] = []
+    order.forEach((old, neu) => { map[old] = neu })
+    z.mainObjects = order.map(i => z.mainObjects[i])
+    remapMainObjectRefs(v, zoneName, map)
+  })
+}
+
+export function deleteMainObject(zoneName: string, idx: number) {
+  editZone(zoneName, 'Удалить главный объект', (z, v) => {
+    const map = z.mainObjects.map((_, i) => (i < idx ? i : i === idx ? -1 : i - 1))
+    z.mainObjects.splice(idx, 1)
+    remapMainObjectRefs(v, zoneName, map)
+    if (!z.mainObjects.length) delete z.crossroadsPosition
+  })
+}
+
+export function addMainObject(zoneName: string, type: string) {
+  const { doc } = st()
+  editZone(zoneName, 'Добавить главный объект', z => {
+    const isFirst = z.mainObjects.length === 0
+    const o: MainObject = type === 'Spawn'
+      ? { type: 'Spawn', spawn: freePlayer(doc!, st().variant), placement: 'Uniform', placementArgs: ['true', '0.7', '0'], buildingsConstructionSid: 'default_buildings_construction', guardChance: 0.5, guardValue: 3000, guardWeeklyIncrement: 0.1, removeGuardIfHasOwner: true }
+      : type === 'City'
+        ? { type: 'City', placement: isFirst ? 'Center' : 'Uniform', ...(isFirst ? {} : { placementArgs: ['false', '-0.4', '3'] }), faction: { type: 'FromList', args: [] }, buildingsConstructionSid: 'poor_buildings_construction', guardChance: 0.5, guardValue: 10000, guardWeeklyIncrement: 0.1 }
+        : type === 'AbandonedOutpost'
+          ? { type: 'AbandonedOutpost', placement: 'Uniform', buildingsConstructionSid: 'poor_buildings_construction', guardChance: 1.0, guardValue: 5000, guardWeeklyIncrement: 0.1 }
+          : { type: 'GladiatorArena', placement: 'Uniform', placementArgs: ['true', '0', '0'] }
+    z.mainObjects.push(o as Draft<MainObject>)
+    if (isFirst && z.crossroadsPosition === undefined) z.crossroadsPosition = 0
+  })
+}
+
+function freePlayer(d: Template, vi: number): string {
+  const used = new Set(d.variants[vi].zones.flatMap(z => z.mainObjects.filter(o => o.type === 'Spawn').map(o => o.spawn)))
+  return d.spawnInfos.map(s => s.spawn).find(p => !used.has(p)) ?? d.spawnInfos[0]?.spawn ?? 'Player1'
+}
+
+/** Builds the usual road set for a zone: main object 0 to every other main object and to every passable exit. */
+export function autoRoads(zoneName: string) {
+  editZone(zoneName, 'Дороги по умолчанию', (z, v) => {
+    const roads: Draft<Zone>['roads'] = []
+    const exits = v.connections.filter(c => (c.from === zoneName || c.to === zoneName) && c.connectionType !== 'Proximity' && c.road !== false && c.name)
+    const hub = z.mainObjects.length ? { type: 'MainObject', args: ['0'] } : null
+    for (let i = 1; i < z.mainObjects.length; i++) roads.push({ type: 'Stone', from: { type: 'MainObject', args: ['0'] }, to: { type: 'MainObject', args: [String(i)] } })
+    if (hub) for (const c of exits) roads.push({ type: 'Stone', from: { ...hub, args: [...hub.args] }, to: { type: 'Connection', args: [c.name] } })
+    else if (exits.length > 1) {
+      for (const c of exits) roads.push({ type: 'Stone', from: { type: 'Crossroads' } as Draft<Selector>, to: { type: 'Connection', args: [c.name] } })
+    }
+    z.roads = roads
+  })
+}

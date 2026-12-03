@@ -1,0 +1,64 @@
+// Identifier dictionaries for autocomplete:
+//  - vocab.json: every string seen at a JSON path in the 66 built-in templates (scripts/gen-vocab.mjs)
+//  - catalog.json: ids with in-game names (community data-mined tables, see docs/research)
+//  - gameLists.json: the generator's content lists (with members) and pools (community copy of game data)
+// Users can always type an identifier that is not in a list.
+import vocabJson from '../data/vocab.json'
+import catalogJson from '../data/catalog.json'
+import gameListsJson from '../data/gameLists.json'
+import type { Opt } from '../ui/fields'
+
+const vocab = vocabJson as Record<string, string[]>
+interface CatEntry { id: string; label: string; group?: string; en?: string; tier?: number }
+const catalog = catalogJson as Record<'objects' | 'skills' | 'heroes' | 'spells' | 'artifacts' | 'units', CatEntry[]>
+export const gameLists = gameListsJson as { lists: Record<string, { sid: string; weight?: number; biome?: string; variant?: number }[]>; pools: Record<string, string[]> }
+
+const cache = new Map<string, Opt[]>()
+
+function seen(...paths: string[]): string[] {
+  const s = new Set<string>()
+  for (const p of paths) for (const v of vocab[p] ?? []) s.add(v)
+  return [...s]
+}
+
+/** Merges catalog entries (with names) and raw ids, sorted by group then label; ids not in the catalog go last. */
+function build(key: string, entries: CatEntry[], ids: string[]): Opt[] {
+  let r = cache.get(key)
+  if (r) return r
+  const byId = new Map(entries.map(e => [e.id, e]))
+  const out: Opt[] = entries.map(e => ({ value: e.id, label: e.label + (e.group ? ` · ${e.group}` : '') }))
+  for (const id of [...new Set(ids)].sort()) if (!byId.has(id)) out.push({ value: id })
+  cache.set(key, (r = out))
+  return r
+}
+
+const NAME: Record<string, string> = {}
+for (const list of Object.values(catalog)) for (const e of list) NAME[e.id] = e.label
+/** Human-readable name of an id, if known. */
+export function nameOf(id: string): string | undefined {
+  return NAME[id]
+}
+
+export function listMembers(id: string) {
+  return gameLists.lists[id]
+}
+
+export const V = {
+  contentSid: () => build('sid', catalog.objects, seen(
+    '$.mandatoryContent[].content[].sid', '$.mandatoryContent[].content[].content[].sid',
+    '$.contentCountLimits[].limits[].sid', '$.contentCountLimits[].limits[].content[].sid', '$.valueOverrides[].sid')),
+  contentLists: () => build('lists', [], [...seen('$.mandatoryContent[].content[].includeLists[]', '$.contentCountLimits[].limits[].includeLists[]'), ...Object.keys(gameLists.lists)]),
+  guardedPools: () => build('gp', [], [...seen('$.variants[].zones[].guardedContentPool[]'), ...Object.keys(gameLists.pools).filter(p => !/resources/.test(p))]),
+  unguardedPools: () => build('up', [], [...seen('$.variants[].zones[].unguardedContentPool[]'), ...Object.keys(gameLists.pools).filter(p => !/resources/.test(p))]),
+  resourcePools: () => build('rp', [], [...seen('$.variants[].zones[].resourcesContentPool[]'), ...Object.keys(gameLists.pools).filter(p => /resources/.test(p))]),
+  construction: () => build('bc', [], seen('$.variants[].zones[].mainObjects[].buildingsConstructionSid')),
+  buildingsBan: () => build('bb', [], seen('$.variants[].zones[].mainObjects[].buildingsBanSid')),
+  heroes: () => build('heroes', catalog.heroes, seen('$.globalBans.heroes[]')),
+  skills: () => build('skills', catalog.skills, seen('$.globalBans.skills[]')),
+  magics: () => build('magics', catalog.spells, seen('$.globalBans.magics[]', '$.gameRules.globalBans.magics[]', '$.gameRules.bonuses[].parameters[]').filter(s => /magic/.test(s))),
+  items: () => build('items', catalog.artifacts, seen('$.globalBans.items[]', '$.gameRules.globalBans.items[]', '$.gameRules.bonuses[].parameters[]', '$.gameRules.bonuses.parameters[]').filter(s => /artifact/.test(s))),
+  units: () => build('units', catalog.units, seen('$.globalBans.units[]')),
+  guardMatchGroups: () => build('gmg', [], seen('$.variants[].connections[].guardMatchGroup')),
+  descKeys: () => build('desc', [], seen('$.descBlocks.blocks[].p[]')),
+  contentNames: () => build('cn', [], seen('$.mandatoryContent[].content[].name')),
+}

@@ -1,0 +1,161 @@
+import { create } from 'zustand'
+import { produce, type Draft } from 'immer'
+import type { Template } from './types'
+
+export type Selection =
+  | { kind: 'zone'; name: string }
+  | { kind: 'connection'; index: number }
+  | { kind: 'multi'; zones: string[] }
+  | null
+
+export type Section = 'map' | 'rules' | 'bans' | 'content' | 'layouts' | 'overrides' | 'description' | 'json'
+
+export interface Point { x: number; y: number }
+
+interface HistoryEntry { doc: Template; label: string }
+
+interface EditorState {
+  doc: Template | null
+  fileName: string
+  dirty: boolean
+  past: HistoryEntry[]
+  future: HistoryEntry[]
+  /** label of the last edit; consecutive edits with the same coalesce key merge into one undo step */
+  lastCoalesce: string | null
+  section: Section
+  variant: number
+  selection: Selection
+  /** node positions keyed by variant index → zone name; normalised 0..1000 canvas units */
+  positions: Record<number, Record<string, Point>>
+  toast: { text: string; tone: 'info' | 'error' } | null
+
+  load(doc: Template, fileName: string): void
+  edit(label: string, recipe: (d: Draft<Template>) => void, coalesce?: string): void
+  undo(): void
+  redo(): void
+  markSaved(fileName?: string): void
+  setSection(s: Section): void
+  setVariant(i: number): void
+  select(s: Selection): void
+  setPositions(variant: number, p: Record<string, Point>, persist?: boolean): void
+  moveNode(variant: number, zone: string, p: Point): void
+  notify(text: string, tone?: 'info' | 'error'): void
+}
+
+const HISTORY_LIMIT = 300
+
+export const useEditor = create<EditorState>((set, get) => ({
+  doc: null,
+  fileName: '',
+  dirty: false,
+  past: [],
+  future: [],
+  lastCoalesce: null,
+  section: 'map',
+  variant: 0,
+  selection: null,
+  positions: {},
+  toast: null,
+
+  load(doc, fileName) {
+    set({
+      doc, fileName, dirty: false, past: [], future: [], lastCoalesce: null,
+      variant: 0, selection: null, section: 'map', positions: loadPositions(doc.name),
+    })
+  },
+
+  edit(label, recipe, coalesce) {
+    const { doc, past, lastCoalesce } = get()
+    if (!doc) return
+    const next = produce(doc, recipe)
+    if (next === doc) return
+    const merge = coalesce !== undefined && coalesce === lastCoalesce
+    set({
+      doc: next,
+      dirty: true,
+      past: merge ? past : [...past.slice(-HISTORY_LIMIT + 1), { doc, label }],
+      future: [],
+      lastCoalesce: coalesce ?? null,
+    })
+  },
+
+  undo() {
+    const { past, doc, future } = get()
+    if (!past.length || !doc) return
+    const prev = past[past.length - 1]
+    set({ doc: prev.doc, past: past.slice(0, -1), future: [{ doc, label: prev.label }, ...future], dirty: true, lastCoalesce: null })
+    fixSelection()
+  },
+
+  redo() {
+    const { past, doc, future } = get()
+    if (!future.length || !doc) return
+    const nxt = future[0]
+    set({ doc: nxt.doc, future: future.slice(1), past: [...past, { doc, label: nxt.label }], dirty: true, lastCoalesce: null })
+    fixSelection()
+  },
+
+  markSaved(fileName) {
+    set(s => ({ dirty: false, fileName: fileName ?? s.fileName }))
+  },
+
+  setSection(section) { set({ section }) },
+
+  setVariant(variant) { set({ variant, selection: null }) },
+
+  select(selection) { set({ selection, lastCoalesce: null }) },
+
+  setPositions(variant, p, persist = true) {
+    set(s => ({ positions: { ...s.positions, [variant]: p } }))
+    if (persist) savePositions()
+  },
+
+  moveNode(variant, zone, p) {
+    set(s => ({ positions: { ...s.positions, [variant]: { ...s.positions[variant], [zone]: p } } }))
+    savePositions()
+  },
+
+  notify(text, tone = 'info') {
+    set({ toast: { text, tone } })
+    const t = text
+    setTimeout(() => { if (get().toast?.text === t) set({ toast: null }) }, tone === 'error' ? 6000 : 2600)
+  },
+}))
+
+/** After undo/redo the selected zone or connection may no longer exist. */
+function fixSelection() {
+  const { doc, selection, variant } = useEditor.getState()
+  if (!doc || !selection) return
+  const v = doc.variants[variant]
+  if (!v) { useEditor.setState({ variant: 0, selection: null }); return }
+  if (selection.kind === 'zone' && !v.zones.some(z => z.name === selection.name)) useEditor.setState({ selection: null })
+  if (selection.kind === 'connection' && !v.connections[selection.index]) useEditor.setState({ selection: null })
+}
+
+// ---- node positions live outside the template (the game format has no place for them) ----
+
+const POS_KEY = 'oe-template-editor:positions:'
+
+function loadPositions(name: string): Record<number, Record<string, Point>> {
+  try {
+    const raw = localStorage.getItem(POS_KEY + name)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+function savePositions() {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    const { doc, positions } = useEditor.getState()
+    if (!doc) return
+    try { localStorage.setItem(POS_KEY + doc.name, JSON.stringify(positions)) } catch { /* storage full or disabled */ }
+  }, 300)
+}
+
+export function currentVariant() {
+  const { doc, variant } = useEditor.getState()
+  return doc?.variants[variant]
+}
