@@ -134,6 +134,8 @@ export function renameZone(old: string, neu: string): string | null {
   })
   const pos = { ...(st().positions[variant] ?? {}) }
   if (pos[old]) { pos[neu] = pos[old]; delete pos[old]; st().setPositions(variant, pos) }
+  const cap = st().captions[variant]?.[old]
+  if (cap) { st().setCaption(variant, old, ''); st().setCaption(variant, neu, cap) }
   const sel = st().selection
   if (sel?.kind === 'zone' && sel.name === old) st().select({ kind: 'zone', name: neu })
   return null

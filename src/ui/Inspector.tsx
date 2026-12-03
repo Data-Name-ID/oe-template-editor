@@ -13,6 +13,7 @@ import { V, compositionHint } from '../core/vocab'
 import { ChipList, Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help, Expert, NoEffect } from './fields'
 import { MoveButtons, ReactionEditor, RoadsEditor, RulesEditor, Seg, SelectorEditor, TierGrid, TriBool } from './editors'
 import { ExtraFields } from './ExtraFields'
+import { saveScheme, loadScheme } from '../core/files'
 import { issuesFor } from '../core/validate'
 
 export function Inspector() {
@@ -20,6 +21,7 @@ export function Inspector() {
   const vi = useEditor(s => s.variant)
   const selection = useEditor(s => s.selection)
   useEditor(s => s.expert) // re-render the whole inspector when the detail level changes
+  useEditor(s => s.captions)
   const v = doc.variants[vi]
   if (!v) return null
   if (selection?.kind === 'zone') {
@@ -79,6 +81,10 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
       </div>
 
       <Section title="Основное">
+        <Field label="Подпись на карте" hint="Только для схемы в редакторе (например, «Ведьмина топь»). В файл шаблона не записывается">
+          <TextInput value={useEditor.getState().captions[useEditor.getState().variant]?.[z.name] ?? ''} placeholder={z.name} onChange={() => {}}
+            onCommit={c => useEditor.getState().setCaption(useEditor.getState().variant, z.name, c)} />
+        </Field>
         <Field label="Размер" k="size" hint="Относительная доля площади карты: зоны делят карту пропорционально размеру">
           <NumInput value={z.size} step={0.05} min={0.05} onChange={(n, c) => set('size', n ?? 1, 'Размер зоны', c)} />
         </Field>
@@ -576,6 +582,13 @@ function VariantInspector({ v, doc }: { v: Variant; doc: Template }) {
           <li><kbd>Shift</kbd> + рамка — выделить несколько зон и править их вместе.</li>
         </ul>
       </div>
+      <Section title="Схема в редакторе">
+        <Help>Положения зон и подписи («Ведьмина топь» вместо A-Witch-Bog) хранятся только в редакторе. Их можно сохранить отдельным файлом и передать вместе с шаблоном.</Help>
+        <div className="add-row">
+          <button className="btn small" onClick={() => saveScheme().then(n => n && useEditor.getState().notify('Схема сохранена: ' + n))}>Сохранить схему…</button>
+          <button className="btn small" onClick={() => loadScheme().then(n => n && useEditor.getState().notify('Схема загружена: ' + n)).catch(e => useEditor.getState().notify((e as Error).message, 'error'))}>Загрузить схему…</button>
+        </div>
+      </Section>
       <Section title="Поворот карты">
         <Help>Как граф зон поворачивается при укладке на квадратную карту.</Help>
         <Field label="Режим" k="mode">

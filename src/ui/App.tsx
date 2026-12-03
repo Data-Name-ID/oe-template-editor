@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { useEditor, type Section } from '../core/store'
 import { issuesFor, type Issue } from '../core/validate'
-import { openFromDisk, openFromFile, saveToDisk } from '../core/files'
+import { openFromDisk, openFromFile, saveToDisk, saveScheme, loadScheme } from '../core/files'
 import { addVariant, deleteVariant, relayout, addZone } from '../core/ops'
 import { StartScreen } from './StartScreen'
 import { MapView } from './MapView'
@@ -331,6 +331,8 @@ function useCommands(o: {
       { id: 'fit', group: 'Карта', label: 'Показать всю карту', shortcut: 'F', run: () => { st().setSection('map'); setTimeout(() => window.dispatchEvent(new Event('oe:fit'))) }, needsDoc: true },
       { id: 'relayout', group: 'Карта', label: 'Расставить зоны автоматически', shortcut: 'L', run: () => relayout(), needsDoc: true },
       { id: 'addzone', group: 'Карта', label: 'Добавить зону', shortcut: 'N', run: () => { const n = addZone(); if (n) { st().setSection('map'); st().select({ kind: 'zone', name: n }) } }, needsDoc: true },
+      { id: 'scheme-save', group: 'Карта', label: 'Сохранить схему (положения и подписи зон) в .editor.json', run: () => { saveScheme().then(n => n && st().notify('Схема сохранена: ' + n)) }, needsDoc: true },
+      { id: 'scheme-load', group: 'Карта', label: 'Загрузить схему из .editor.json', run: () => { loadScheme().then(n => n && st().notify('Схема загружена: ' + n)).catch(e => st().notify((e as Error).message, 'error')) }, needsDoc: true },
       { id: 'addvariant', group: 'Карта', label: 'Добавить вариант карты (копия текущего)', run: () => addVariant(st().variant), needsDoc: true },
     ]
     for (const s of SECTIONS) list.push({ id: 'go-' + s.id, group: 'Разделы', label: s.label, shortcut: s.key, run: () => st().setSection(s.id), needsDoc: true })

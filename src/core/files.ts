@@ -128,3 +128,39 @@ export async function saveToDisk(doc: Template, fileName: string, saveAs = false
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   return name
 }
+
+/** Editor-only scheme (zone positions and captions) as a sidecar file next to the template. */
+export async function saveScheme(): Promise<string | null> {
+  const { doc, positions, captions } = useEditor.getState()
+  if (!doc) return null
+  const text = JSON.stringify({ format: 'olden-era-template-editor/scheme', version: 1, template: doc.name, positions, captions }, null, 1)
+  const name = (doc.name || 'template').replace(/[\\/:*?"<>|]+/g, '_') + '.editor.json'
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  return name
+}
+
+export function loadScheme(): Promise<string | null> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json,application/json'
+    input.onchange = async () => {
+      const f = input.files?.[0]
+      if (!f) return resolve(null)
+      try {
+        const j = JSON.parse(await f.text())
+        if (j?.format !== 'olden-era-template-editor/scheme') throw new Error('Это не файл схемы редактора (.editor.json)')
+        const st = useEditor.getState()
+        for (const [vi, p] of Object.entries(j.positions ?? {})) st.setPositions(Number(vi), p as Record<string, { x: number; y: number }>)
+        for (const [vi, caps] of Object.entries(j.captions ?? {})) for (const [z, c] of Object.entries(caps as Record<string, string>)) st.setCaption(Number(vi), z, c)
+        window.dispatchEvent(new Event('oe:fit'))
+        resolve(f.name)
+      } catch (e) { reject(e) }
+    }
+    input.click()
+  })
+}

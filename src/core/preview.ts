@@ -6,7 +6,7 @@ import type { Point } from './store'
 
 const SIZE = 700
 
-export function renderPreview(v: Variant, pos: Record<string, Point>): HTMLCanvasElement {
+export function renderPreview(v: Variant, pos: Record<string, Point>, captions: Record<string, string> = {}): HTMLCanvasElement {
   const cv = document.createElement('canvas')
   cv.width = SIZE
   cv.height = SIZE
@@ -73,6 +73,14 @@ export function renderPreview(v: Variant, pos: Record<string, Point>): HTMLCanva
       const big = /super|big/i.test(z.name)
       disc(g, p, big ? 15 : 11, big ? '#d9c07d' : '#8c8478', '#4a2a20', 3)
     }
+    const cap = captions[z.name]
+    if (cap) {
+      g.font = '600 13px Georgia, "Times New Roman", serif'
+      g.textAlign = 'center'; g.textBaseline = 'top'
+      g.lineWidth = 4; g.strokeStyle = 'rgba(236,222,190,0.9)'; g.fillStyle = '#3a2418'
+      const yy = p.y + (spawn ? 46 : towns ? 32 : 18)
+      g.strokeText(cap, p.x, yy); g.fillText(cap, p.x, yy)
+    }
   }
   return cv
 }
@@ -94,8 +102,8 @@ function house(g: CanvasRenderingContext2D, p: Point, s: number, color: string) 
   g.restore()
 }
 
-export async function savePreview(v: Variant, pos: Record<string, Point>, name: string) {
-  const cv = renderPreview(v, pos)
+export async function savePreview(v: Variant, pos: Record<string, Point>, name: string, captions: Record<string, string> = {}) {
+  const cv = renderPreview(v, pos, captions)
   const blob: Blob = await new Promise(res => cv.toBlob(b => res(b!), 'image/png'))
   const fileName = (name || 'template').replace(/[\\/:*?"<>|]+/g, '_') + '.png'
   const w = window as unknown as { showSaveFilePicker?: (o: unknown) => Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }> }

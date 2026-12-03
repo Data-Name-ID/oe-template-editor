@@ -415,3 +415,51 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .edge-label.g1 text, .edge-label.g2 text, .edge-label.g3 text, .edge-label.g4 text, .edge-label.g5 text { fill: #f6efe0; }
 .edge.sel .edge-label rect { stroke: var(--azure); stroke-width: 2; }
 .node-chest path { stroke: var(--gilt); }
+
+/* ---------------------------------------------------------------- schema canvas (paper), both themes
+   Modelled on hand-drawn template schemes: light paper, light zone discs with the name inside,
+   dark ink, rings by role, guard chips coloured by strength. */
+.canvas-wrap {
+  --canvas: #e7ddc6;
+  --grid: rgb(90 60 20 / 0.06);
+  --paper-node: #f6f0e1;
+  --paper-ink: #2a1d14;
+  --paper-rim: #8b7556;
+  --edge: #8a7258;
+  --edge-road: #6b4e36;
+  --edge-portal: #7b4fc0;
+  --chip-bg: #f6f0e1;
+  --paper-biome-grass: #c3d7a0;
+  --paper-biome-sand: #efd894;
+  --paper-biome-dirt: #cfa98a;
+  --paper-biome-snow: #e6eff6;
+  --paper-biome-lava: #eb9277;
+  --paper-biome-autumn: #f2bd77;
+  --paper-biome-deathland: #b3abc7;
+}
+:root:not([data-theme='parchment']) .canvas-wrap { --canvas: #d6cbb2; }
+.canvas .node-body { fill: var(--paper-node); stroke: var(--paper-rim); stroke-width: 2.5; }
+.canvas .node-town .node-body, .canvas .node-center .node-body { stroke: #5a3d26; stroke-width: 3.5; }
+.canvas .node-supertreasure .node-body { stroke: #a8833a; stroke-width: 4; }
+.canvas .node-treasure .node-body { stroke: #a8833a; stroke-width: 3; }
+.canvas .node-arena .node-body { stroke: #a8833a; stroke-dasharray: 6 4; }
+.canvas .node.err .node-body { stroke: #b8332e; stroke-width: 4; }
+.canvas .node.sel .node-rim { stroke: #2f6fae; stroke-width: 4; }
+.canvas .node.hover .node-rim { stroke: rgb(47 111 174 / 0.5); stroke-width: 3; stroke-dasharray: 4 4; }
+.canvas .node-name { fill: var(--paper-ink); font-family: var(--font-head); font-weight: 700; text-anchor: middle; stroke: none; paint-order: normal; letter-spacing: 0.01em; }
+.canvas .node-icon path { fill: none; stroke: #5a3d26; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.canvas .node-icon.icon-crown path { fill: #e0b54a; stroke: #7a5a1e; }
+.canvas .node-player text { fill: #fff; font: 700 12px var(--font-ui); text-anchor: middle; pointer-events: none; }
+.canvas .node-badge { fill: #5a3d26; font-weight: 700; }
+.canvas .node-metric { fill: var(--paper-ink); stroke: var(--canvas); stroke-width: 4px; paint-order: stroke; }
+.canvas .edge-line { stroke-width: 3.5; }
+.canvas .edge-direct .edge-line, .canvas .edge-default .edge-line { stroke: var(--edge-road); }
+.canvas .edge.noroad .edge-line { stroke: var(--edge-road); stroke-dasharray: 10 7; }
+.canvas .edge-portal .edge-line { stroke: var(--edge-portal); stroke-dasharray: 2 8; stroke-width: 3.5; }
+.canvas .edge-proximity .edge-line { stroke: #9a8a74; stroke-width: 2; stroke-dasharray: 1 6; }
+.canvas .edge.sel .edge-line { stroke: #2f6fae; }
+.canvas .edge-label rect { rx: 9px; }
+.canvas .edge-label text { font: 700 11.5px var(--font-ui); }
+.canvas .edge-glyph ellipse { fill: var(--canvas); stroke: var(--edge-portal); }
+.canvas .link-preview, .canvas .box-select { stroke: #2f6fae; }
+.canvas .node-name { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0; }

@@ -36,7 +36,7 @@ export function MapView() {
           const st = useEditor.getState()
           const v = st.doc?.variants[st.variant]
           if (!v || !st.doc) return
-          try { const n = await savePreview(v, st.positions[st.variant] ?? {}, st.doc.name); if (n) st.notify('Картинка сохранена: ' + n) } catch (e) { st.notify('Не удалось сохранить картинку: ' + (e as Error).message, 'error') }
+          try { const n = await savePreview(v, st.positions[st.variant] ?? {}, st.doc.name, st.captions[st.variant] ?? {}); if (n) st.notify('Картинка сохранена: ' + n) } catch (e) { st.notify('Не удалось сохранить картинку: ' + (e as Error).message, 'error') }
         }}><Image aria-hidden />Превью .png</button>
         <button className="btn small" title="Сравнить парные зоны игроков (A ↔ B)" onClick={() => setSym(true)}><FlipHorizontal2 aria-hidden />Симметрия</button>
         <select className="select" value={overlay} onChange={e => setOverlay(e.target.value as Overlay)} aria-label="Подсветка зон" title="Чем раскрасить зоны">

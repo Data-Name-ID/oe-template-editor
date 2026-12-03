@@ -27,6 +27,9 @@ interface EditorState {
   selection: Selection
   /** node positions keyed by variant index → zone name; normalised 0..1000 canvas units */
   positions: Record<number, Record<string, Point>>
+  /** editor-only display captions for zones (e.g. "Ведьмина топь"); never written into the template */
+  captions: Record<number, Record<string, string>>
+  setCaption(variant: number, zone: string, caption: string): void
   toast: { text: string; tone: 'info' | 'error' } | null
   /** document as it was loaded or last saved; used for the change list */
   base: Template | null
@@ -60,6 +63,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   variant: 0,
   selection: null,
   positions: {},
+  captions: {},
   toast: null,
   base: null,
   expert: (() => { try { return localStorage.getItem('oe-expert') === '1' } catch { return false } })(),
@@ -68,7 +72,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   load(doc, fileName) {
     set({
       doc, base: doc, fileName, dirty: false, past: [], future: [], lastCoalesce: null,
-      variant: 0, selection: null, section: 'map', positions: loadPositions(doc.name),
+      variant: 0, selection: null, section: 'map', positions: loadPositions(doc.name), captions: loadCaptions(doc.name),
     })
   },
 
@@ -118,6 +122,16 @@ export const useEditor = create<EditorState>((set, get) => ({
     if (persist) savePositions()
   },
 
+  setCaption(variant, zone, caption) {
+    set(s => {
+      const cur = { ...(s.captions[variant] ?? {}) }
+      if (caption.trim()) cur[zone] = caption.trim(); else delete cur[zone]
+      return { captions: { ...s.captions, [variant]: cur } }
+    })
+    const { doc, captions } = get()
+    if (doc) try { localStorage.setItem(CAP_KEY + doc.name, JSON.stringify(captions)) } catch { /* ignore */ }
+  },
+
   moveNode(variant, zone, p) {
     set(s => ({ positions: { ...s.positions, [variant]: { ...s.positions[variant], [zone]: p } } }))
     savePositions()
@@ -143,6 +157,11 @@ function fixSelection() {
 // ---- node positions live outside the template (the game format has no place for them) ----
 
 const POS_KEY = 'oe-template-editor:positions:'
+const CAP_KEY = 'oe-template-editor:captions:'
+
+function loadCaptions(name: string): Record<number, Record<string, string>> {
+  try { const raw = localStorage.getItem(CAP_KEY + name); return raw ? JSON.parse(raw) : {} } catch { return {} }
+}
 
 function loadPositions(name: string): Record<number, Record<string, Point>> {
   try {

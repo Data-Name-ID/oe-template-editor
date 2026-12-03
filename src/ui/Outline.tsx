@@ -11,13 +11,14 @@ export function Outline() {
   const vi = useEditor(s => s.variant)
   const section = useEditor(s => s.section)
   const selection = useEditor(s => s.selection)
+  const captions = useEditor(s => s.captions[s.variant])
   const [q, setQ] = useState('')
   const v = doc.variants[vi]
   const issues = issuesFor(doc)
   const bad = useMemo(() => new Set(issues.filter(i => i.level === 'error' && i.variant === vi).map(i => i.zone ?? '#' + i.connection)), [issues, vi])
   if (section !== 'map' || !v) return null
   const ql = q.toLowerCase()
-  const zones = v.zones.filter(z => !ql || z.name.toLowerCase().includes(ql))
+  const zones = v.zones.filter(z => !ql || z.name.toLowerCase().includes(ql) || (captions?.[z.name] ?? '').toLowerCase().includes(ql))
   const conns = v.connections.map((c, i) => ({ c, i })).filter(({ c }) => !ql || `${c.name ?? ''} ${c.from} ${c.to}`.toLowerCase().includes(ql))
   const selZones = new Set(selection?.kind === 'zone' ? [selection.name] : selection?.kind === 'multi' ? selection.zones : [])
   const st = useEditor.getState
@@ -39,7 +40,7 @@ export function Outline() {
               } else st().select({ kind: 'zone', name: z.name })
             }}>
               <span className={'role-dot ' + (role === 'spawn' ? 'spawn' : towns ? 'town' : '')} />
-              <span className="nm">{z.name}</span>
+              <span className="nm" title={captions?.[z.name] ? z.name : undefined}>{captions?.[z.name] ?? z.name}</span>
               {bad.has(z.name) && <span className="err" title="Есть ошибки">!</span>}
               <span className="meta" title="Ценность охраняемого наполнения">{fmtShort(z.guardedContentValue)}</span>
             </li>

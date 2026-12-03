@@ -19,7 +19,7 @@ function hash(s: string): number {
   return (h >>> 0) / 4294967295
 }
 
-const radius = (size: number | undefined) => 20 + 16 * Math.sqrt(Math.max(0.2, size ?? 1))
+const radius = (size: number | undefined) => 44 + 18 * Math.sqrt(Math.max(0.2, size ?? 1))
 
 /** All-pairs shortest paths with small integer weights (Dijkstra is overkill: weights are 1 or 2). */
 function distances(n: number, adj: [number, number][][]): number[][] {
@@ -199,30 +199,44 @@ function symmetrize(v: Variant, names: string[], x: Float64Array, y: Float64Arra
   }
 }
 
-/** Pushes apart nodes whose discs or labels would overlap; mirror pairs move symmetrically by construction. */
+/**
+ * Makes room for the discs (names are drawn inside them): first scales the drawing so linked zones
+ * leave space for a guard chip between them, then pushes apart any discs that still come too close.
+ */
 function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64Array, pinned: boolean[]) {
   const n = names.length
-  const r = v.zones.map(z => radius(z.size) * 1.4)
-  // Labels can be drawn up to 1.5× larger when zoomed out (see MapCanvas), so reserve room for that.
-  const halfW = names.map((nm, i) => Math.max(r[i], nm.length * 4.2 * 1.5 + 10))
-  for (let it = 0; it < 120; it++) {
+  const r = v.zones.map(z => radius(z.size) * 1.1)
+  const idx = new Map(names.map((nm, i) => [nm, i]))
+  if (!pinned.some(Boolean)) {
+    // Uniform scale so that the tightest linked pairs still leave ≈60 units for the guard chip.
+    const ratios: number[] = []
+    for (const c of v.connections) {
+      const a = idx.get(c.from), b = idx.get(c.to)
+      if (a === undefined || b === undefined || a === b || c.connectionType === 'Proximity') continue
+      const d = Math.hypot(x[a] - x[b], y[a] - y[b]) || 1
+      ratios.push((r[a] + r[b] + 56) / d)
+    }
+    ratios.sort((p, q) => p - q)
+    const k = ratios.length ? Math.max(1, ratios[Math.floor(ratios.length * 0.8)]) : 1
+    let cx = 0, cy = 0
+    for (let i = 0; i < n; i++) { cx += x[i]; cy += y[i] }
+    cx /= n; cy /= n
+    for (let i = 0; i < n; i++) { x[i] = cx + (x[i] - cx) * k; y[i] = cy + (y[i] - cy) * k }
+  }
+  for (let it = 0; it < 200; it++) {
     let moved = false
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
-        const dx = x[j] - x[i], dy = y[j] - y[i]
-        // Box around disc + label (label sits below the disc).
-        const needX = halfW[i] + halfW[j] + 12
-        const needY = r[i] + r[j] + 56
-        const ox = needX - Math.abs(dx), oy = needY - Math.abs(dy)
-        if (ox <= 0 || oy <= 0) continue
+        let dx = x[j] - x[i], dy = y[j] - y[i]
+        let d = Math.hypot(dx, dy)
+        const need = r[i] + r[j] + 36
+        if (d >= need) continue
         moved = true
-        // Separate along the axis that needs less movement.
-        const sx = dx === 0 ? (hash(names[i] + names[j]) - 0.5 || 0.1) : Math.sign(dx)
-        const sy = dy === 0 ? (hash(names[j] + names[i]) - 0.5 || 0.1) : Math.sign(dy)
-        const [mxv, myv] = ox / needX < oy / needY ? [sx * ox / 2, 0] : [0, sy * oy / 2]
-        const pi = pinned[i] ? 0 : pinned[j] ? 2 : 1, pj = pinned[j] ? 0 : pinned[i] ? 2 : 1
-        x[i] -= mxv * pi * 0.5; y[i] -= myv * pi * 0.5
-        x[j] += mxv * pj * 0.5; y[j] += myv * pj * 0.5
+        if (d < 1e-3) { dx = hash(names[i] + names[j]) - 0.5; dy = hash(names[j] + names[i]) - 0.5; d = Math.hypot(dx, dy) }
+        const push = (need - d) / 2, ux = dx / d, uy = dy / d
+        const wi = pinned[i] ? 0 : pinned[j] ? 2 : 1, wj = pinned[j] ? 0 : pinned[i] ? 2 : 1
+        x[i] -= ux * push * wi; y[i] -= uy * push * wi
+        x[j] += ux * push * wj; y[j] += uy * push * wj
       }
     }
     if (!moved) break
@@ -252,7 +266,7 @@ function player(v: Variant, i: number): number {
 }
 
 /** Stretches horizontally towards a widescreen aspect (players left and right, shared zones in the middle). */
-function widen(x: Float64Array, y: Float64Array, target = 1.55) {
+function widen(x: Float64Array, y: Float64Array, target = 1.2) {
   const n = x.length
   let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity
   for (let i = 0; i < n; i++) { x1 = Math.min(x1, x[i]); x2 = Math.max(x2, x[i]); y1 = Math.min(y1, y[i]); y2 = Math.max(y2, y[i]) }
