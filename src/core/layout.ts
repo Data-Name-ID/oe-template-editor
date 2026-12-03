@@ -205,7 +205,8 @@ function symmetrize(v: Variant, names: string[], x: Float64Array, y: Float64Arra
  */
 function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64Array, pinned: boolean[]) {
   const n = names.length
-  const r = v.zones.map(z => radius(z.size) * 1.1)
+  // Discs are drawn up to ~1.5× larger at overview zoom (MapCanvas nodeScale), so reserve that.
+  const r = v.zones.map(z => radius(z.size) * 1.45)
   const idx = new Map(names.map((nm, i) => [nm, i]))
   if (!pinned.some(Boolean)) {
     // Uniform scale so that the tightest linked pairs still leave ≈60 units for the guard chip.
@@ -214,7 +215,7 @@ function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64
       const a = idx.get(c.from), b = idx.get(c.to)
       if (a === undefined || b === undefined || a === b || c.connectionType === 'Proximity') continue
       const d = Math.hypot(x[a] - x[b], y[a] - y[b]) || 1
-      ratios.push((r[a] + r[b] + 56) / d)
+      ratios.push((r[a] + r[b] + 40) / d)
     }
     ratios.sort((p, q) => p - q)
     const k = ratios.length ? Math.max(1, ratios[Math.floor(ratios.length * 0.8)]) : 1
@@ -229,7 +230,7 @@ function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64
       for (let j = i + 1; j < n; j++) {
         let dx = x[j] - x[i], dy = y[j] - y[i]
         let d = Math.hypot(dx, dy)
-        const need = r[i] + r[j] + 36
+        const need = r[i] + r[j] + 24
         if (d >= need) continue
         moved = true
         if (d < 1e-3) { dx = hash(names[i] + names[j]) - 0.5; dy = hash(names[j] + names[i]) - 0.5; d = Math.hypot(dx, dy) }

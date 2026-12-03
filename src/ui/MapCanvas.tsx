@@ -229,7 +229,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   // Labels keep a constant, readable on-screen size (≈11.5 px) at any zoom.
   // Guard chips keep ≈11 px on screen; discs (with names inside) keep at least ≈26 px radius.
   const labelScale = Math.min(2.2, Math.max(1, 0.95 / pxPerUnit))
-  const nodeScale = Math.min(1.35, Math.max(1, 0.42 / pxPerUnit))
+  const nodeScale = Math.min(1.6, Math.max(1, 0.5 / pxPerUnit))
   nodeScaleRef.current = nodeScale
   const biomes = zoneBiomes(v)
   const degree = new Map<string, number>()
@@ -367,14 +367,17 @@ function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: P
 
 /** Splits a zone name into ≤3 short lines at hyphens / spaces (A-Witch-Bog → A-Witch / Bog). */
 export function wrapName(name: string, max = 10): string[] {
-  const tokens = name.split(/(?<=[-\s])/)
+  // Break after hyphens/spaces and between CamelCase words (SuperTreasure → Super|Treasure).
+  const tokens = name.split(/(?<=[-\s])|(?<=[a-zа-яё])(?=[A-ZА-ЯЁ])/)
   const lines: string[] = []
   let cur = ''
   for (const t of tokens) {
     if (cur && (cur + t).replace(/[-\s]$/, '').length > max) { lines.push(cur.replace(/\s$/, '')); cur = t } else cur += t
   }
   if (cur) lines.push(cur.replace(/\s$/, ''))
-  if (lines.length > 3) return [lines[0], lines[1], lines.slice(2).join('')]
+  // A one- or two-character tail ("-4") reads better on the previous line.
+  if (lines.length > 1 && lines[lines.length - 1].length <= 2 && (lines[lines.length - 2] + lines[lines.length - 1]).length <= max) lines.splice(-2, 2, lines[lines.length - 2] + lines[lines.length - 1])
+  if (lines.length > 4) return [lines[0], lines[1], lines[2], lines.slice(3).join('')]
   return lines
 }
 
@@ -390,9 +393,9 @@ function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; met
   const fill = props.metric ? (props.metric.color ?? `color-mix(in oklab, #c98f3a ${Math.round(props.metric.t * 100)}%, #f4eedf)`)
     : props.biome ? `var(--paper-biome-${props.biome.toLowerCase()}, #f4eedf)` : undefined
   const ring = role === 'spawn' && player ? PLAYER_RING[(player - 1) % 8] : undefined
-  const lines = wrapName(props.caption || z.name, props.caption ? 11 : 9)
+  const lines = wrapName(props.caption || z.name, props.caption ? 9 : 7)
   const longest = Math.max(...lines.map(l => l.length), 1)
-  const fs = Math.max(8, Math.min(r * 0.4, (1.78 * r) / (longest * 0.6)))
+  const fs = Math.max(8, Math.min(r * 0.44, (1.8 * r) / (longest * 0.58)))
   const icon = role === 'spawn' ? 'crown' : towns ? 'town' : outposts ? 'outpost' : props.deadEnd && (z.mandatoryContent?.length ?? 0) > 0 ? 'chest' : null
   const iconY = -r * 0.55
   const textTop = (icon ? r * 0.02 : 0) - ((lines.length - 1) * fs * 1.05) / 2 + fs * 0.35
