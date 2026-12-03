@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Section } from './fields'
+import { useEditor } from '../core/store'
 
 /**
  * Fields the editor has no dedicated control for (rare keys, newer game versions).
@@ -9,6 +10,8 @@ import { Section } from './fields'
 export function ExtraFields(props: { title?: string; obj: object; known: Set<string>; onChange: (k: string, v: unknown) => void; compact?: boolean; suggestions?: { key: string; hint: string; value: unknown }[] }) {
   const extra = Object.keys(props.obj).filter(k => !props.known.has(k))
   const [newKey, setNewKey] = useState('')
+  const expert = useEditor(s => s.expert)
+  if (!expert && !extra.length) return null
   const body = (
     <>
       {extra.length === 0 && <p className="help">Других полей нет.</p>}

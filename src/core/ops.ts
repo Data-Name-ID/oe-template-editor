@@ -347,3 +347,32 @@ export function autoRoads(zoneName: string) {
     z.roads = roads
   })
 }
+
+/** Copies a zone (with its connections to zones that exist there too) into another variant. */
+export function copyZoneToVariant(name: string, target: number): string {
+  const { doc, variant, positions } = st()
+  if (!doc || target === variant || !doc.variants[target]) return ''
+  const src = doc.variants[variant]
+  const z = src.zones.find(z => z.name === name)
+  if (!z) return ''
+  const dst = doc.variants[target]
+  const neu = uniqueName(name, dst.zones.map(x => x.name))
+  const targetNames = new Set(dst.zones.map(x => x.name))
+  const conns = src.connections.filter(c => (c.from === name && targetNames.has(c.to)) || (c.to === name && targetNames.has(c.from)))
+  st().edit(`Копия зоны ${name} в вариант ${target + 1}`, d => {
+    const copy = structuredClone(z) as Draft<Zone>
+    copy.name = neu
+    d.variants[target].zones.push(copy)
+    const taken = d.variants[target].connections.map(c => c.name)
+    for (const c of conns) {
+      const cc = structuredClone(c) as Draft<Connection>
+      if (cc.from === name) cc.from = neu
+      if (cc.to === name) cc.to = neu
+      if (cc.name) { cc.name = uniqueName(cc.name.replace(name, neu), taken); taken.push(cc.name) }
+      d.variants[target].connections.push(cc)
+    }
+  })
+  const p = positions[variant]?.[name]
+  if (p) st().setPositions(target, { ...(st().positions[target] ?? {}), [neu]: { x: p.x, y: p.y } })
+  return `Зона скопирована в вариант ${target + 1} как «${neu}»${conns.length ? `, связей: ${conns.length}` : ''}`
+}

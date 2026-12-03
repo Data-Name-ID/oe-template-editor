@@ -40,6 +40,7 @@ export function App() {
   const doc = useEditor(s => s.doc)
   const section = useEditor(s => s.section)
   const toast = useEditor(s => s.toast)
+  const expert = useEditor(s => s.expert)
   const [theme, setTheme] = useState<'dark' | 'parchment'>(() => (localStorage.getItem('oe-theme') as 'dark' | 'parchment') || 'dark')
   const [minimal, setMinimal] = useState(false)
   const [palette, setPalette] = useState(false)
@@ -132,7 +133,7 @@ export function App() {
 
   const showRight = section === 'map'
   return (
-    <div className={'app' + (showRight ? '' : ' no-right') + (minimal ? ' minimal' : '') + (dragOver ? ' app-drop' : '')} {...dropProps}>
+    <div className={'app' + (expert ? '' : ' simple') + (showRight ? '' : ' no-right') + (minimal ? ' minimal' : '') + (dragOver ? ' app-drop' : '')} {...dropProps}>
       <TopBar
         onOpen={() => commands.find(c => c.id === 'open')?.run()}
         onSave={() => requestSave(false)}
@@ -215,6 +216,7 @@ function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => vo
   const past = useEditor(s => s.past)
   const future = useEditor(s => s.future)
   const variant = useEditor(s => s.variant)
+  const expertOn = useEditor(s => s.expert)
   const issues = issuesFor(doc)
   const errors = issues.filter(i => i.level === 'error').length
   const warns = issues.filter(i => i.level === 'warning').length
@@ -252,6 +254,8 @@ function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => vo
         {warns > 0 && <span className="w">{warns} предупр.</span>}
         {!errors && !warns && <span className="ok">без ошибок</span>}
       </button>
+      <button className={'btn' + (expertOn ? ' on' : '')} onClick={() => useEditor.getState().setExpert(!expertOn)} aria-pressed={expertOn}
+        title="Подробный режим: ключи JSON, редкие и служебные поля, поля движка">Подробно</button>
       <button className="btn" onClick={props.onPalette} title="Все команды"><Search aria-hidden /><kbd>{MOD}K</kbd></button>
       <button className="btn icon" onClick={props.onHelp} title="Справка (?)"><CircleHelp aria-label="Справка" /></button>
       <button className="btn icon" onClick={() => props.setMinimal(m => !m)} title="Скрыть боковые панели ( \\ )"><PanelLeftClose aria-label="Скрыть панели" /></button>
@@ -322,6 +326,7 @@ function useCommands(o: {
       { id: 'redo', group: 'Правка', label: 'Повторить', shortcut: `${MOD}⇧Z`, run: () => st().redo(), needsDoc: true },
       { id: 'problems', group: 'Вид', label: 'Показать проверку шаблона', run: () => o.setProblemsOpen(() => true), needsDoc: true },
       { id: 'theme', group: 'Вид', label: 'Переключить тему (тёмная / пергамент)', run: () => o.setTheme(t => (t === 'dark' ? 'parchment' : 'dark')) },
+      { id: 'expert', group: 'Вид', label: 'Подробный режим (ключи JSON, редкие поля)', run: () => st().setExpert(!st().expert) },
       { id: 'minimal', group: 'Вид', label: 'Скрыть/показать боковые панели', shortcut: '\\', run: () => o.setMinimal(m => !m), needsDoc: true },
       { id: 'fit', group: 'Карта', label: 'Показать всю карту', shortcut: 'F', run: () => { st().setSection('map'); setTimeout(() => window.dispatchEvent(new Event('oe:fit'))) }, needsDoc: true },
       { id: 'relayout', group: 'Карта', label: 'Расставить зоны автоматически', shortcut: 'L', run: () => relayout(), needsDoc: true },

@@ -28,6 +28,11 @@ interface EditorState {
   /** node positions keyed by variant index → zone name; normalised 0..1000 canvas units */
   positions: Record<number, Record<string, Point>>
   toast: { text: string; tone: 'info' | 'error' } | null
+  /** document as it was loaded or last saved; used for the change list */
+  base: Template | null
+  /** show JSON keys and rarely used / preserve-only fields */
+  expert: boolean
+  setExpert(v: boolean): void
 
   load(doc: Template, fileName: string): void
   edit(label: string, recipe: (d: Draft<Template>) => void, coalesce?: string): void
@@ -56,10 +61,13 @@ export const useEditor = create<EditorState>((set, get) => ({
   selection: null,
   positions: {},
   toast: null,
+  base: null,
+  expert: (() => { try { return localStorage.getItem('oe-expert') === '1' } catch { return false } })(),
+  setExpert(expert) { set({ expert }); try { localStorage.setItem('oe-expert', expert ? '1' : '0') } catch { /* ignore */ } },
 
   load(doc, fileName) {
     set({
-      doc, fileName, dirty: false, past: [], future: [], lastCoalesce: null,
+      doc, base: doc, fileName, dirty: false, past: [], future: [], lastCoalesce: null,
       variant: 0, selection: null, section: 'map', positions: loadPositions(doc.name),
     })
   },
@@ -96,7 +104,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   markSaved(fileName) {
-    set(s => ({ dirty: false, fileName: fileName ?? s.fileName }))
+    set(s => ({ dirty: false, base: s.doc, fileName: fileName ?? s.fileName }))
   },
 
   setSection(section) { set({ section }) },

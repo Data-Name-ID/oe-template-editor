@@ -6,11 +6,11 @@ import type { Connection, MainObject, Template, Variant, Zone } from '../core/ty
 import { asList, asRuleList } from '../core/types'
 import {
   addMainObject, addZone, autoRoads, deleteConnections, deleteMainObject, deleteZones, editConnection, editVariant, editZone,
-  moveMainObject, renameConnection, renameZone, addConnection,
+  moveMainObject, renameConnection, renameZone, addConnection, copyZoneToVariant,
 } from '../core/ops'
 import { CONNECTION_TYPES, MAIN_OBJECT_TYPES, PLACEMENTS, ROLE_LABEL, zoneRole, PLAYER_LABEL, fmtNum } from '../core/model'
 import { V } from '../core/vocab'
-import { ChipList, Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help } from './fields'
+import { ChipList, Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help, Expert, NoEffect } from './fields'
 import { MoveButtons, ReactionEditor, RoadsEditor, RulesEditor, Seg, SelectorEditor, TierGrid, TriBool } from './editors'
 import { ExtraFields } from './ExtraFields'
 import { issuesFor } from '../core/validate'
@@ -19,6 +19,7 @@ export function Inspector() {
   const doc = useEditor(s => s.doc)!
   const vi = useEditor(s => s.variant)
   const selection = useEditor(s => s.selection)
+  useEditor(s => s.expert) // re-render the whole inspector when the detail level changes
   const v = doc.variants[vi]
   if (!v) return null
   if (selection?.kind === 'zone') {
@@ -65,6 +66,10 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
         <div className="insp-actions">
           <button className="btn small" onClick={() => { const n = addZone(z.name); if (n) useEditor.getState().select({ kind: 'zone', name: n }) }} title="Копия зоны (D)"><Copy aria-hidden />Копия</button>
           <button className="btn small danger" onClick={() => deleteZones([z.name])} title="Удалить зону и её связи (Del)"><Trash2 aria-hidden />Удалить</button>
+          {doc.variants.length > 1 && (
+            <Select value="" placeholder="В другой вариант…" options={doc.variants.map((_, i) => ({ value: String(i), label: `Копировать в вариант ${i + 1}` })).filter(o => Number(o.value) !== useEditor.getState().variant)}
+              onChange={t => { const r = copyZoneToVariant(z.name, Number(t)); useEditor.getState().notify(r) }} />
+          )}
         </div>
         {zoneIssues.length > 0 && (
           <ul className="problems" style={{ padding: '6px 0 0' }}>
@@ -97,7 +102,7 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
             <button key={t.value} className="btn small" title={t.hint} onClick={() => addMainObject(z.name, t.value)}><Plus aria-hidden />{t.label}</button>
           ))}
         </div>
-        {z.mainObjects.length > 0 && (
+        {z.mainObjects.length > 0 && useEditor.getState().expert && (
           <Field label="Перекрёсток" k="crossroadsPosition" hint="Режим размещения перекрёстка дорог зоны. Во встроенных шаблонах почти всегда 0">
             <NumInput value={z.crossroadsPosition} int min={0} optional onChange={n => set('crossroadsPosition', n, 'Перекрёсток')} />
           </Field>
@@ -136,6 +141,7 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
         <BudgetRow label="Под охраной" vk="guardedContentValue" pk="guardedContentValuePerArea" z={z} />
         <BudgetRow label="Без охраны" vk="unguardedContentValue" pk="unguardedContentValuePerArea" z={z} />
         <BudgetRow label="Ресурсы" vk="resourcesValue" pk="resourcesValuePerArea" z={z} />
+        <BudgetEstimate z={z} v={v} doc={doc} />
         <div className="subhead">Пулы — откуда берутся объекты</div>
         <Field label="Под охраной" k="guardedContentPool" wide>
           <ChipList value={z.guardedContentPool ?? []} options={V.guardedPools()} onChange={l => set('guardedContentPool', l, 'Пул охраняемого')} />
@@ -154,7 +160,7 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
       </Section>
 
       <Section title="Охрана">
-        <Field label="Множитель силы" k="guardMultiplier" hint="Сила охраны = ценность объекта × множитель. Старты обычно 1.0, сокровищницы 1.6">
+        <Field label="Множитель силы" k="guardMultiplier" hint="Сила охраны объектов зоны = ценность × множитель. На охрану проходов между зонами не влияет. Старты обычно 1.0, сокровищницы 1.6">
           <NumInput value={z.guardMultiplier} step={0.05} min={0} onChange={(n, c) => set('guardMultiplier', n, 'Множитель охраны', c)} optional />
         </Field>
         <Field label="Порог отсева" k="guardCutoffValue" hint="Охрана слабее этого значения не ставится">
@@ -163,14 +169,17 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
         <Field label="Рост в неделю" k="guardWeeklyIncrement" hint="На сколько охрана усиливается каждую неделю">
           <NumInput value={z.guardWeeklyIncrement} percent step={5} min={0} onChange={(n, c) => set('guardWeeklyIncrement', n, 'Рост охраны', c)} optional />
         </Field>
-        <Field label="Разброс силы" k="guardRandomization" hint="Случайное отклонение силы каждого отряда">
-          <NumInput value={z.guardRandomization} percent step={1} min={0} onChange={(n, c) => set('guardRandomization', n, 'Разброс охраны', c)} optional />
-        </Field>
+        <Expert>
+          <Field label="Разброс силы" k="guardRandomization" hint="Случайное отклонение силы каждого отряда. Больше 25% ломает расстановку" warn={(z.guardRandomization ?? 0) > 0.25 ? 'Больше 25% — по тестам сообщества ломает расстановку' : undefined}>
+            <NumInput value={z.guardRandomization} percent step={1} min={0} onChange={(n, c) => set('guardRandomization', n, 'Разброс охраны', c)} optional />
+          </Field>
+        </Expert>
         <Field label="Дипломатия" k="diplomacyModifier" hint="Насколько навык дипломатии действует на охрану зоны (−0.5 — обычно, −0.25 — слабее штраф)">
           <NumInput value={z.diplomacyModifier} step={0.05} min={-1} max={1} onChange={(n, c) => set('diplomacyModifier', n, 'Дипломатия', c)} optional />
         </Field>
         <div className="subhead">Нрав охраны <code className="field-key">guardReactionDistribution</code></div>
         <ReactionEditor value={z.guardReactionDistribution} onChange={(val, c) => set('guardReactionDistribution', val, 'Нрав охраны', c)} />
+        {(useEditor.getState().expert || (z.encounterHolesSettings?.affectedEncounters ?? 0) > 0 || !!doc.gameRules.encounterHoles) && (<>
         <div className="subhead">Проходы в обход охраны <code className="field-key">encounterHolesSettings</code></div>
         {!doc.gameRules.encounterHoles && ((z.encounterHolesSettings?.affectedEncounters ?? 0) > 0) && (
           <p className="help warn-text">Глобальный флаг «обходные проходы» в правилах выключен — эти значения, вероятно, не действуют.</p>
@@ -183,6 +192,7 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
           <NumInput value={z.encounterHolesSettings?.twoHoleEncounters} percent step={5} min={0} max={100}
             onChange={(n, c) => editZone(z.name, 'Обходные проходы', d => { d.encounterHolesSettings = { affectedEncounters: d.encounterHolesSettings?.affectedEncounters ?? 0, twoHoleEncounters: n ?? 0 } }, c)} />
         </Field>
+        </>)}
       </Section>
 
       <Section title="Случайный найм — прирост" defaultOpen={false}>
@@ -217,6 +227,21 @@ function BudgetRow({ label, vk, pk, z }: { label: string; vk: keyof Zone; pk: ke
         <NumInput value={z[pk] as number | undefined} step={100} int min={0} width={78} onChange={(n, c) => editZone(z.name, label + ' (площадь)', d => { (d as Record<string, unknown>)[pk as string] = n ?? 0 }, c)} />
       </div>
     </div>
+  )
+}
+
+/** Rough total budget: value + round(freeCells × perArea × 0.1); free cells estimated from size share and obstacle fill. */
+function BudgetEstimate({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
+  const total = v.zones.reduce((a, x) => a + (x.size ?? 1), 0) || 1
+  const cells = (doc.sizeX * doc.sizeZ * (z.size ?? 1)) / total
+  const fill = doc.zoneLayouts.find(l => l.name === z.layout)?.obstaclesFill ?? 0.4
+  const free = cells * (1 - fill)
+  const est = (a?: number, p?: number) => (a ?? 0) + Math.round(free * (p ?? 0) * 0.1)
+  const any = (z.guardedContentValuePerArea ?? 0) + (z.unguardedContentValuePerArea ?? 0) + (z.resourcesValuePerArea ?? 0) > 0
+  return (
+    <p className="help" title="Формула из разбора движка сообществом: значение + округл(свободные клетки × на площадь × 0.1). Свободные клетки оценены по доле размера зоны и плотности препятствий ландшафта.">
+      Зона ≈ {fmtNum(Math.round(cells))} клеток{any ? <>, итого ≈ охрана {fmtNum(est(z.guardedContentValue, z.guardedContentValuePerArea))} · без охраны {fmtNum(est(z.unguardedContentValue, z.unguardedContentValuePerArea))} · ресурсы {fmtNum(est(z.resourcesValue, z.resourcesValuePerArea))}</> : null} <span className="muted">(оценка)</span>
+    </p>
   )
 }
 
@@ -322,9 +347,9 @@ function MainObjectEditor({ o, i, z, v, doc }: { o: MainObject; i: number; z: Zo
               <Field label="Застройка" k="buildingsConstructionSid" hint="Набор заранее построенных зданий">
                 <Combo value={o.buildingsConstructionSid} options={V.construction()} onChange={s => setK('buildingsConstructionSid', s || undefined, 'Застройка')} placeholder="по умолчанию" />
               </Field>
-              <Field label="Запрет зданий" k="buildingsBanSid">
+              {(useEditor.getState().expert || o.buildingsBanSid) && <Field label="Запрет зданий" k="buildingsBanSid">
                 <Combo value={o.buildingsBanSid} options={V.buildingsBan()} onChange={s => setK('buildingsBanSid', s || undefined, 'Запрет зданий')} placeholder="нет" />
-              </Field>
+              </Field>}
             </>
           )}
           <div className="subhead">Охрана объекта</div>
@@ -337,19 +362,21 @@ function MainObjectEditor({ o, i, z, v, doc }: { o: MainObject; i: number; z: Zo
           <Field label="Рост в неделю" k="guardWeeklyIncrement">
             <NumInput value={o.guardWeeklyIncrement} percent step={5} min={0} optional onChange={(n, c) => setK('guardWeeklyIncrement', n, 'Рост охраны', c)} />
           </Field>
-          <Field label="Разброс" k="guardRandomization">
+          {(useEditor.getState().expert || o.guardRandomization !== undefined) && <Field label="Разброс" k="guardRandomization">
             <NumInput value={o.guardRandomization} percent step={5} min={0} optional placeholder="как у зоны" onChange={(n, c) => setK('guardRandomization', n, 'Разброс охраны', c)} />
-          </Field>
+          </Field>}
           <Field label="Без охраны у владельца" k="removeGuardIfHasOwner">
             <TriBool value={o.removeGuardIfHasOwner} defaultLabel="нет" onChange={b => setK('removeGuardIfHasOwner', b, 'Охрана у владельца')} />
           </Field>
           <div className="subhead">Особые флаги</div>
           <Toggle value={o.holdCityWinCon} onChange={b => setK('holdCityWinCon', b || undefined, 'Цель удержания')} label="Цель «удержать город»" title="holdCityWinCon — объект для условия победы «удержание города»" />
-          <Toggle value={o.isKeyObject} onChange={b => setK('isKeyObject', b || undefined, 'Ключевой объект')} label="Ключевой объект зоны" title="isKeyObject — главный замок зоны, приоритет для ИИ" />
-          <Toggle value={o.enableWeeklyUnitIncrement} onChange={b => setK('enableWeeklyUnitIncrement', b || undefined, 'Прирост гарнизона')} label="Еженедельный прирост в городе" title="enableWeeklyUnitIncrement" />
-          <Field label="Стартовый прирост" k="initialUnitIncrement">
-            <NumInput value={o.initialUnitIncrement} int min={0} optional onChange={n => setK('initialUnitIncrement', n, 'Стартовый прирост')} />
-          </Field>
+          {(useEditor.getState().expert || o.isKeyObject || o.enableWeeklyUnitIncrement || o.initialUnitIncrement !== undefined) && (<>
+            <Toggle value={o.isKeyObject} onChange={b => setK('isKeyObject', b || undefined, 'Ключевой объект')} label="Ключевой объект зоны" title="isKeyObject — главный замок зоны, приоритет для ИИ" />
+            <Toggle value={o.enableWeeklyUnitIncrement} onChange={b => setK('enableWeeklyUnitIncrement', b || undefined, 'Прирост гарнизона')} label="Еженедельный прирост в городе" title="enableWeeklyUnitIncrement" />
+            <Field label="Стартовый прирост" k="initialUnitIncrement">
+              <NumInput value={o.initialUnitIncrement} int min={0} optional onChange={n => setK('initialUnitIncrement', n, 'Стартовый прирост')} />
+            </Field>
+          </>)}
           <ExtraFields obj={o} known={OBJ_KNOWN} compact onChange={(k, val) => setK(k, val, `Поле ${k}`)} />
         </div>
       )}
@@ -421,7 +448,7 @@ function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: numbe
             if (t !== 'Portal') { delete d.portalPlacementRulesFrom; delete d.portalPlacementRulesTo }
           })} />
         </Field>
-        <Help>{type?.hint}{c.connectionType === 'Direct' || c.connectionType === 'Default' ? ' Если зоны не удастся сделать соседними, игра поставит портал.' : ''}</Help>
+        <Help>{type?.hint}{c.connectionType === 'Direct' || c.connectionType === 'Default' ? ' Если зоны не удастся сделать соседними, игра молча заменит проход порталом — частая жалоба игроков. Держите связанные зоны рядом и не перегружайте зону связями.' : ''}</Help>
         {(isProx || c.length !== undefined) && (
           <Field label="Дистанция" k="length" hint="Желаемое расстояние между зонами при раскладке (в «размерах зоны»; 0 — вплотную)">
             <NumInput value={c.length} step={0.25} min={0} optional onChange={(n, co) => setK('length', n, 'Дистанция', co)} />
@@ -437,9 +464,9 @@ function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: numbe
           <Field label="Рост в неделю" k="guardWeeklyIncrement">
             <NumInput value={c.guardWeeklyIncrement} percent step={5} min={0} optional placeholder="как у зоны" onChange={(n, co) => setK('guardWeeklyIncrement', n, 'Рост охраны', co)} />
           </Field>
-          <Field label="Разброс" k="guardRandomization">
+          {(useEditor.getState().expert || c.guardRandomization !== undefined) && <Field label={<>Разброс <NoEffect /></>} k="guardRandomization">
             <NumInput value={c.guardRandomization} percent step={5} min={0} optional placeholder="как у зоны" onChange={(n, co) => setK('guardRandomization', n, 'Разброс охраны', co)} />
-          </Field>
+          </Field>}
           <Field label="Стража в зоне" k="guardZone" hint="Чьи настройки охраны (множитель, нрав) применяются к проходу">
             <Select value={c.guardZone ?? ''} options={[{ value: '', label: 'по умолчанию' }, { value: c.from, label: c.from }, { value: c.to, label: c.to }, ...(c.guardZone && c.guardZone !== c.from && c.guardZone !== c.to ? [{ value: c.guardZone, label: c.guardZone + (zones.includes(c.guardZone) ? '' : ' (нет такой зоны)') }] : [])]}
               onChange={z => setK('guardZone', z || undefined, 'Зона стражи')} />
@@ -450,18 +477,20 @@ function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: numbe
           <Field label="Охрана может сбежать" k="guardEscape">
             <TriBool value={c.guardEscape} defaultLabel="да" onChange={b => setK('guardEscape', b, 'Бегство охраны')} />
           </Field>
-          <Field label="Ворота" k="gatePlacement" hint="Где на общей границе стоит проход">
+          {(useEditor.getState().expert || c.gatePlacement) && <Field label="Ворота" k="gatePlacement" hint="Где на общей границе стоит проход">
             <Select value={c.gatePlacement ?? ''} options={[{ value: '', label: 'по умолчанию' }, { value: 'Center', label: 'посередине границы' }]} onChange={g => setK('gatePlacement', g || undefined, 'Ворота')} />
-          </Field>
+          </Field>}
+          <Help>Охрана проходов всегда нападает: нрав и множитель охраны зоны на неё не действуют.</Help>
         </Section>
       )}
 
       {!isProx && (
         <Section title="Дорога и ходы">
-          <Field label="Дорога через проход" k="road" hint={refs ? `Дороги зон ведут к этому проходу: ${refs}` : 'Ни одна дорога зон не ведёт к этому проходу'}>
+          <Field label={<>Дорога через проход <NoEffect /></>} k="road" hint={refs ? `Дороги зон ведут к этому проходу: ${refs}` : 'Ни одна дорога зон не ведёт к этому проходу'}>
             <TriBool value={c.road} defaultLabel="да" onChange={b => setK('road', b, 'Дорога')} />
           </Field>
-          <Toggle value={c.simTurnSquad} onChange={b => setK('simTurnSquad', b || undefined, 'Граница одновременных ходов')} label="Граница одновременных ходов" title="simTurnSquad: охрана на рубеже между территориями игроков" />
+          <div className="row"><Toggle value={c.simTurnSquad} onChange={b => setK('simTurnSquad', b || undefined, 'Граница одновременных ходов')} label="Граница одновременных ходов" title="simTurnSquad: охрана на рубеже между территориями игроков" /><NoEffect /></div>
+          <Help>Сами дороги прокладываются в зонах (раздел «Дороги» инспектора зоны).</Help>
           {c.name ? <Help>Дорог зон к этому проходу: {refs}. Проложить их можно в инспекторе зоны («Дороги»).</Help> : <Help>У связи нет имени — дороги зон не могут к ней вести.</Help>}
         </Section>
       )}
@@ -573,9 +602,9 @@ function VariantInspector({ v, doc }: { v: Variant; doc: Template }) {
       <Section title="Край карты" defaultOpen={false}>
         <Field label="Скругление углов" k="cornerRadius"><NumInput value={b.cornerRadius} step={0.05} min={0} max={1} onChange={(n, c) => setB('cornerRadius', n ?? 0, 'Скругление', c)} /></Field>
         <Field label="Полоса препятствий" k="obstaclesWidth"><NumInput value={b.obstaclesWidth} int min={0} suffix="кл." onChange={(n, c) => setB('obstaclesWidth', n ?? 0, 'Полоса препятствий', c)} /></Field>
-        <NoiseEditor label="Шум препятствий" value={b.obstaclesNoise} onChange={(val, c) => setB('obstaclesNoise', val, 'Шум препятствий', c)} />
+        <Expert><NoiseEditor label="Шум препятствий" value={b.obstaclesNoise} onChange={(val, c) => setB('obstaclesNoise', val, 'Шум препятствий', c)} /></Expert>
         <Field label="Полоса воды" k="waterWidth"><NumInput value={b.waterWidth} int min={0} suffix="кл." onChange={(n, c) => setB('waterWidth', n ?? 0, 'Полоса воды', c)} /></Field>
-        <NoiseEditor label="Шум воды" value={b.waterNoise} onChange={(val, c) => setB('waterNoise', val, 'Шум воды', c)} />
+        <Expert><NoiseEditor label="Шум воды" value={b.waterNoise} onChange={(val, c) => setB('waterNoise', val, 'Шум воды', c)} /></Expert>
         <Field label="Тип воды" k="waterType">
           <Combo value={b.waterType} options={['water grass', 'water sand', 'water death', 'water snow', 'water fallen', 'water dirt', 'lava']} onChange={t => setB('waterType', t, 'Тип воды')} />
         </Field>

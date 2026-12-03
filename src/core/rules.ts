@@ -109,3 +109,24 @@ export function autoTags(t: Template): string {
   if (t.spawnInfos.some(s => s.allianceIndex >= 1)) tags.add(16)
   return [...tags].sort((a, b) => a - b).map(n => `map_tags_${n}`).join(',')
 }
+
+/** Mismatches between the info card and the real rules (the built-ins often drift). */
+export function descDrift(t: Template, blocks: { type: string; p?: string[] }[]): string[] {
+  const out: string[] = []
+  const size = blocks.find(b => b.type === 'size')
+  if (size && (size.p?.[2] !== String(t.sizeX) || size.p?.[3] !== String(t.sizeZ))) out.push(`Размер в карточке ${size.p?.[2]}×${size.p?.[3]}, а на самом деле ${t.sizeX}×${t.sizeZ}`)
+  const pl = blocks.find(b => b.type === 'players' && b.p?.[0]?.startsWith('playersAndCommands'))
+  if (pl && pl.p?.[2] !== String(t.spawnInfos.length)) out.push(`Игроков в карточке ${pl.p?.[2]}, а в шаблоне ${t.spawnInfos.length}`)
+  const w = (t.gameRules.winConditions ?? {}) as Record<string, unknown>
+  const dates = blocks.find(b => b.type === 'dates')
+  if (w.tournament) {
+    const calc = battleDates((w.tournamentAnnounceDays as number[]) ?? [], (w.tournamentDays as number[]) ?? []).map(d => d.code).join(',')
+    if (dates && dates.p?.[2] !== calc) out.push(`Даты турнира в карточке ${dates.p?.[2]}, по правилам ${calc}`)
+    if (!dates) out.push('Включён турнир, но в карточке нет дат')
+  }
+  const hm = blocks.find(b => b.p?.[1] === 'template_map_desc_hero_max')
+  if (hm && hm.p?.[2] !== String(t.gameRules.heroCountMax)) out.push(`Макс. героев в карточке ${hm.p?.[2]}, в правилах ${t.gameRules.heroCountMax}`)
+  if (blocks[0]?.p?.[0] && blocks[0].p[0] !== t.description) out.push('Первый текст карточки не совпадает с ключом описания шаблона')
+  return out
+}
+

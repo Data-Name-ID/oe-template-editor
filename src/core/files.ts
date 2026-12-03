@@ -2,6 +2,8 @@
 // (save back to the same file), and falls back to <input type=file> / download elsewhere.
 import { parseTemplateText, serializeTemplate } from './format'
 import type { Template } from './types'
+import { duplicateKeys } from './diff'
+import { useEditor } from './store'
 
 const builtinTexts = import.meta.glob('../../reference/builtin-templates/*.rmg.json', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>
 const builtinPreviews = import.meta.glob('../../reference/builtin-templates/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -17,6 +19,14 @@ export async function loadBuiltin(file: string): Promise<Template> {
   const key = Object.keys(builtinTexts).find(k => k.endsWith('/' + file))
   if (!key) throw new Error('Встроенный шаблон не найден: ' + file)
   return validateShape(parseTemplateText(await builtinTexts[key]()))
+}
+
+/** Parses a file's text; warns about duplicate keys, which JSON.parse would silently collapse. */
+function parseFile(text: string): Template {
+  const doc = validateShape(parseTemplateText(text))
+  const d = duplicateKeys(text)
+  if (d.length) setTimeout(() => useEditor.getState().notify(`В файле повторяются ключи (взято последнее значение): ${d.slice(0, 4).join(', ')}${d.length > 4 ? '…' : ''}`, 'error'), 50)
+  return doc
 }
 
 export function validateShape(j: unknown): Template {
@@ -50,7 +60,7 @@ export async function openFromDisk(): Promise<{ doc: Template; fileName: string 
     try {
       const [h] = await w.showOpenFilePicker({ types: pickerTypes, multiple: false })
       const file = await h.getFile()
-      const doc = validateShape(parseTemplateText(await file.text()))
+      const doc = parseFile(await file.text())
       currentHandle = h
       return { doc, fileName: file.name }
     } catch (e) {
@@ -67,7 +77,7 @@ export async function openFromDisk(): Promise<{ doc: Template; fileName: string 
       if (!f) return resolve(null)
       try {
         currentHandle = null
-        resolve({ doc: validateShape(parseTemplateText(await f.text())), fileName: f.name })
+        resolve({ doc: parseFile(await f.text()), fileName: f.name })
       } catch (e) { reject(e) }
     }
     input.click()
@@ -76,7 +86,7 @@ export async function openFromDisk(): Promise<{ doc: Template; fileName: string 
 
 export async function openFromFile(f: File): Promise<{ doc: Template; fileName: string }> {
   currentHandle = null
-  return { doc: validateShape(parseTemplateText(await f.text())), fileName: f.name }
+  return { doc: parseFile(await f.text()), fileName: f.name }
 }
 
 export function forgetHandle() { currentHandle = null }

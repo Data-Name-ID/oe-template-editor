@@ -3,7 +3,7 @@ import { RefreshCw, Trash2, ArrowUp, Plus } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Template } from '../../core/types'
 import { NumInput, Select, TextInput, Toggle, Help, Field } from '../fields'
-import { buildDescBlocks, battleDates } from '../../core/rules'
+import { buildDescBlocks, descDrift as drift } from '../../core/rules'
 
 type Block = { type: string; p?: string[] }
 const edit = (label: string, fn: (d: Draft<Template>) => void, c?: string) => useEditor.getState().edit(label, fn, c)
@@ -14,26 +14,6 @@ const BLOCK_TYPES = [
   { value: 'players', label: 'Игроки / герои' }, { value: 'difficulty', label: 'Сложность' }, { value: 'time', label: 'Время партии' }, { value: 'tags', label: 'Метки' },
 ]
 const TAGS: Record<number, string> = { 3: 'малая карта', 4: 'средняя', 5: 'большая', 14: 'один герой', 15: 'классика', 16: 'команды' }
-
-/** Mismatches between the info card and the real rules (the built-ins often drift). */
-function drift(t: Template, blocks: Block[]): string[] {
-  const out: string[] = []
-  const size = blocks.find(b => b.type === 'size')
-  if (size && (size.p?.[2] !== String(t.sizeX) || size.p?.[3] !== String(t.sizeZ))) out.push(`Размер в карточке ${size.p?.[2]}×${size.p?.[3]}, а на самом деле ${t.sizeX}×${t.sizeZ}`)
-  const pl = blocks.find(b => b.type === 'players' && b.p?.[0]?.startsWith('playersAndCommands'))
-  if (pl && pl.p?.[2] !== String(t.spawnInfos.length)) out.push(`Игроков в карточке ${pl.p?.[2]}, а в шаблоне ${t.spawnInfos.length}`)
-  const w = (t.gameRules.winConditions ?? {}) as Record<string, unknown>
-  const dates = blocks.find(b => b.type === 'dates')
-  if (w.tournament) {
-    const calc = battleDates((w.tournamentAnnounceDays as number[]) ?? [], (w.tournamentDays as number[]) ?? []).map(d => d.code).join(',')
-    if (dates && dates.p?.[2] !== calc) out.push(`Даты турнира в карточке ${dates.p?.[2]}, по правилам ${calc}`)
-    if (!dates) out.push('Включён турнир, но в карточке нет дат')
-  }
-  const hm = blocks.find(b => b.p?.[1] === 'template_map_desc_hero_max')
-  if (hm && hm.p?.[2] !== String(t.gameRules.heroCountMax)) out.push(`Макс. героев в карточке ${hm.p?.[2]}, в правилах ${t.gameRules.heroCountMax}`)
-  if (blocks[0]?.p?.[0] && blocks[0].p[0] !== t.description) out.push('Первый текст карточки не совпадает с ключом описания шаблона')
-  return out
-}
 
 export function DescriptionPage() {
   const doc = useEditor(s => s.doc)!

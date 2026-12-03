@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEditor } from '../core/store'
 
 let coalesceSeq = 0
 /** A fresh coalesce key per focus session, so one typing session = one undo step. */
@@ -274,4 +275,15 @@ export function Section(props: { title: ReactNode; children: ReactNode; aside?: 
 
 export function Help({ children }: { children: ReactNode }) {
   return <p className="help">{children}</p>
+}
+
+/** Renders children only in the detailed ("expert") mode. */
+export function Expert({ children }: { children: ReactNode }) {
+  const expert = useEditor(s => s.expert)
+  return expert ? <>{children}</> : null
+}
+
+/** Small note for fields community tests found to have no observable effect. */
+export function NoEffect() {
+  return <span className="no-effect" title="По тестам сообщества игра это поле, похоже, не читает. Оно сохраняется для совместимости.">эффект не подтверждён</span>
 }

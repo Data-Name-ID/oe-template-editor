@@ -13,7 +13,7 @@ type Drag =
   | { kind: 'box'; a: Point; b: Point }
   | null
 
-export type Overlay = 'none' | 'guarded' | 'resources' | 'guard' | 'biome'
+export type Overlay = 'none' | 'guarded' | 'resources' | 'guard' | 'biome' | 'split'
 
 const fmtK = (n: number | undefined) =>
   n === undefined ? '' : n >= 1_000_000 ? (n / 1_000_000).toFixed(n % 1_000_000 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 100) / 10 + 'k' : String(n)
@@ -384,6 +384,25 @@ function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; met
 function overlayValues(v: Variant | undefined, overlay: Overlay) {
   if (!v || overlay === 'none') return null
   const vals = new Map<string, { t: number; text: string; color?: string }>()
+  if (overlay === 'split') {
+    // Connected components without layout-only links: players in different parts never meet on the map.
+    const adj = new Map<string, string[]>()
+    for (const c of v.connections) {
+      if (c.connectionType === 'Proximity') continue
+      adj.set(c.from, [...(adj.get(c.from) ?? []), c.to]); adj.set(c.to, [...(adj.get(c.to) ?? []), c.from])
+    }
+    const comp = new Map<string, number>()
+    let n = 0
+    for (const z of v.zones) {
+      if (comp.has(z.name)) continue
+      const q = [z.name]; comp.set(z.name, n)
+      while (q.length) for (const w of adj.get(q.shift()!) ?? []) if (!comp.has(w)) { comp.set(w, n); q.push(w) }
+      n++
+    }
+    const colors = ['#2f5d8a', '#8a3a2f', '#3f7a45', '#8a6d2f', '#5d3f8a', '#2f7a7a']
+    for (const z of v.zones) { const k = comp.get(z.name)!; vals.set(z.name, { t: 0, text: n > 1 ? `часть ${k + 1}` : '', color: colors[k % colors.length] }) }
+    return vals
+  }
   if (overlay === 'biome') {
     for (const z of v.zones) {
       const b = z.zoneBiome
@@ -404,8 +423,12 @@ function overlayValues(v: Variant | undefined, overlay: Overlay) {
 }
 
 function Legend({ overlay, metric }: { overlay: Overlay; metric: Map<string, { t: number; text: string }> }) {
-  const title = { guarded: 'Ценность охраняемого наполнения', resources: 'Ценность ресурсов', guard: 'Множитель охраны', biome: 'Биом зоны', none: '' }[overlay]
+  const title = { guarded: 'Ценность охраняемого наполнения', resources: 'Ценность ресурсов', guard: 'Множитель охраны', biome: 'Биом зоны', split: 'Части карты без «соседства»', none: '' }[overlay]
   if (overlay === 'biome') return <div className="legend"><b>{title}</b></div>
+  if (overlay === 'split') {
+    const parts = new Set([...metric.values()].map(m => m.text)).size
+    return <div className="legend"><b>{title}</b><span className="muted">{parts > 1 ? `${parts} части: игроки из разных частей встречаются только в турнире или на арене` : 'карта связна — все игроки могут встретиться'}</span></div>
+  }
   const texts = [...metric.values()].sort((a, b) => a.t - b.t)
   return (
     <div className="legend">

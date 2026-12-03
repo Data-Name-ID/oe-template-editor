@@ -95,7 +95,7 @@ export function RulesPage() {
         </Section>
 
         <Section title="Герои">
-          <Field label="Лимит героев" k="heroCountMin…Max" hint="Начальный лимит растёт на «прибавку» (за захваченные города) до максимума">
+          <Field label="Лимит героев" k="heroCountMin…Max" hint="Лимит = min(максимум, минимум + прибавка × число городов)">
             <div className="row">
               <NumInput value={gr.heroCountMin as number} int min={0} width={64} onChange={(n, c) => setGR('heroCountMin', n ?? 0, 'Мин. героев', c)} />
               <span className="muted">–</span>
@@ -105,6 +105,7 @@ export function RulesPage() {
           <Field label="Прибавка" k="heroCountIncrement">
             <NumInput value={gr.heroCountIncrement as number} int min={0} onChange={(n, c) => setGR('heroCountIncrement', n ?? 0, 'Прибавка героев', c)} />
           </Field>
+          <Help>Лимит = min({String(gr.heroCountMax)}, {String(gr.heroCountMin)} + {String(gr.heroCountIncrement)} × города): с 1 городом — {Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + Number(gr.heroCountIncrement ?? 0))}, с 3 — {Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + 3 * Number(gr.heroCountIncrement ?? 0))}.</Help>
           <Toggle value={gr.heroHireBan as boolean} onChange={b => setGR('heroHireBan', b, 'Запрет найма героев')} label="Запрет найма героев в тавернах" />
           <Field label="Опыт законов фракции" k="factionLawsExpModifier">
             <NumInput value={gr.factionLawsExpModifier as number} step={0.05} min={0} suffix="×" onChange={(n, c) => setGR('factionLawsExpModifier', n ?? 1, 'Опыт законов', c)} />

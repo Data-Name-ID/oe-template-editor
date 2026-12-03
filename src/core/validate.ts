@@ -2,6 +2,7 @@
 // mis-generate; warnings are unusual but legal (several appear in built-in templates).
 import type { Template } from './types'
 import { asList, asRuleList } from './types'
+import { descDrift, suggestWinCondition } from './rules'
 
 export interface Issue {
   level: 'error' | 'warning' | 'info'
@@ -231,6 +232,28 @@ export function validate(t: Template): Issue[] {
   if (w.gladiatorArena && !arenaAny) err('Финальная битва включена, но на карте нет арены гладиаторов', { section: 'rules' })
   if (!w.gladiatorArena && arenaAny) warn('На карте есть арена гладиаторов, но финальная битва выключена', { section: 'rules' })
   if (w.cityHold && !t.variants.some(v => v.zones.some(z => z.mainObjects.some(o => o.holdCityWinCon)))) warn('Удержание города включено, но ни один город не отмечен целью', { section: 'rules' })
+
+  // Community-tested limits and consistency hints.
+  t.variants.forEach((v, vi) => {
+    const totalSize = v.zones.reduce((a, z) => a + (z.size ?? 1), 0) || 1
+    for (const z of v.zones) {
+      const at = { variant: vi, zone: z.name }
+      if ((z.guardRandomization ?? 0) > 0.25) warn(`Зона «${z.name}»: разброс охраны больше 25% — по тестам сообщества это ломает расстановку`, at)
+      if (!z.guardedContentValue && !z.unguardedContentValue && !asList(z.mandatoryContent).length) info(`Зона «${z.name}»: нет ни бюджетов наполнения, ни обязательных объектов — зона будет пустой`, at)
+      const degree = v.connections.filter(c => (c.from === z.name || c.to === z.name) && (c.connectionType === 'Direct' || c.connectionType === 'Default')).map(c => (c.from === z.name ? c.to : c.from))
+      const neighbours = new Set(degree).size
+      if (neighbours > 6) info(`Зона «${z.name}»: прямых соседей ${neighbours} — часть проходов игра может заменить порталами`, at)
+      const cells = (t.sizeX * t.sizeZ * (z.size ?? 1)) / totalSize
+      if (cells < 500) info(`Зона «${z.name}»: около ${Math.round(cells)} клеток — очень маленькая зона для такого размера карты`, at)
+    }
+    for (const c of v.connections) if ((c.guardRandomization ?? 0) > 0.25) warn(`Связь «${c.name ?? c.from + '—' + c.to}»: разброс охраны больше 25%`, { variant: vi, connection: c.name })
+  })
+  if (t.displayWinCondition && t.displayWinCondition !== suggestWinCondition(t)) info('Подпись условия победы в списке шаблонов не совпадает с включёнными правилами', { section: 'rules' })
+  if (w.tournament && Number(w.tournamentPointsToWin) !== Math.ceil(td.length / 2)) info(`Турнир: обычно для победы нужно ${Math.ceil(td.length / 2)} из ${td.length} побед`, { section: 'rules' })
+  if (w.championSelectRule === 'Selected' && !t.mandatoryContent.some(m => m.content.some(c => c.sid === 'gladiator_spire'))) info('Чемпион выбирается игроком, но на карте нет Шпиля Адского света (gladiator_spire)', { section: 'content' })
+  for (const d of descDrift(t, t.descBlocks?.blocks ?? [])) info('Карточка: ' + d, { section: 'description' })
+  for (const o of t.valueOverrides) if ((o.variant ?? -1) === -1) { info('Охрана объектов: по тестам сообщества вариант −1 («все») может не действовать — надёжнее указать конкретный вариант', { section: 'overrides' }); break }
+  if (Number(t.gameRules.heroCountIncrement ?? 0) < 0) err('Прибавка героев не может быть отрицательной', { section: 'rules' })
 
   const hmin = Number(t.gameRules.heroCountMin ?? 0), hmax = Number(t.gameRules.heroCountMax ?? 0)
   if (hmin > hmax) err('Минимум героев больше максимума', { section: 'rules' })
