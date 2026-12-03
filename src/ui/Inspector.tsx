@@ -9,7 +9,7 @@ import {
   moveMainObject, renameConnection, renameZone, addConnection, copyZoneToVariant,
 } from '../core/ops'
 import { CONNECTION_TYPES, MAIN_OBJECT_TYPES, PLACEMENTS, ROLE_LABEL, zoneRole, PLAYER_LABEL, fmtNum } from '../core/model'
-import { V, compositionHint } from '../core/vocab'
+import { V, compositionHint, nameOf } from '../core/vocab'
 import { ChipList, Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help, Expert, NoEffect } from './fields'
 import { MoveButtons, ReactionEditor, RoadsEditor, RulesEditor, Seg, SelectorEditor, TierGrid, TriBool } from './editors'
 import { ExtraFields } from './ExtraFields'
@@ -137,10 +137,10 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
 
       <Section title="Наполнение">
         <Field label="Обязательное" k="mandatoryContent" wide hint="Набор объектов, которые точно появятся в зоне (шахты, жилища, особые строения)">
-          <ChipList value={asList(z.mandatoryContent)} options={mandSets} invalid={n => !mandSets.includes(n)} onChange={l => set('mandatoryContent', l, 'Обязательное наполнение')} />
+          <ChipList value={asList(z.mandatoryContent)} options={mandSets} invalid={n => !mandSets.includes(n)} onChange={l => set('mandatoryContent', keepShape(z.mandatoryContent, l), 'Обязательное наполнение')} />
         </Field>
         <Field label="Лимиты" k="contentCountLimits" wide hint="Ограничения на количество объектов. Если наборов несколько, генератор выбирает один из них случайно">
-          <ChipList value={asList(z.contentCountLimits)} options={limitSets} invalid={n => !limitSets.includes(n)} onChange={l => set('contentCountLimits', l, 'Лимиты объектов')} />
+          <ChipList value={asList(z.contentCountLimits)} options={limitSets} invalid={n => !limitSets.includes(n)} onChange={l => set('contentCountLimits', keepShape(z.contentCountLimits, l), 'Лимиты объектов')} />
         </Field>
         <div className="subhead">Бюджеты случайного наполнения</div>
         <Help>Итог = значение + на площадь × (свободные клетки ÷ 10).</Help>
@@ -148,21 +148,23 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
         <BudgetRow label="Без охраны" vk="unguardedContentValue" pk="unguardedContentValuePerArea" z={z} />
         <BudgetRow label="Ресурсы" vk="resourcesValue" pk="resourcesValuePerArea" z={z} />
         <BudgetEstimate z={z} v={v} doc={doc} />
-        <div className="subhead">Пулы — откуда берутся объекты</div>
+        <details className="sub-details">
+        <summary className="subhead">Пулы — откуда берутся объекты</summary>
         <Field label="Под охраной" k="guardedContentPool" wide>
-          <ChipList value={z.guardedContentPool ?? []} options={V.guardedPools()} hintOf={compositionHint} onChange={l => set('guardedContentPool', l, 'Пул охраняемого')} />
+          <ChipList value={z.guardedContentPool ?? []} options={V.guardedPools()} hintOf={compositionHint} labelOf={nameOf} onChange={l => set('guardedContentPool', l, 'Пул охраняемого')} />
         </Field>
         <Field label="Без охраны" k="unguardedContentPool" wide>
-          <ChipList value={z.unguardedContentPool ?? []} options={V.unguardedPools()} hintOf={compositionHint} onChange={l => set('unguardedContentPool', l, 'Пул без охраны')} />
+          <ChipList value={z.unguardedContentPool ?? []} options={V.unguardedPools()} hintOf={compositionHint} labelOf={nameOf} onChange={l => set('unguardedContentPool', l, 'Пул без охраны')} />
         </Field>
         <Field label="Ресурсы" k="resourcesContentPool" wide>
-          <ChipList value={z.resourcesContentPool ?? []} options={V.resourcePools()} hintOf={compositionHint} onChange={l => set('resourcesContentPool', l, 'Пул ресурсов')} />
+          <ChipList value={z.resourcesContentPool ?? []} options={V.resourcePools()} hintOf={compositionHint} labelOf={nameOf} onChange={l => set('resourcesContentPool', l, 'Пул ресурсов')} />
         </Field>
         {(z.guardedContentPool ?? []).length > 0 && (
           <button className="btn small" onClick={() => set('unguardedContentPool', (z.guardedContentPool ?? []).map(p => p.replace('classic_template_pool_random_t', 'classic_template_pool_random_unguarded_t').replace('_guarded_', '_unguarded_')), 'Зеркальный пул')} title="Заполнить пул без охраны парными идентификаторами">
             Без охраны ← зеркально охраняемому
           </button>
         )}
+        </details>
       </Section>
 
       <Section title="Охрана">
@@ -202,7 +204,7 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
       </Section>
 
       <Section title="Случайный найм — прирост" defaultOpen={false}>
-        <Help>Жилища «случайного найма» (random_hire_1…7) в этой зоне, по уровням существ.</Help>
+        <Help>Случайные жилища существ 1–7 уровня в этой зоне: пополнение и стартовый запас по уровням.</Help>
         <TierGrid weekly={z.randomHireEnableWeeklyUnitIncrement} modif={z.randomHireEnableModificatorWeeklyUnitIncrement} initial={z.randomHireInitialUnitIncrement}
           onChange={(k, val, c) => editZone(z.name, 'Прирост найма', d => { (d as Record<string, unknown>)[k] = val }, c)} />
       </Section>
@@ -249,6 +251,11 @@ function BudgetEstimate({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
       Зона ≈ {fmtNum(Math.round(cells))} клеток{any ? <>, итого ≈ охрана {fmtNum(est(z.guardedContentValue, z.guardedContentValuePerArea))} · без охраны {fmtNum(est(z.unguardedContentValue, z.unguardedContentValuePerArea))} · ресурсы {fmtNum(est(z.resourcesValue, z.resourcesValuePerArea))}</> : null} <span className="muted">(оценка)</span>
     </p>
   )
+}
+
+/** A field written as a bare string in the file stays a string while it holds one value. */
+function keepShape(orig: string[] | string | undefined, next: string[]): string[] | string {
+  return typeof orig === 'string' && next.length === 1 ? next[0] : next
 }
 
 const OBJ_KNOWN = new Set(['type', 'spawn', 'owner', 'holdCityWinCon', 'placement', 'placementArgs', 'uniformPlacementAnchors', 'faction', 'buildingsConstructionSid', 'buildingsBanSid', 'initialUnitIncrement', 'enableWeeklyUnitIncrement', 'guardChance', 'guardValue', 'guardWeeklyIncrement', 'guardRandomization', 'removeGuardIfHasOwner', 'isKeyObject'])
@@ -325,9 +332,9 @@ function MainObjectEditor({ o, i, z, v, doc }: { o: MainObject; i: number; z: Zo
               <Select value={pa[0]} options={neighbours} onChange={c => setK('placementArgs', [c, ...pa.slice(1)], 'Зона для объекта')} />
             </Field>
           )}
-          {(o.placement === 'Uniform' || o.placement === 'Center' || o.placement === undefined || (o.placement === 'Connection' && hasTuple)) && (
+          {(o.placement === 'Uniform' || o.placement === 'Center' || o.placement === undefined || o.placement === 'Connection') && (
             <>
-              <Toggle value={hasTuple} onChange={on => setTuple(on ? ['true', '0.7', '0'] : null)} label="Уточнить положение" title="Три параметра placementArgs" />
+              <Toggle value={hasTuple} onChange={on => setTuple(on ? ['true', '0.7', '0'] : null)} label="Уточнить положение" title="Опорность, тяга к центру или краю и отступ от других объектов" />
               {hasTuple && (
                 <div className="row" style={{ flexWrap: 'wrap' }}>
                   <Toggle value={tuple[0] === 'true'} onChange={b => setTuple([String(b), tuple[1], tuple[2]])} label="опорный" title="true — положение относительно зоны (обычно у первого объекта), false — относительно опорного объекта" />
@@ -342,7 +349,13 @@ function MainObjectEditor({ o, i, z, v, doc }: { o: MainObject; i: number; z: Zo
           {o.uniformPlacementAnchors && (
             <Field label="Тянуться к зонам" k="uniformPlacementAnchors" wide>
               <ChipList value={o.uniformPlacementAnchors.map(a => a.zoneName ?? '')} options={v.zones.map(x => x.name)}
-                onChange={l => setK('uniformPlacementAnchors', l.map(n => ({ type: 'Zone', weight: 1.0, zoneName: n })), 'Якоря размещения')} />
+                onChange={l => setK('uniformPlacementAnchors', l.map(n => o.uniformPlacementAnchors!.find(a => a.zoneName === n) ?? { type: 'Zone', weight: 1.0, zoneName: n }), 'Якоря размещения')} />
+              <Expert>
+                {o.uniformPlacementAnchors.map((a, ai) => (
+                  <div className="row" key={ai}><span className="muted" style={{ minWidth: 90 }}>вес «{a.zoneName}»</span>
+                    <NumInput value={a.weight} step={0.1} min={0} width={70} onChange={(n, c) => setK('uniformPlacementAnchors', o.uniformPlacementAnchors!.map((x, xi) => (xi === ai ? { ...x, weight: n ?? 1 } : x)), 'Вес якоря', c)} /></div>
+                ))}
+              </Expert>
             </Field>
           )}
           {!o.uniformPlacementAnchors && (o.placement ?? 'Uniform') === 'Uniform' && (
@@ -375,15 +388,19 @@ function MainObjectEditor({ o, i, z, v, doc }: { o: MainObject; i: number; z: Zo
             <TriBool value={o.removeGuardIfHasOwner} defaultLabel="нет" onChange={b => setK('removeGuardIfHasOwner', b, 'Охрана у владельца')} />
           </Field>
           <div className="subhead">Особые флаги</div>
-          <Toggle value={o.holdCityWinCon} onChange={b => setK('holdCityWinCon', b || undefined, 'Цель удержания')} label="Цель «удержать город»" title="holdCityWinCon — объект для условия победы «удержание города»" />
+          <Toggle value={o.holdCityWinCon} onChange={b => setK('holdCityWinCon', b || undefined, 'Цель удержания')} label="Цель «удержать город»" title="Этот объект нужно удерживать для победы удержанием города" />
           {(useEditor.getState().expert || o.isKeyObject || o.enableWeeklyUnitIncrement || o.initialUnitIncrement !== undefined) && (<>
-            <Toggle value={o.isKeyObject} onChange={b => setK('isKeyObject', b || undefined, 'Ключевой объект')} label="Ключевой объект зоны" title="isKeyObject — главный замок зоны, приоритет для ИИ" />
-            <Toggle value={o.enableWeeklyUnitIncrement} onChange={b => setK('enableWeeklyUnitIncrement', b || undefined, 'Прирост гарнизона')} label="Еженедельный прирост в городе" title="enableWeeklyUnitIncrement" />
+            <Toggle value={o.isKeyObject} onChange={b => setK('isKeyObject', b || undefined, 'Ключевой объект')} label="Ключевой объект зоны" title="Главный замок зоны, приоритетная цель для ИИ" />
+            <Toggle value={o.enableWeeklyUnitIncrement} onChange={b => setK('enableWeeklyUnitIncrement', b || undefined, 'Прирост гарнизона')} label="Еженедельный прирост в городе" title="Гарнизон нейтрального города пополняется каждую неделю" />
             <Field label="Стартовый прирост" k="initialUnitIncrement">
               <NumInput value={o.initialUnitIncrement} int min={0} optional onChange={n => setK('initialUnitIncrement', n, 'Стартовый прирост')} />
             </Field>
           </>)}
-          <ExtraFields obj={o} known={OBJ_KNOWN} compact onChange={(k, val) => setK(k, val, `Поле ${k}`)} />
+          <ExtraFields obj={o} known={OBJ_KNOWN} compact onChange={(k, val) => setK(k, val, `Поле ${k}`)}
+            suggestions={[
+              { key: 'isStartCity', hint: 'Стартовый город (поле движка, во встроенных шаблонах нет)', value: true },
+              { key: 'weekOneOnlyModificatorGrowth', hint: 'Модификаторы прироста только в первую неделю (поле движка)', value: true },
+            ]} />
         </div>
       )}
     </div>
@@ -400,7 +417,7 @@ function formatArgNumber(n: number, prev: string): string {
 
 const CONN_KNOWN = new Set(['name', 'from', 'to', 'connectionType', 'simTurnSquad', 'portalPlacementRulesFrom', 'portalPlacementRulesTo', 'guardZone', 'guardValue', 'guardWeeklyIncrement', 'guardEscape', 'guardMatchGroup', 'guardRandomization', 'gatePlacement', 'road', 'length'])
 
-function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: number; v: Variant; doc: Template }) {
+function ConnectionInspector({ c, index, v }: { c: Connection; index: number; v: Variant; doc: Template }) {
   const zones = v.zones.map(z => z.name)
   const setK = (k: string, val: unknown, label: string, co?: string) => editConnection(index, label, d => { if (val === undefined) delete (d as Record<string, unknown>)[k]; else (d as Record<string, unknown>)[k] = val }, co)
   const [renameErr, setRenameErr] = useState<string | null>(null)
@@ -436,7 +453,7 @@ function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: numbe
           <div className="row" style={{ marginTop: 8, flexWrap: 'wrap', gap: 3 }} role="tablist" aria-label="Параллельные связи">
             <span className="muted" style={{ fontSize: 12 }}>Между этими зонами {siblings.length}:</span>
             {siblings.map(({ x, i }, k) => (
-              <button key={i} role="tab" aria-selected={i === index} className={'btn small' + (i === index ? ' on' : '')} title={`${x.name ?? 'без имени'} · ${x.connectionType}`}
+              <button key={i} role="tab" aria-selected={i === index} className={'btn small' + (i === index ? ' on' : '')} title={`${x.name ?? 'без имени'} · ${CONNECTION_TYPES.find(t => t.value === x.connectionType)?.label ?? x.connectionType}`}
                 onClick={() => useEditor.getState().select({ kind: 'connection', index: i })}>{k + 1}{x.connectionType !== c.connectionType ? ' ' + (CONNECTION_TYPES.find(t => t.value === x.connectionType)?.label.toLowerCase() ?? '') : ''}</button>
             ))}
           </div>
@@ -491,13 +508,14 @@ function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: numbe
       )}
 
       {!isProx && (
-        <Section title="Дорога и ходы">
-          <Field label={<>Дорога через проход <NoEffect /></>} k="road" hint={refs ? `Дороги зон ведут к этому проходу: ${refs}` : 'Ни одна дорога зон не ведёт к этому проходу'}>
-            <TriBool value={c.road} defaultLabel="да" onChange={b => setK('road', b, 'Дорога')} />
-          </Field>
-          <div className="row"><Toggle value={c.simTurnSquad} onChange={b => setK('simTurnSquad', b || undefined, 'Граница одновременных ходов')} label="Граница одновременных ходов" title="simTurnSquad: охрана на рубеже между территориями игроков" /><NoEffect /></div>
-          <Help>Сами дороги прокладываются в зонах (раздел «Дороги» инспектора зоны).</Help>
-          {c.name ? <Help>Дорог зон к этому проходу: {refs}. Проложить их можно в инспекторе зоны («Дороги»).</Help> : <Help>У связи нет имени — дороги зон не могут к ней вести.</Help>}
+        <Section title="Дороги">
+          {c.name ? <Help>Дорог зон к этому проходу: {refs}. Прокладываются в инспекторе зоны, раздел «Дороги».</Help> : <Help>У связи нет имени — дороги зон не могут к ней вести.</Help>}
+          {(useEditor.getState().expert || c.road !== undefined || c.simTurnSquad) && (<>
+            <Field label={<>Дорога через проход <NoEffect /></>} k="road">
+              <TriBool value={c.road} defaultLabel="да" onChange={b => setK('road', b, 'Дорога')} />
+            </Field>
+            <div className="row"><Toggle value={c.simTurnSquad} onChange={b => setK('simTurnSquad', b || undefined, 'Граница одновременных ходов')} label="Граница одновременных ходов" title="Охрана на рубеже между территориями игроков" /><NoEffect /></div>
+          </>)}
         </Section>
       )}
 
@@ -510,8 +528,13 @@ function ConnectionInspector({ c, index, v, doc }: { c: Connection; index: numbe
         </Section>
       )}
 
-      <ExtraFields obj={c} known={CONN_KNOWN} onChange={(k, val) => setK(k, val, `Поле ${k}`)} />
-      {doc && null}
+      <ExtraFields obj={c} known={CONN_KNOWN} onChange={(k, val) => setK(k, val, `Поле ${k}`)}
+        suggestions={[
+          { key: 'portalFromEnabled', hint: 'Портал со стороны «откуда» (поле движка)', value: true },
+          { key: 'portalToEnabled', hint: 'Портал со стороны «куда» (поле движка)', value: true },
+          { key: 'guardReaction', hint: 'Нрав охраны прохода (поле движка)', value: 0 },
+          { key: 'gatePlacementArgs', hint: 'Параметры размещения ворот (поле движка)', value: [] },
+        ]} />
     </div>
   )
 }
@@ -583,13 +606,13 @@ function VariantInspector({ v, doc }: { v: Variant; doc: Template }) {
         </ul>
       </div>
       <Section title="Схема в редакторе">
-        <Help>Положения зон и подписи («Ведьмина топь» вместо A-Witch-Bog) хранятся только в редакторе. Их можно сохранить отдельным файлом и передать вместе с шаблоном.</Help>
+        <Help>Положения зон и подписи («Ведьмина топь» вместо технического имени) хранятся только в редакторе. Их можно сохранить отдельным файлом и передать вместе с шаблоном.</Help>
         <div className="add-row">
           <button className="btn small" onClick={() => saveScheme().then(n => n && useEditor.getState().notify('Схема сохранена: ' + n))}>Сохранить схему…</button>
           <button className="btn small" onClick={() => loadScheme().then(n => n && useEditor.getState().notify('Схема загружена: ' + n)).catch(e => useEditor.getState().notify((e as Error).message, 'error'))}>Загрузить схему…</button>
         </div>
       </Section>
-      <Section title="Поворот карты">
+      <Section title="Поворот карты" defaultOpen={false}>
         <Help>Как граф зон поворачивается при укладке на квадратную карту.</Help>
         <Field label="Режим" k="mode">
           <Select value={o.mode} options={[{ value: 'MinimalBoundingSquare', label: 'Вписать в квадрат' }, { value: 'BoundingCircle', label: 'Вписать в круг' }]} onChange={m => setO('mode', m, 'Режим поворота')} />

@@ -159,10 +159,11 @@ const ITEM_KNOWN = new Set(['name', 'owner', 'sid', 'variant', 'includeLists', '
 function ContentItemEditor(props: { item: ContentItem; i: number; count: number; openAll: boolean | null; upd: (l: string, fn: (s: Draft<MandatoryContentSet>) => void, c?: string) => void; conns: string[]; names: string[]; players: string[]; renameLabel: (i: number, v: string) => void }) {
   const { item, i } = props
   const [openLocal, setOpen] = useState(false)
+  const expert = useEditor(s => s.expert)
   const open = props.openAll ?? openLocal
   const isList = !!item.includeLists
   const set = (k: string, v: unknown, label: string, c?: string) => props.upd(label, s => { const it = s.content[i] as Record<string, unknown>; if (v === undefined) delete it[k]; else it[k] = v }, c)
-  const title = isList ? (item.includeLists ?? []).map(l => l.replace(/^(basic_)?content_list_/, '')).join(' + ') : (nameOf(item.sid ?? '') ?? item.sid)
+  const title = isList ? (item.includeLists ?? []).map(l => nameOf(l) ?? l).join(' + ') : (nameOf(item.sid ?? '') ?? item.sid)
   const flags = [item.isMine && 'шахта', item.isGuarded === true && 'охрана', item.isGuarded === false && 'без охраны', item.soloEncounter && 'отдельно', item.owner && PLAYER_LABEL(item.owner), item.variant !== undefined && `вар. ${item.variant}`, asRuleList(item.rules).length && `правил: ${asRuleList(item.rules).length}`].filter(Boolean).join(' · ')
   return (
     <div className={'item' + (open ? '' : ' collapsed')}>
@@ -186,13 +187,13 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
             })} />
           {!isList ? (
             <div className="row">
-              <div style={{ flex: 1 }}><Combo value={item.sid} options={V.contentSid()} placeholder="sid объекта" onChange={v => set('sid', v, 'Объект')} /></div>
+              <div style={{ flex: 1 }}><Combo value={item.sid} options={V.contentSid()} placeholder="Объект…" onChange={v => set('sid', v, 'Объект')} /></div>
               <span className="muted" title="Вариант объекта (−1 — любой)">вариант</span>
               <NumInput value={item.variant} int min={-1} optional width={70} placeholder="—" onChange={n => set('variant', n, 'Вариант')} />
             </div>
           ) : (
             <>
-              <ChipList value={item.includeLists ?? []} options={V.contentLists()} hintOf={compositionHint} onChange={l => set('includeLists', l, 'Списки')} />
+              <ChipList value={item.includeLists ?? []} options={V.contentLists()} hintOf={compositionHint} labelOf={nameOf} onChange={l => set('includeLists', l, 'Списки')} />
               <ListPreview ids={item.includeLists ?? []} />
               <div className="subhead">Веса членов списка</div>
               <Help>Переопределяет вероятность отдельных объектов списка; вес 0 исключает объект.</Help>
@@ -213,8 +214,8 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
             <TextInput value={item.name ?? ''} mono placeholder="без метки" onChange={() => {}} onCommit={v => props.renameLabel(i, v)} />
           </Field>
           <div className="row" style={{ flexWrap: 'wrap', gap: '6px 16px' }}>
-            <Toggle value={item.isMine} onChange={b => set('isMine', b ? true : undefined, 'Шахта')} label="Шахта / производит ресурсы" title="isMine" />
-            <Toggle value={item.designatedEncounter} onChange={b => set('designatedEncounter', b ? true : undefined, 'Ключевая охрана')} label="Ключевая охрана зоны" title="designatedEncounter" />
+            <Toggle value={item.isMine} onChange={b => set('isMine', b ? true : undefined, 'Шахта')} label="Шахта / производит ресурсы" title="Объект захватывается и приносит ресурсы" />
+            {(expert || item.designatedEncounter !== undefined) && <Toggle value={item.designatedEncounter} onChange={b => set('designatedEncounter', b ? true : undefined, 'Ключевая охрана')} label="Ключевая охрана зоны" title="Отмечает главную охраняемую группу зоны" />}
           </div>
           <Field label="Охрана" k="isGuarded"><TriBool value={item.isGuarded} defaultLabel="по правилам генератора" onChange={b => set('isGuarded', b, 'Охрана')} /></Field>
           <Field label="Отдельная охрана" k="soloEncounter" hint="Объект получает собственную охрану, а не общую группу"><TriBool value={item.soloEncounter} defaultLabel="нет" onChange={b => set('soloEncounter', b, 'Отдельная охрана')} /></Field>
@@ -284,8 +285,8 @@ function LimitsEditor({ set, doc, onRenamed }: { set: ContentLimitSet; doc: Temp
       {extra.length > 0 && <ExtraFields obj={set} known={new Set(['name', 'limits'])} onChange={(k, v) => upd(`Поле ${k}`, s => { const r = s as Record<string, unknown>; if (v === undefined) delete r[k]; else r[k] = v })} />}
       {!extra.length && (
         <p className="help" style={{ marginTop: 10 }}>
-          Сообщество находило в движке поля <code>playerMin</code>/<code>playerMax</code> для наборов лимитов.{' '}
-          <button className="btn small" onClick={() => upd('playerMin', s => { (s as Record<string, unknown>).playerMin = 2 })}>Добавить playerMin</button>
+          Сообщество находило в движке поля «мин./макс. игроков» (<code>playerMin</code>/<code>playerMax</code>) для наборов лимитов.{' '}
+          <button className="btn small" onClick={() => upd('playerMin', s => { (s as Record<string, unknown>).playerMin = 2 })}>Добавить «мин. игроков»</button>
         </p>
       )}
     </>
@@ -299,7 +300,7 @@ function LimitRow({ l, i, upd }: { l: CountLimit; i: number; upd: (label: string
       <td>
         {isList ? (
           <div style={{ display: 'grid', gap: 3 }}>
-            <Combo value={l.includeLists?.[0]} options={V.contentLists()} onChange={v => upd('Лимит', s => { s.limits[i].includeLists = [v] })} />
+            <ChipList value={l.includeLists ?? []} options={V.contentLists()} labelOf={nameOf} hintOf={compositionHint} onChange={v => upd('Лимит', s => { s.limits[i].includeLists = v })} />
             <div className="row" style={{ alignItems: 'flex-start' }}>
               <span className="muted" style={{ fontSize: 11.5, paddingTop: 3 }} title="Если задано, лимит считает только эти объекты списка">только:</span>
               <ChipList value={(l.content ?? []).map(c => c.sid)} options={V.contentSid()} labelOf={nameOf} placeholder="все объекты списка"

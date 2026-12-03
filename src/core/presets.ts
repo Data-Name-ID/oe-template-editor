@@ -12,19 +12,19 @@ const modes = (...m: [number, number, number][]) => m.map(([weight, minElevatedF
 type LayoutBody = Pick<ZoneLayout, 'obstaclesFill' | 'obstaclesFillVoid' | 'lakesFill' | 'minLakeArea' | 'elevationClusterScale' | 'elevationModes' | 'roadClusterArea' | 'guardedEncounterResourceFractions' | 'ambientPickupDistribution'>
 
 export const LAYOUT_PRESETS: { label: string; hint: string; layout: LayoutBody }[] = [
-  { label: 'Старт (PvP)', hint: 'Anarchy, Diamond, Flashback, Maze — плотные препятствия, мало озёр', layout: {
+  { label: 'Старт (против игроков)', hint: 'Как в Anarchy, Diamond, Flashback, Maze: плотные препятствия, мало озёр', layout: {
     obstaclesFill: 0.48, obstaclesFillVoid: 0.48, lakesFill: 0.2, minLakeArea: 16, elevationClusterScale: 0.16, elevationModes: modes([2, 0.2, 0.4], [1, 0.6, 0.8]), roadClusterArea: 160,
     guardedEncounterResourceFractions: { countBounds: [], fractions: [0.66] }, ambientPickupDistribution: apd(0.5, [4, 1, 1]) } },
-  { label: 'Боковая (PvP)', hint: 'Expanse, Spider, Trinity — как старт, больше озёр', layout: {
+  { label: 'Боковая (против игроков)', hint: 'Как в Expanse, Spider, Trinity: как старт, но больше озёр', layout: {
     obstaclesFill: 0.48, obstaclesFillVoid: 0.48, lakesFill: 0.3, minLakeArea: 16, elevationClusterScale: 0.16, elevationModes: modes([2, 0.2, 0.4], [1, 0.6, 0.8]), roadClusterArea: 160,
     guardedEncounterResourceFractions: { countBounds: [], fractions: [0.5] }, ambientPickupDistribution: apd(0.5, [4, 1, 1]) } },
-  { label: 'Старт/сторона (PvE)', hint: 'All Around, Highway, Junction — просторно, находки в стороне от дорог', layout: {
+  { label: 'Старт и стороны (против ИИ)', hint: 'Как в All Around, Highway, Junction: просторно, находки в стороне от дорог', layout: {
     obstaclesFill: 0.24, obstaclesFillVoid: 0.48, lakesFill: 0.3, minLakeArea: 16, elevationClusterScale: 0.16, elevationModes: modes([2, 0.2, 0.4], [1, 0.6, 0.8]), roadClusterArea: 160,
     guardedEncounterResourceFractions: { countBounds: [], fractions: [0.66] }, ambientPickupDistribution: apd(-0.3, [20, 2, 1], 0.4) } },
-  { label: 'Центр (PvE)', hint: 'Центр всех PvE-шаблонов', layout: {
+  { label: 'Центр (против ИИ)', hint: 'Центр всех шаблонов против компьютера', layout: {
     obstaclesFill: 0.36, obstaclesFillVoid: 0.6, lakesFill: 0.3, minLakeArea: 16, elevationClusterScale: 0.16, elevationModes: modes([2, 0.2, 0.4], [1, 0.6, 0.8]), roadClusterArea: 160,
     guardedEncounterResourceFractions: { countBounds: [], fractions: [0.5] }, ambientPickupDistribution: apd(-0.3, [20, 2, 1]) } },
-  { label: 'Малая карта', hint: 'Eye of the Storm, Madness, Showdown — тесно, рельеф «всё или ничего»', layout: {
+  { label: 'Малая карта', hint: 'Как в Eye of the Storm, Madness, Showdown: тесно, рельеф «всё или ничего»', layout: {
     obstaclesFill: 0.55, obstaclesFillVoid: 0.55, lakesFill: 0.3, minLakeArea: 12, elevationClusterScale: 0.128, elevationModes: modes([1, 0, 0.2], [1, 0.7, 0.8]), roadClusterArea: 128,
     guardedEncounterResourceFractions: { countBounds: [], fractions: [0.66] }, ambientPickupDistribution: apd(0.5, [4, 1, 1]) } },
 ]

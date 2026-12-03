@@ -263,7 +263,7 @@ export function RulesEditor(props: { rules: Rule[]; onChange: (r: Rule[]) => voi
               )}
               {def?.args === 'connection' && <Combo value={arg} options={props.connections ?? []} placeholder="имя связи" onChange={a => upd(i, { args: [a] })} />}
               {def?.args === 'content' && <Combo value={arg} options={props.contentNames ?? []} placeholder="имя объекта наполнения" onChange={a => upd(i, { args: [a] })} />}
-              {def?.args === 'sid' && <Combo value={arg} options={props.sids ?? []} placeholder="sid объекта" onChange={a => upd(i, { args: [a] })} />}
+              {def?.args === 'sid' && <Combo value={arg} options={props.sids ?? []} placeholder="Объект…" onChange={a => upd(i, { args: [a] })} />}
               {!def && <span className="help">Неизвестный тип правила — аргументы: <code>{JSON.stringify(r.args)}</code></span>}
               <div className="row">
                 <span className="muted" title="Желаемое расстояние в долях зоны: 0 — вплотную, 1 — как можно дальше">дистанция</span>

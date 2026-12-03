@@ -9,8 +9,8 @@ type BanKey = 'heroes' | 'skills' | 'magics' | 'items' | 'units'
 
 const PRESETS: { label: string; hint: string; key: BanKey; ids: string[] }[] = [
   { label: 'Против сдачи и бегства', hint: 'Как в 23 встроенных шаблонах', key: 'items', ids: ['voodoosh_doll_artifact', 'flag_of_truce_artifact', 'shackles_of_war_artifact'] },
-  { label: 'Против быстрого перемещения', hint: 'Набор из дуэльных шаблонов (Jebus Outcast, Maze, Sprint…)', key: 'items', ids: ['voodoosh_doll_artifact', 'flag_of_truce_artifact', 'wanderers_way_boots_of_travel_artifact', 'wanderers_way_backpack_artifact', 'pole_star_artifact', 'shackles_of_war_artifact', 'swamp_boots_artifact', 'magic_key_ring_artifact', 'seven_league_boots_artifact'] },
-  { label: 'Заклинания перемещения', hint: 'Как в Arcade, Symmetry, Trinity', key: 'magics', ids: ['neutral_magic_light_gate', 'neutral_magic_dimension_door', 'neutral_magic_shadow_form', 'neutral_magic_pocket_dimension'] },
+  { label: 'Против быстрого перемещения', hint: 'Набор из дуэльных шаблонов: Jebus Outcast, Maze, Sprint и др.', key: 'items', ids: ['voodoosh_doll_artifact', 'flag_of_truce_artifact', 'wanderers_way_boots_of_travel_artifact', 'wanderers_way_backpack_artifact', 'pole_star_artifact', 'shackles_of_war_artifact', 'swamp_boots_artifact', 'magic_key_ring_artifact', 'seven_league_boots_artifact'] },
+  { label: 'Заклинания перемещения', hint: 'Как в шаблонах Arcade, Symmetry, Trinity', key: 'magics', ids: ['neutral_magic_light_gate', 'neutral_magic_dimension_door', 'neutral_magic_shadow_form', 'neutral_magic_pocket_dimension'] },
   { label: 'Осада (турнир, арена)', hint: 'Запрещена во всех встроенных турнирах и аренах', key: 'skills', ids: ['skill_siege'] },
 ]
 

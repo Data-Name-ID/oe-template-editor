@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useEditor } from '../core/store'
-import { zoneRole, fmtShort } from '../core/model'
+import { zoneRole, fmtShort, CONNECTION_TYPES } from '../core/model'
 import { issuesFor } from '../core/validate'
 
 const TYPE_GLYPH: Record<string, string> = { Direct: '—', Default: '–', Portal: '◌', Proximity: '┈', GladiatorArena: '◆' }
@@ -50,7 +50,7 @@ export function Outline() {
       <div className="outline-head">Связи <span className="muted">{v.connections.length}</span></div>
       <ul>
         {conns.map(({ c, i }) => (
-          <li key={i} className={selection?.kind === 'connection' && selection.index === i ? 'on' : ''} onClick={() => st().select({ kind: 'connection', index: i })} title={`${c.from} → ${c.to} (${c.connectionType})`}>
+          <li key={i} className={selection?.kind === 'connection' && selection.index === i ? 'on' : ''} onClick={() => st().select({ kind: 'connection', index: i })} title={`${c.from} → ${c.to} (${CONNECTION_TYPES.find(t => t.value === c.connectionType)?.label ?? c.connectionType})`}>
             <span className="conn-glyph">{TYPE_GLYPH[c.connectionType] ?? '?'}</span>
             <span className="nm">{c.name || <span className="muted">{c.from} — {c.to}</span>}</span>
             <span className="meta">{c.connectionType === 'Proximity' ? '' : fmtShort(c.guardValue)}</span>

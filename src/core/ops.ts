@@ -92,7 +92,7 @@ export function deleteZones(names: string[]) {
   st().select(null)
 }
 
-const tokenRe = (old: string) => new RegExp(`(^|[\\s:])${old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|\\s)`, 'g')
+const tokenRe = (old: string) => new RegExp(`(^|[\\s:])${old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s,])`, 'g')
 function replaceToken(s: string, old: string, neu: string): string {
   return s.replace(tokenRe(old), (_m, pre) => pre + neu)
 }
@@ -228,7 +228,7 @@ export function deleteSelection() {
 export function relayout(keepExisting = false) {
   const { doc, variant, positions } = st()
   if (!doc) return
-  st().setPositions(variant, autoLayout(doc.variants[variant], keepExisting ? positions[variant] : {}))
+  st().setPositions(variant, autoLayout(doc.variants[variant], keepExisting ? positions[variant] : {}), true, keepExisting ? undefined : false)
   window.dispatchEvent(new Event('oe:fit'))
 }
 

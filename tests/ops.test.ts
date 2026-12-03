@@ -70,6 +70,14 @@ describe('reference-maintaining operations', () => {
     expect(errors()).toEqual(before)
   })
 
+  it('renaming a zone also rewrites comma-joined differentFrom clauses (Symphony)', () => {
+    load('Symphony.rmg.json')
+    renameZone('Spawn-A', 'Home-A')
+    const text = JSON.stringify(doc())
+    expect(text).not.toMatch(/differentFrom: Spawn-A[,\s"]/)
+    expect(text).toMatch(/differentFrom: Home-A, differentFrom:/)
+  })
+
   it('deleting a main object and a zone leaves no dangling connections', () => {
     deleteMainObject('Center', 4)
     deleteZones(['Side-C'])

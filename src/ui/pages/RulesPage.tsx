@@ -2,7 +2,7 @@ import type { Draft } from 'immer'
 import { Plus, Trash2, Wand2 } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Bonus, Template } from '../../core/types'
-import { Combo, Field, NumInput, Section, Select, TextInput, TextArea, Toggle, Help } from '../fields'
+import { Combo, Field, NumInput, Section, Select, TextInput, TextArea, Toggle, Help, Expert } from '../fields'
 import { Seg } from '../editors'
 import { ExtraFields } from '../ExtraFields'
 import { V } from '../../core/vocab'
@@ -48,13 +48,19 @@ export function RulesPage() {
               else { g.heroHireBan = false }
             })} />
           </Field>
-          <Field label="Размер карты" k="sizeX = sizeZ" hint="Карта всегда квадратная. Шаг 16 клеток; больше 240 — экспериментально">
-            <div className="row">
-              <Select value={String(doc.sizeX)} options={[...new Set([...SIZES, doc.sizeX])].sort((a, b) => a - b).map(s => ({ value: String(s), label: `${s} × ${s}${s > 240 ? ' (эксперимент)' : ''}` }))}
-                onChange={v => edit('Размер карты', d => { d.sizeX = Number(v); d.sizeZ = Number(v) })} />
-              <NumInput value={doc.sizeX} int min={32} step={16} width={80} onChange={(n, c) => n && edit('Размер карты', d => { d.sizeX = n; d.sizeZ = n }, c)} />
-            </div>
+          <Field label="Размер карты" k="sizeX, sizeZ" hint="Во встроенных шаблонах карта всегда квадратная, шаг 16 клеток; больше 240 — экспериментально">
+            <Select value={doc.sizeX === doc.sizeZ ? String(doc.sizeX) : ''} placeholder={`${doc.sizeX} × ${doc.sizeZ}`} options={[...new Set([...SIZES, doc.sizeX])].sort((a, b) => a - b).map(s => ({ value: String(s), label: `${s} × ${s}${s > 240 ? ' (эксперимент)' : ''}` }))}
+              onChange={v => edit('Размер карты', d => { d.sizeX = Number(v); d.sizeZ = Number(v) })} />
           </Field>
+          <Expert>
+            <Field label="Ширина × высота" k="sizeX, sizeZ" hint="Произвольный, в том числе неквадратный размер">
+              <div className="row">
+                <NumInput value={doc.sizeX} int min={32} step={16} width={80} onChange={(n, c) => n && edit('Размер карты', d => { d.sizeX = n }, c)} />
+                <span className="muted">×</span>
+                <NumInput value={doc.sizeZ} int min={32} step={16} width={80} onChange={(n, c) => n && edit('Размер карты', d => { d.sizeZ = n }, c)} />
+              </div>
+            </Field>
+          </Expert>
         </Section>
 
         <Section title="Игроки и команды" aside={<span className="pill">{players.length}</span>}>
@@ -95,7 +101,7 @@ export function RulesPage() {
         </Section>
 
         <Section title="Герои">
-          <Field label="Лимит героев" k="heroCountMin…Max" hint="Лимит = min(максимум, минимум + прибавка × число городов)">
+          <Field label="Лимит героев" k="heroCountMin…Max" hint="Лимит = меньшее из двух: максимум или минимум + прибавка × число городов">
             <div className="row">
               <NumInput value={gr.heroCountMin as number} int min={0} width={64} onChange={(n, c) => setGR('heroCountMin', n ?? 0, 'Мин. героев', c)} />
               <span className="muted">–</span>
@@ -105,7 +111,7 @@ export function RulesPage() {
           <Field label="Прибавка" k="heroCountIncrement">
             <NumInput value={gr.heroCountIncrement as number} int min={0} onChange={(n, c) => setGR('heroCountIncrement', n ?? 0, 'Прибавка героев', c)} />
           </Field>
-          <Help>Лимит = min({String(gr.heroCountMax)}, {String(gr.heroCountMin)} + {String(gr.heroCountIncrement)} × города): с 1 городом — {Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + Number(gr.heroCountIncrement ?? 0))}, с 3 — {Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + 3 * Number(gr.heroCountIncrement ?? 0))}.</Help>
+          <Help>Лимит = меньшее из {String(gr.heroCountMax)} и {String(gr.heroCountMin)} + {String(gr.heroCountIncrement)} × города: с 1 городом — {Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + Number(gr.heroCountIncrement ?? 0))}, с 3 — {Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + 3 * Number(gr.heroCountIncrement ?? 0))}.</Help>
           <Toggle value={gr.heroHireBan as boolean} onChange={b => setGR('heroHireBan', b, 'Запрет найма героев')} label="Запрет найма героев в тавернах" />
           <Field label="Опыт законов фракции" k="factionLawsExpModifier">
             <NumInput value={gr.factionLawsExpModifier as number} step={0.05} min={0} suffix="×" onChange={(n, c) => setGR('factionLawsExpModifier', n ?? 1, 'Опыт законов', c)} />
@@ -113,7 +119,7 @@ export function RulesPage() {
           <Field label="Опыт астрологии" k="astrologyExpModifier">
             <NumInput value={gr.astrologyExpModifier as number} step={0.05} min={0} suffix="×" onChange={(n, c) => setGR('astrologyExpModifier', n ?? 1, 'Опыт астрологии', c)} />
           </Field>
-          <Toggle value={gr.encounterHoles as boolean} onChange={b => setGR('encounterHoles', b, 'Обходные проходы')} label="Обходные проходы к охраняемым объектам" title="encounterHoles — включает настройки «Проходы в обход охраны» в зонах" />
+          <Toggle value={gr.encounterHoles as boolean} onChange={b => setGR('encounterHoles', b, 'Обходные проходы')} label="Обходные проходы к охраняемым объектам" title="Включает настройки «Проходы в обход охраны» в зонах" />
         </Section>
 
         <Section title="Условие победы">
@@ -153,7 +159,7 @@ export function RulesPage() {
             <NumInput value={wc.cityHoldDays as number} int min={1} width={56} onChange={(n, c) => setWC('cityHoldDays', n ?? 3, 'Дни удержания', c)} />
             <span className="muted">дн.</span>
           </div>
-          {!!wc.cityHold && <Toggle value={wc.isResetColdownCityHold as boolean} onChange={b => setWC('isResetColdownCityHold', b, 'Сброс отсчёта')} label="Сбрасывать отсчёт при смене владельца" title="isResetColdownCityHold" />}
+          {!!wc.cityHold && <Toggle value={wc.isResetColdownCityHold as boolean} onChange={b => setWC('isResetColdownCityHold', b, 'Сброс отсчёта')} label="Сбрасывать отсчёт при смене владельца" />}
           {!!wc.cityHold && !holdPresent && <p className="help warn-text">Ни у одного главного объекта не отмечено «Цель удержать город».</p>}
 
           <div className="subhead">Финальная битва на арене</div>
@@ -167,8 +173,8 @@ export function RulesPage() {
             <NumInput value={wc.gladiatorArenaCountDay as number} int min={1} width={56} onChange={(n, c) => setWC('gladiatorArenaCountDay', n ?? 8, 'Срок арены', c)} />
             <span className="muted">дн.</span>
           </div>
-          <Toggle value={wc.gladiatorArenaRegistrationStartWork as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartWork', b, 'Регистрация')} label="Регистрация при открытии арены" title="gladiatorArenaRegistrationStartWork" />
-          <Toggle value={wc.gladiatorArenaRegistrationStartFight as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartFight', b, 'Регистрация')} label="Регистрация к началу битвы" title="gladiatorArenaRegistrationStartFight" />
+          <Toggle value={wc.gladiatorArenaRegistrationStartWork as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartWork', b, 'Регистрация')} label="Регистрация при открытии арены" />
+          <Toggle value={wc.gladiatorArenaRegistrationStartFight as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartFight', b, 'Регистрация')} label="Регистрация к началу битвы" />
           </>)}
 
           <div className="subhead">Турнир</div>
@@ -216,13 +222,13 @@ export function RulesPage() {
           <BonusesEditor />
         </Section>
 
-        <ExtraFields title="Прочие правила (gameRules)" obj={gr} known={new Set(['heroCountMin', 'heroCountMax', 'heroCountIncrement', 'heroHireBan', 'factionLawsExpModifier', 'astrologyExpModifier', 'encounterHoles', 'bonuses', 'winConditions'])}
+        <ExtraFields title="Прочие правила" obj={gr} known={new Set(['heroCountMin', 'heroCountMax', 'heroCountIncrement', 'heroHireBan', 'factionLawsExpModifier', 'astrologyExpModifier', 'encounterHoles', 'bonuses', 'winConditions'])}
           onChange={(k, v) => setGR(k, v, `Правило ${k}`)}
           suggestions={[
             { key: 'disableFactionLaws', hint: 'Отключить законы фракций (поле движка, во встроенных не встречается)', value: true },
             { key: 'disableMagicGuild', hint: 'Отключить гильдию магов', value: true },
             { key: 'disableMagicCustomLearning', hint: 'Отключить свободное изучение магии', value: true },
-            { key: 'customAI', hint: 'Свой ИИ, например one_hero_hard', value: 'multi_hero_normal' },
+            { key: 'customAI', hint: 'Свой ИИ компьютерных игроков (идентификатор, например one_hero_hard)', value: 'multi_hero_normal' },
           ]} />
         <ExtraFields title="Прочие условия победы" obj={wc} known={new Set(['classic', 'desertion', 'desertionDay', 'desertionValue', 'heroLighting', 'heroLightingDay', 'lostStartHero', 'lostStartCity', 'lostStartCityDay', 'cityHold', 'cityHoldDays', 'isResetColdownCityHold', 'championSelectRule', 'gladiatorArena', 'gladiatorArenaRegistrationStartWork', 'gladiatorArenaRegistrationStartFight', 'gladiatorArenaDaysDelayStart', 'gladiatorArenaCountDay', 'tournament', 'tournamentPointsToWin', 'tournamentSaveArmy', 'tournamentDays', 'tournamentAnnounceDays'])}
           onChange={(k, v) => edit(`Условие ${k}`, d => { const w = (d.gameRules as Record<string, unknown>).winConditions as Record<string, unknown>; if (v === undefined) delete w[k]; else w[k] = v })} />
@@ -253,7 +259,9 @@ const RESOURCES = [
 function BonusesEditor() {
   const doc = useEditor(s => s.doc)!
   const list = asBonusList(doc.gameRules.bonuses)
-  const write = (l: Bonus[], label: string, c?: string) => edit(label, d => { d.gameRules.bonuses = l as Draft<Bonus>[] }, c)
+  // Wastelands writes a single bonus as a bare object; keep that form while there is exactly one.
+  const single = !!doc.gameRules.bonuses && !Array.isArray(doc.gameRules.bonuses)
+  const write = (l: Bonus[], label: string, c?: string) => edit(label, d => { d.gameRules.bonuses = (single && l.length === 1 ? l[0] : l) as Draft<Bonus>[] }, c)
   const upd = (i: number, b: Partial<Bonus>, label: string, c?: string) => write(list.map((x, j) => (j === i ? { ...x, ...b } as Bonus : x)), label, c)
   return (
     <div className="items" style={{ maxWidth: 760 }}>
@@ -268,6 +276,7 @@ function BonusesEditor() {
               <span className="t" />
               <Select value={b.receiverFilter ?? ''} options={[{ value: '', label: 'игроку' }, { value: 'start_hero', label: 'стартовому герою' }, { value: 'all_heroes', label: 'всем героям' }]}
                 onChange={f => edit('Получатель бонуса', d => { const arr = asBonusList(d.gameRules.bonuses) as Draft<Bonus>[]; const x = arr[i] as Record<string, unknown>; if (f) x.receiverFilter = f; else delete x.receiverFilter; d.gameRules.bonuses = arr })} />
+              <Expert><span className="muted" title="Кому выдаётся: −1 — всем игрокам">сторона</span><NumInput value={b.receiverSide} int min={-1} width={56} onChange={(n, c) => upd(i, { receiverSide: n ?? -1 }, 'Сторона бонуса', c)} /></Expert>
               <button className="btn icon small" title="Удалить бонус" onClick={() => write(list.filter((_, j) => j !== i), 'Удалить бонус')}><Trash2 aria-label="Удалить" /></button>
             </div>
             <div className="item-body">

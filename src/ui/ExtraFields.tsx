@@ -33,7 +33,7 @@ export function ExtraFields(props: { title?: string; obj: object; known: Set<str
     </>
   )
   if (props.compact) {
-    if (!extra.length) return null
+    if (!extra.length && !expert) return null
     return <><div className="subhead">Прочие поля</div>{body}</>
   }
   return (

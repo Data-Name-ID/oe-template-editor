@@ -155,7 +155,7 @@ export function loadScheme(): Promise<string | null> {
         const j = JSON.parse(await f.text())
         if (j?.format !== 'olden-era-template-editor/scheme') throw new Error('Это не файл схемы редактора (.editor.json)')
         const st = useEditor.getState()
-        for (const [vi, p] of Object.entries(j.positions ?? {})) st.setPositions(Number(vi), p as Record<string, { x: number; y: number }>)
+        for (const [vi, p] of Object.entries(j.positions ?? {})) st.setPositions(Number(vi), p as Record<string, { x: number; y: number }>, true, true)
         for (const [vi, caps] of Object.entries(j.captions ?? {})) for (const [z, c] of Object.entries(caps as Record<string, string>)) st.setCaption(Number(vi), z, c)
         window.dispatchEvent(new Event('oe:fit'))
         resolve(f.name)

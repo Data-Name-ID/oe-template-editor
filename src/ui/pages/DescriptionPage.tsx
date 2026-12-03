@@ -3,7 +3,9 @@ import { RefreshCw, Trash2, ArrowUp, Plus } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Template } from '../../core/types'
 import { NumInput, Select, TextInput, TextArea, Toggle, Help, Field } from '../fields'
-import { buildDescBlocks, descDrift as drift } from '../../core/rules'
+import { buildDescBlocks, descDrift as drift, WIN_CONDITIONS } from '../../core/rules'
+
+const WIN_ICON: Record<string, string> = { Classic: 'классика', StartingCapital: 'столица', StartingCity: 'стартовый город', StartingHero: 'стартовый герой', FinalBattle: 'финальная битва', Tournament: 'турнир' }
 
 type Block = { type: string; p?: string[] }
 const edit = (label: string, fn: (d: Draft<Template>) => void, c?: string) => useEditor.getState().edit(label, fn, c)
@@ -118,7 +120,7 @@ function CardPreview({ blocks, name }: { blocks: Block[]; name: string }) {
         switch (b.type) {
           case 'spacer': return <div key={i} style={{ height: 8 }} />
           case 'text': return <p key={i} className={/^[a-z0-9_]+$/.test(p[0] ?? '') ? 'mono' : ''} style={{ margin: '2px 0', color: 'var(--text)', fontSize: /^[a-z0-9_]+$/.test(p[0] ?? '') ? 11.5 : 12.5 }}>{p[0]}</p>
-          case 'win_con': return <div key={i}>{line('Победа', `${p[0]?.replace('winCondition_', '')} · ${p[1] ?? ''}`)}</div>
+          case 'win_con': return <div key={i}>{line('Победа', `${WIN_ICON[p[0]?.replace('winCondition_', '') ?? ''] ?? p[0]} · ${WIN_CONDITIONS.find(w => w.value === (p[1] ?? '').replace('_sum', ''))?.label ?? p[1] ?? ''}`)}</div>
           case 'size': return <div key={i}>{line('Размер', `${p[2]} × ${p[3]}`)}</div>
           case 'players': return <div key={i}>{line(p[1]?.includes('hero') ? (p[1].includes('max') ? 'Героев максимум' : p[1].includes('plus') ? 'Прибавка героев' : 'Героев в начале') : 'Игроки', p.slice(2).join(' / '))}</div>
           case 'difficulty': return <div key={i}>{line('Сложность', '★'.repeat(Number(p[0]?.replace('difficulty_', '') ?? 0)))}</div>

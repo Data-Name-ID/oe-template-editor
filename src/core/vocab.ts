@@ -7,6 +7,7 @@ import vocabJson from '../data/vocab.json'
 import catalogJson from '../data/catalog.json'
 import gameListsJson from '../data/gameLists.json'
 import type { Opt } from '../ui/fields'
+import { ruIdLabel } from './ru'
 
 const vocab = vocabJson as Record<string, string[]>
 interface CatEntry { id: string; label: string; group?: string; en?: string; tier?: number }
@@ -27,7 +28,7 @@ function build(key: string, entries: CatEntry[], ids: string[]): Opt[] {
   if (r) return r
   const byId = new Map(entries.map(e => [e.id, e]))
   const out: Opt[] = entries.map(e => ({ value: e.id, label: e.label + (e.group ? ` · ${e.group}` : '') }))
-  for (const id of [...new Set(ids)].sort()) if (!byId.has(id)) out.push({ value: id })
+  for (const id of [...new Set(ids)].sort()) if (!byId.has(id)) { const l = ruIdLabel(id); out.push(l ? { value: id, label: l } : { value: id }) }
   cache.set(key, (r = out))
   return r
 }
@@ -36,7 +37,7 @@ const NAME: Record<string, string> = {}
 for (const list of Object.values(catalog)) for (const e of list) NAME[e.id] = e.label
 /** Human-readable name of an id, if known. */
 export function nameOf(id: string): string | undefined {
-  return NAME[id]
+  return NAME[id] ?? ruIdLabel(id)
 }
 
 export function listMembers(id: string) {

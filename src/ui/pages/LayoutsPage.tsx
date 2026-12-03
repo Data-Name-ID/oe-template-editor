@@ -4,6 +4,7 @@ import { Copy, Trash2, Plus } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Template, ZoneLayout } from '../../core/types'
 import { NumInput, TextInput, Help } from '../fields'
+import { ExtraFields } from '../ExtraFields'
 import { LAYOUT_PRESETS } from '../../core/presets'
 import { uniqueName } from '../../core/model'
 
@@ -21,8 +22,11 @@ function renameLayout(old: string, neu: string): string | null {
   return null
 }
 
+const LAYOUT_KNOWN = new Set(['name', 'obstaclesFill', 'obstaclesFillVoid', 'lakesFill', 'minLakeArea', 'elevationClusterScale', 'elevationModes', 'roadClusterArea', 'guardedEncounterResourceFractions', 'ambientPickupDistribution'])
+
 export function LayoutsPage() {
   const doc = useEditor(s => s.doc)!
+  const expert = useEditor(s => s.expert)
   const [err, setErr] = useState<string | null>(null)
   const L = doc.zoneLayouts
   const usedBy = (name: string) => doc.variants.flatMap(v => v.zones.filter(z => z.layout === name).map(z => z.name))
@@ -91,10 +95,28 @@ export function LayoutsPage() {
                   onChange={(n, c) => upd(i, 'Доля ресурсов', l => { l.guardedEncounterResourceFractions = { countBounds: l.guardedEncounterResourceFractions?.countBounds ?? [], fractions: [n ?? 0.5, ...(l.guardedEncounterResourceFractions?.fractions?.slice(1) ?? [])] } }, c)} />
               ))}
               {row('Находки: тяга к дорогам', 'roadAttraction', '>0 — ближе к дорогам, <0 — в стороне', i => apd(i, 'roadAttraction', 0.05))}
-              {row('Находки: тяга к препятствиям', 'obstacleAttraction', '', i => apd(i, 'obstacleAttraction', 0.05))}
-              {row('Находки: случайность', 'noise', '', i => apd(i, 'noise', 0.05))}
-              {row('Находки: отталкивание', 'repulsion', 'Минимальный разнос между находками', i => apd(i, 'repulsion', 0.1))}
-              {row('Находки: группы 1/2/3', 'groupSizeWeights', 'Веса появления находки поодиночке, парой и тройкой', i => {
+              {expert && row('Находки: тяга к препятствиям', 'obstacleAttraction', '', i => apd(i, 'obstacleAttraction', 0.05))}
+              {expert && row('Находки: случайность', 'noise', '', i => apd(i, 'noise', 0.05))}
+              {expert && row('Находки: отталкивание', 'repulsion', 'Минимальный разнос между находками', i => apd(i, 'repulsion', 0.1))}
+              {expert && row('Охрана → ресурсы: пороги и доли', 'countBounds / fractions', 'Пороги числа охраняемых групп и доли для каждого интервала (долей на одну больше, чем порогов)', i => {
+                const f = L[i].guardedEncounterResourceFractions ?? { countBounds: [], fractions: [0.5] }
+                const parse = (t: string) => t.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite)
+                return (
+                  <div style={{ display: 'grid', gap: 3 }}>
+                    <TextInput value={f.countBounds.join(', ')} mono placeholder="пороги" onChange={() => {}} onCommit={t => upd(i, 'Пороги', l => { l.guardedEncounterResourceFractions = { ...f, countBounds: parse(t) } })} />
+                    <TextInput value={f.fractions.join(', ')} mono placeholder="доли" onChange={() => {}} onCommit={t => upd(i, 'Доли', l => { l.guardedEncounterResourceFractions = { ...f, fractions: parse(t) } })} />
+                  </div>
+                )
+              })}
+              {expert && row('Прочие поля', '…', 'Поля без отдельного редактора; сохраняются как есть', i => (
+                <ExtraFields obj={L[i]} known={LAYOUT_KNOWN} compact onChange={(k, val) => upd(i, `Поле ${k}`, l => { const r = l as Record<string, unknown>; if (val === undefined) delete r[k]; else r[k] = val })}
+                  suggestions={[
+                    { key: 'guardedEncounterDencity', hint: 'Плотность охраняемых групп (поле из данных игры)', value: 1.0 },
+                    { key: 'unguardedEncounterDencity', hint: 'Плотность неохраняемых объектов (поле из данных игры)', value: 1.0 },
+                    { key: 'ambientPickupDensity', hint: 'Плотность мелких находок (поле из данных игры)', value: 1.0 },
+                  ]} />
+              ))}
+              {expert && row('Находки: группы 1/2/3', 'groupSizeWeights', 'Веса появления находки поодиночке, парой и тройкой', i => {
                 const g = (L[i].ambientPickupDistribution?.groupSizeWeights as number[] | undefined) ?? [1, 0, 0]
                 return (
                   <div className="row">
@@ -105,7 +127,7 @@ export function LayoutsPage() {
             </tbody>
           </table>
         </div>
-        <Help>Сообщество нашло в данных игры и другие поля ландшафта (например, плотность охраняемых групп), но во встроенных шаблонах их нет. Дополнительные поля сохраняются как есть.</Help>
+        <Help>{expert ? 'Поля из данных игры, которых нет во встроенных шаблонах, можно добавить в строке «Прочие поля».' : 'Редкие параметры находок, пороги долей и прочие поля — в подробном режиме.'}</Help>
       </div>
     </div>
   )

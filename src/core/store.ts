@@ -45,7 +45,8 @@ interface EditorState {
   setSection(s: Section): void
   setVariant(i: number): void
   select(s: Selection): void
-  setPositions(variant: number, p: Record<string, Point>, persist?: boolean): void
+  /** manual: true when the user placed the zones (drag, loaded scheme), false for a fresh auto layout. */
+  setPositions(variant: number, p: Record<string, Point>, persist?: boolean, manual?: boolean): void
   moveNode(variant: number, zone: string, p: Point): void
   notify(text: string, tone?: 'info' | 'error'): void
 }
@@ -117,7 +118,9 @@ export const useEditor = create<EditorState>((set, get) => ({
 
   select(selection) { set({ selection, lastCoalesce: null }) },
 
-  setPositions(variant, p, persist = true) {
+  setPositions(variant, p, persist = true, manual) {
+    if (manual === true) manualVariants.add(variant)
+    if (manual === false) manualVariants.delete(variant)
     set(s => ({ positions: { ...s.positions, [variant]: p } }))
     if (persist) savePositions()
   },
@@ -133,6 +136,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   moveNode(variant, zone, p) {
+    manualVariants.add(variant)
     set(s => ({ positions: { ...s.positions, [variant]: { ...s.positions[variant], [zone]: p } } }))
     savePositions()
   },
@@ -157,16 +161,29 @@ function fixSelection() {
 // ---- node positions live outside the template (the game format has no place for them) ----
 
 const POS_KEY = 'oe-template-editor:positions:'
+/** Bumped when the automatic layout (layout.ts) changes, so saved automatic layouts are drawn again. */
+const LAYOUT_VERSION = 2
 const CAP_KEY = 'oe-template-editor:captions:'
 
 function loadCaptions(name: string): Record<number, Record<string, string>> {
   try { const raw = localStorage.getItem(CAP_KEY + name); return raw ? JSON.parse(raw) : {} } catch { return {} }
 }
 
+/** Variants whose zones the user placed by hand; their positions survive layout improvements. */
+const manualVariants = new Set<number>()
+
 function loadPositions(name: string): Record<number, Record<string, Point>> {
+  manualVariants.clear()
   try {
     const raw = localStorage.getItem(POS_KEY + name)
-    return raw ? JSON.parse(raw) : {}
+    if (!raw) return {}
+    const saved = JSON.parse(raw)
+    // Older saves have no version: those were automatic layouts of an earlier algorithm, drawn again.
+    if (typeof saved?.layout !== 'number') return {}
+    const manual: number[] = Array.isArray(saved.manual) ? saved.manual : []
+    manual.forEach(v => manualVariants.add(v))
+    if (saved.layout === LAYOUT_VERSION) return saved.positions ?? {}
+    return Object.fromEntries(Object.entries(saved.positions ?? {}).filter(([v]) => manualVariants.has(Number(v)))) as Record<number, Record<string, Point>>
   } catch {
     return {}
   }
@@ -178,7 +195,7 @@ function savePositions() {
   saveTimer = setTimeout(() => {
     const { doc, positions } = useEditor.getState()
     if (!doc) return
-    try { localStorage.setItem(POS_KEY + doc.name, JSON.stringify(positions)) } catch { /* storage full or disabled */ }
+    try { localStorage.setItem(POS_KEY + doc.name, JSON.stringify({ layout: LAYOUT_VERSION, manual: [...manualVariants], positions })) } catch { /* storage full or disabled */ }
   }, 300)
 }
 

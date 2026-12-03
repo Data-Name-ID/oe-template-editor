@@ -3,7 +3,7 @@ import { useEditor, type Point } from '../core/store'
 import { autoLayout, CANVAS } from '../core/layout'
 import type { Connection, Variant, Zone } from '../core/types'
 import { addConnection, addZone, deleteSelection } from '../core/ops'
-import { zoneRole, playerIndex, connectionStyle } from '../core/model'
+import { zoneRole, playerIndex, connectionStyle, BIOMES } from '../core/model'
 import { issuesFor } from '../core/validate'
 
 type Drag =
@@ -59,7 +59,8 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
     const pts = Object.values(pos)
     if (!pts.length) { setView({ x: -40, y: -40, w: CANVAS + 80, h: CANVAS + 80 }); return }
     const xs = pts.map(p => p.x), ys = pts.map(p => p.y)
-    let minX = Math.min(...xs) - 110, maxX = Math.max(...xs) + 110, minY = Math.min(...ys) - 90, maxY = Math.max(...ys) + 130
+    // Generous margins: discs grow at overview zoom, and the tool bar covers the top edge of the canvas.
+    let minX = Math.min(...xs) - 130, maxX = Math.max(...xs) + 130, minY = Math.min(...ys) - 200, maxY = Math.max(...ys) + 150
     // Never zoom in past ~1 screen pixel per unit, so small maps keep normal-sized nodes.
     const r = svgRef.current?.getBoundingClientRect()
     if (r) {
@@ -92,7 +93,10 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
     const p = toWorld(e.clientX, e.clientY)
     const k = Math.exp(Math.max(-0.5, Math.min(0.5, e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))))
     setView(vw => {
-      const w = Math.max(150, Math.min(4000, vw.w * k)), h = vw.h * (w / vw.w)
+      // Zoom out at least far enough to see the whole map twice over, however large it is.
+      const pts = Object.values(pos)
+      const span = pts.length ? Math.max(Math.max(...pts.map(q => q.x)) - Math.min(...pts.map(q => q.x)), (Math.max(...pts.map(q => q.y)) - Math.min(...pts.map(q => q.y))) * (vw.w / vw.h)) : 0
+      const w = Math.max(150, Math.min(Math.max(4000, span * 2 + 600), vw.w * k)), h = vw.h * (w / vw.w)
       return { x: p.x - (p.x - vw.x) * (w / vw.w), y: p.y - (p.y - vw.y) * (h / vw.h), w, h }
     })
   }
@@ -170,7 +174,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   }
 
   const onUp = () => {
-    if (drag?.kind === 'move' && drag.moved) useEditor.getState().setPositions(vi, { ...pos }, true)
+    if (drag?.kind === 'move' && drag.moved) useEditor.getState().setPositions(vi, { ...pos }, true, true)
     if (drag?.kind === 'link' && drag.over) {
       addConnection(drag.from, drag.over)
     }
@@ -222,16 +226,19 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   if (!v) return null
   const r = svgRef.current?.getBoundingClientRect()
   const pxPerUnit = r ? Math.min(r.width / view.w, r.height / view.h) : 1
-  const showDetails = pxPerUnit > 0.22
+  const showDetails = pxPerUnit > 0.12
   // Guard chips on every edge unless zoomed far out; then just around the hovered / selected zone.
-  const allEdgeLabels = pxPerUnit > 0.24
+  const allEdgeLabels = pxPerUnit > 0.14
   const focusZones = new Set<string>([...(hover ? [hover] : []), ...selectedZones])
   // Labels keep a constant, readable on-screen size (≈11.5 px) at any zoom.
   // Guard chips keep ≈11 px on screen; discs (with names inside) keep at least ≈26 px radius.
-  const labelScale = Math.min(2.2, Math.max(1, 0.95 / pxPerUnit))
+  const labelScale = Math.min(3.6, Math.max(1, 0.95 / pxPerUnit))
   const nodeScale = Math.min(1.6, Math.max(1, 0.5 / pxPerUnit))
   nodeScaleRef.current = nodeScale
   const biomes = zoneBiomes(v)
+  const zoneByName = new Map(v.zones.map(z => [z.name, z]))
+  const discs = v.zones.filter(z => pos[z.name]).map(z => ({ x: pos[z.name].x, y: pos[z.name].y, r: nodeRadius(z) * nodeScale + 4 }))
+  const chips = placeChips(routed, pos, zoneByName, discs, nodeScale, labelScale)
   const degree = new Map<string, number>()
   for (const c of v.connections) if (c.connectionType !== 'Proximity') { degree.set(c.from, (degree.get(c.from) ?? 0) + 1); degree.set(c.to, (degree.get(c.to) ?? 0) + 1) }
 
@@ -265,7 +272,9 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
         </g>
         <g className="edge-labels">
           {routed.map(b => (
-            <Edge key={b.key} part="label" b={b} cs={v.connections} a={pos[b.from]} b2={pos[b.to]} offset={b.offset} selected={selection?.kind === 'connection' && b.indices.includes(selection.index)}
+            <Edge key={b.key} part="label" chip={chips.get(b.key)} b={b} cs={v.connections} a={pos[b.from]} b2={pos[b.to]} offset={b.offset}
+              discs={discs}
+              ra={(zoneByName.get(b.from) ? nodeRadius(zoneByName.get(b.from)!) : 40) * nodeScale} rb={(zoneByName.get(b.to) ? nodeRadius(zoneByName.get(b.to)!) : 40) * nodeScale} selected={selection?.kind === 'connection' && b.indices.includes(selection.index)}
               showLabel={showDetails && (allEdgeLabels || focusZones.has(b.from) || focusZones.has(b.to) || (selection?.kind === 'connection' && b.indices.includes(selection.index)))} ls={labelScale} dim={!!hover && b.from !== hover && b.to !== hover} />
           ))}
         </g>
@@ -316,7 +325,7 @@ export function bundleConnections(cs: Connection[]): Bundle[] {
   return [...by.values()]
 }
 
-function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: Point; b2: Point; offset: number; selected: boolean; showLabel: boolean; dim: boolean; ls: number }) {
+function Edge(props: { part: 'line' | 'label'; chip?: { x: number; y: number }; ra?: number; rb?: number; discs?: { x: number; y: number; r: number }[]; b: Bundle; cs: Connection[]; a: Point; b2: Point; offset: number; selected: boolean; showLabel: boolean; dim: boolean; ls: number }) {
   const { b, a, b2: q, offset } = props
   const first = props.cs[b.indices[0]]
   const style = connectionStyle(first)
@@ -325,7 +334,27 @@ function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: P
   const nx = -dy / d, ny = dx / d
   const mx = (a.x + q.x) / 2 + nx * offset * 2, my = (a.y + q.y) / 2 + ny * offset * 2
   const path = offset ? `M${a.x},${a.y} Q${mx},${my} ${q.x},${q.y}` : `M${a.x},${a.y} L${q.x},${q.y}`
-  const lx = (a.x + q.x) / 2 + nx * offset, ly = (a.y + q.y) / 2 + ny * offset
+  // Chip sits in the middle of the visible gap between the two discs (not between their centres).
+  const t0 = offset ? 0.5 : Math.min(0.75, Math.max(0.25, 0.5 + ((props.ra ?? 0) - (props.rb ?? 0)) / (2 * d)))
+  const at = (t: number) => offset
+    ? { x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * mx + t * t * q.x, y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * my + t * t * q.y }
+    : { x: a.x + dx * t, y: a.y + dy * t }
+  // If the chip would cover a disc, slide it along the link to the nearest free spot.
+  const chipHalf = { w: 22 * props.ls, h: 10 * props.ls }
+  const blocked = (p: { x: number; y: number }) => (props.discs ?? []).some(c => {
+    const cx = Math.max(p.x - chipHalf.w, Math.min(c.x, p.x + chipHalf.w)), cy = Math.max(p.y - chipHalf.h, Math.min(c.y, p.y + chipHalf.h))
+    return Math.hypot(cx - c.x, cy - c.y) < c.r
+  })
+  let best = props.chip ?? at(t0)
+  if (!props.chip && props.part === 'label' && blocked(best)) {
+    for (const dt of [0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2, 0.25, -0.25]) {
+      const t = t0 + dt
+      if (t < 0.1 || t > 0.9) continue
+      const p = at(t)
+      if (!blocked(p)) { best = p; break }
+    }
+  }
+  const lx = best.x, ly = best.y
   const select = (e: React.PointerEvent) => {
     e.stopPropagation()
     const cur = useEditor.getState().selection
@@ -390,8 +419,8 @@ function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; met
   const player = playerIndex(z)
   const towns = z.mainObjects.filter(o => o?.type === 'City').length
   const outposts = z.mainObjects.filter(o => o?.type === 'AbandonedOutpost').length
-  const fill = props.metric ? (props.metric.color ?? `color-mix(in oklab, #c98f3a ${Math.round(props.metric.t * 100)}%, #f4eedf)`)
-    : props.biome ? `var(--paper-biome-${props.biome.toLowerCase()}, #f4eedf)` : undefined
+  const fill = props.metric ? (props.metric.color ?? `color-mix(in oklab, #c98f3a ${Math.round(props.metric.t * 100)}%, var(--paper-node))`)
+    : props.biome ? `var(--paper-biome-${props.biome.toLowerCase()}, var(--paper-node))` : undefined
   const ring = role === 'spawn' && player ? PLAYER_RING[(player - 1) % 8] : undefined
   const lines = wrapName(props.caption || z.name, props.caption ? 9 : 7)
   const longest = Math.max(...lines.map(l => l.length), 1)
@@ -452,7 +481,8 @@ function overlayValues(v: Variant | undefined, overlay: Overlay) {
   if (overlay === 'biome') {
     for (const z of v.zones) {
       const b = z.zoneBiome
-      const text = !b ? '—' : b.type === 'FromList' ? b.args.join(', ') : b.type === 'MatchZone' ? '= ' + (b.args[0] ?? '') : 'как город'
+      const lits = b?.args.filter(a => !a.startsWith('differentFrom')) ?? []
+      const text = !b ? '—' : b.type === 'FromList' ? (lits.length ? lits.map(a => BIOMES.find(x => x.value.toLowerCase() === a.toLowerCase())?.label ?? a).join(', ') : 'любой') : b.type === 'MatchZone' ? 'как у ' + (b.args[0] ?? '') : 'как у города'
       const first = b?.type === 'FromList' && b.args.length === 1 ? b.args[0] : ''
       vals.set(z.name, { t: 0, text, color: first ? `var(--biome-${first.toLowerCase()}, var(--heat-lo))` : 'var(--heat-lo)' })
     }
@@ -497,5 +527,43 @@ function zoneBiomes(v: Variant): Map<string, string> {
     return undefined
   }
   for (const z of v.zones) { const b = resolve(z.name); if (b) out.set(z.name, b) }
+  return out
+}
+
+/**
+ * Places guard chips for all links at once: each chip starts in the middle of the visible gap between
+ * the two discs and slides along its link until it covers neither a disc nor an already placed chip.
+ */
+function placeChips(bundles: Bundle[], pos: Record<string, Point>, zones: Map<string, Zone>, discs: { x: number; y: number; r: number }[], ns: number, ls: number) {
+  const out = new Map<string, Point>()
+  const placed: { x1: number; x2: number; y1: number; y2: number }[] = []
+  const hw = 24 * ls, hh = 11 * ls
+  for (const b of bundles) {
+    const a = pos[b.from], q = pos[b.to]
+    if (!a || !q || b.type === 'Proximity') continue
+    const dx = q.x - a.x, dy = q.y - a.y, d = Math.hypot(dx, dy) || 1
+    const nx = -dy / d, ny = dx / d
+    const mx = (a.x + q.x) / 2 + nx * b.offset * 2, my = (a.y + q.y) / 2 + ny * b.offset * 2
+    const ra = (zones.get(b.from) ? nodeRadius(zones.get(b.from)!) : 40) * ns, rb = (zones.get(b.to) ? nodeRadius(zones.get(b.to)!) : 40) * ns
+    const t0 = b.offset ? 0.5 : Math.min(0.75, Math.max(0.25, 0.5 + (ra - rb) / (2 * d)))
+    const at = (t: number) => b.offset
+      ? { x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * mx + t * t * q.x, y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * my + t * t * q.y }
+      : { x: a.x + dx * t, y: a.y + dy * t }
+    const box = (p: Point) => ({ x1: p.x - hw, x2: p.x + hw, y1: p.y - hh, y2: p.y + hh })
+    const free = (p: Point) => {
+      const bx = box(p)
+      if (placed.some(o => bx.x1 < o.x2 && o.x1 < bx.x2 && bx.y1 < o.y2 && o.y1 < bx.y2)) return false
+      return !discs.some(c => Math.hypot(Math.max(bx.x1, Math.min(c.x, bx.x2)) - c.x, Math.max(bx.y1, Math.min(c.y, bx.y2)) - c.y) < c.r)
+    }
+    let best = at(t0)
+    for (const dt of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) {
+      const t = t0 + dt
+      if (t < 0.08 || t > 0.92) continue
+      const p = at(t)
+      if (free(p)) { best = p; break }
+    }
+    out.set(b.key, best)
+    placed.push(box(best))
+  }
   return out
 }

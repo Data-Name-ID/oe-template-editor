@@ -198,6 +198,7 @@ export function validate(t: Template): Issue[] {
   for (const set of t.mandatoryContent) {
     set.content.forEach((item, i) => {
       const at = { section: 'content' as const }
+      if (item.name && set.content.findIndex(c => c.name === item.name) !== i) warn(`Наполнение «${set.name}»: метка «${item.name}» повторяется — дороги и правила не различат эти объекты`, at)
       if (!item.sid && !item.includeLists?.length) err(`Наполнение «${set.name}», элемент №${i + 1}: не задан ни объект, ни список`, at)
       for (const r of asRuleList(item.rules)) {
         if (r.targetMin !== undefined && r.targetMax !== undefined && r.targetMin > r.targetMax) err(`Наполнение «${set.name}», элемент №${i + 1}: в правиле «${r.type}» минимум больше максимума`, at)
