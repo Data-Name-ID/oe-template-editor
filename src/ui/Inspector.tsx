@@ -9,7 +9,7 @@ import {
   moveMainObject, renameConnection, renameZone, addConnection, copyZoneToVariant,
 } from '../core/ops'
 import { CONNECTION_TYPES, MAIN_OBJECT_TYPES, PLACEMENTS, ROLE_LABEL, zoneRole, PLAYER_LABEL, fmtNum } from '../core/model'
-import { V } from '../core/vocab'
+import { V, compositionHint } from '../core/vocab'
 import { ChipList, Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help, Expert, NoEffect } from './fields'
 import { MoveButtons, ReactionEditor, RoadsEditor, RulesEditor, Seg, SelectorEditor, TierGrid, TriBool } from './editors'
 import { ExtraFields } from './ExtraFields'
@@ -144,13 +144,13 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
         <BudgetEstimate z={z} v={v} doc={doc} />
         <div className="subhead">Пулы — откуда берутся объекты</div>
         <Field label="Под охраной" k="guardedContentPool" wide>
-          <ChipList value={z.guardedContentPool ?? []} options={V.guardedPools()} onChange={l => set('guardedContentPool', l, 'Пул охраняемого')} />
+          <ChipList value={z.guardedContentPool ?? []} options={V.guardedPools()} hintOf={compositionHint} onChange={l => set('guardedContentPool', l, 'Пул охраняемого')} />
         </Field>
         <Field label="Без охраны" k="unguardedContentPool" wide>
-          <ChipList value={z.unguardedContentPool ?? []} options={V.unguardedPools()} onChange={l => set('unguardedContentPool', l, 'Пул без охраны')} />
+          <ChipList value={z.unguardedContentPool ?? []} options={V.unguardedPools()} hintOf={compositionHint} onChange={l => set('unguardedContentPool', l, 'Пул без охраны')} />
         </Field>
         <Field label="Ресурсы" k="resourcesContentPool" wide>
-          <ChipList value={z.resourcesContentPool ?? []} options={V.resourcePools()} onChange={l => set('resourcesContentPool', l, 'Пул ресурсов')} />
+          <ChipList value={z.resourcesContentPool ?? []} options={V.resourcePools()} hintOf={compositionHint} onChange={l => set('resourcesContentPool', l, 'Пул ресурсов')} />
         </Field>
         {(z.guardedContentPool ?? []).length > 0 && (
           <button className="btn small" onClick={() => set('unguardedContentPool', (z.guardedContentPool ?? []).map(p => p.replace('classic_template_pool_random_t', 'classic_template_pool_random_unguarded_t').replace('_guarded_', '_unguarded_')), 'Зеркальный пул')} title="Заполнить пул без охраны парными идентификаторами">

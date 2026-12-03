@@ -6,7 +6,7 @@ import type { ContentItem, ContentLimitSet, CountLimit, MandatoryContentSet, Rul
 import { asList, asRuleList } from '../../core/types'
 import { ChipList, Combo, Field, NumInput, Select, TextInput, Toggle, Help } from '../fields'
 import { MoveButtons, RulesEditor, Seg, TriBool } from '../editors'
-import { V, nameOf, listMembers } from '../../core/vocab'
+import { V, nameOf, listMembers, compositionHint } from '../../core/vocab'
 import { uniqueName, PLAYER_LABEL } from '../../core/model'
 import { ExtraFields } from '../ExtraFields'
 import { BASE_LIMITS } from '../../core/presets'
@@ -192,7 +192,7 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
             </div>
           ) : (
             <>
-              <ChipList value={item.includeLists ?? []} options={V.contentLists()} onChange={l => set('includeLists', l, 'Списки')} />
+              <ChipList value={item.includeLists ?? []} options={V.contentLists()} hintOf={compositionHint} onChange={l => set('includeLists', l, 'Списки')} />
               <ListPreview ids={item.includeLists ?? []} />
               <div className="subhead">Веса членов списка</div>
               <Help>Переопределяет вероятность отдельных объектов списка; вес 0 исключает объект.</Help>

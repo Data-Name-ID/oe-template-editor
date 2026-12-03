@@ -62,3 +62,12 @@ export const V = {
   descKeys: () => build('desc', [], seen('$.descBlocks.blocks[].p[]')),
   contentNames: () => build('cn', [], seen('$.mandatoryContent[].content[].name')),
 }
+
+/** Tooltip text: what a pool or content list contains (from the community copy of generator data). */
+export function compositionHint(id: string): string | undefined {
+  const pool = gameLists.pools[id]
+  if (pool) return 'Списки пула: ' + pool.join(', ')
+  const list = gameLists.lists[id]
+  if (list) return 'Состав: ' + list.slice(0, 40).map(m => nameOf(m.sid) ?? m.sid).join(', ') + (list.length > 40 ? '…' : '')
+  return undefined
+}

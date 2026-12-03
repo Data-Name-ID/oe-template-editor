@@ -232,7 +232,7 @@ export function Combo(props: {
 }
 
 /** Editable list of identifiers shown as compact chips. */
-export function ChipList(props: { value: string[]; onChange: (v: string[]) => void; options?: (Opt | string)[]; placeholder?: string; labelOf?: (v: string) => string | undefined; invalid?: (v: string) => boolean }) {
+export function ChipList(props: { value: string[]; onChange: (v: string[]) => void; options?: (Opt | string)[]; placeholder?: string; labelOf?: (v: string) => string | undefined; hintOf?: (v: string) => string | undefined; invalid?: (v: string) => boolean }) {
   const [adding, setAdding] = useState(false)
   const opts = useMemo(() => (props.options ?? []).filter(o => !props.value.includes(typeof o === 'string' ? o : o.value)), [props.options, props.value])
   return (
@@ -240,7 +240,7 @@ export function ChipList(props: { value: string[]; onChange: (v: string[]) => vo
       {props.value.map((v, i) => {
         const label = props.labelOf?.(v)
         return (
-          <span key={v + i} className={'chip' + (props.invalid?.(v) ? ' chip-bad' : '')} title={label ? v : undefined}>
+          <span key={v + i} className={'chip' + (props.invalid?.(v) ? ' chip-bad' : '')} title={[label ? v : '', props.hintOf?.(v) ?? ''].filter(Boolean).join('\n') || undefined}>
             {label ?? <code>{v}</code>}
             <button type="button" aria-label={'Убрать ' + v} onClick={() => props.onChange(props.value.filter((_, j) => j !== i))}>×</button>
           </span>
