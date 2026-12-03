@@ -67,7 +67,7 @@ function ZoneInspector({ z, v, doc }: { z: Zone; v: Variant; doc: Template }) {
           <button className="btn small" onClick={() => { const n = addZone(z.name); if (n) useEditor.getState().select({ kind: 'zone', name: n }) }} title="Копия зоны (D)"><Copy aria-hidden />Копия</button>
           <button className="btn small danger" onClick={() => deleteZones([z.name])} title="Удалить зону и её связи (Del)"><Trash2 aria-hidden />Удалить</button>
           {doc.variants.length > 1 && (
-            <Select value="" placeholder="В другой вариант…" options={doc.variants.map((_, i) => ({ value: String(i), label: `Копировать в вариант ${i + 1}` })).filter(o => Number(o.value) !== useEditor.getState().variant)}
+            <Select value={undefined} placeholder="Копировать в вариант…" options={doc.variants.map((_, i) => ({ value: String(i), label: `Копировать в вариант ${i + 1}` })).filter(o => Number(o.value) !== useEditor.getState().variant)}
               onChange={t => { const r = copyZoneToVariant(z.name, Number(t)); useEditor.getState().notify(r) }} />
           )}
         </div>
