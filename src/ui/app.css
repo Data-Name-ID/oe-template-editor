@@ -405,3 +405,13 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .no-effect { font-size: 10.5px; color: var(--text-faint); border: 1px dashed var(--line-strong); border-radius: 3px; padding: 0 4px; margin-left: 6px; white-space: nowrap; }
 .ok-text { color: var(--ok); }
 .legend { bottom: 40px; max-width: 320px; }
+
+/* Guard strength chips: same scale idea as hand-drawn template schemes (green → dark red). */
+.edge-label.g1 rect { fill: #3f6b35; stroke: #2c4d25; }
+.edge-label.g2 rect { fill: #7d7a2c; stroke: #5c5a1e; }
+.edge-label.g3 rect { fill: #b0602a; stroke: #86481e; }
+.edge-label.g4 rect { fill: #a2342c; stroke: #7a241e; }
+.edge-label.g5 rect { fill: #6e1c26; stroke: #4e121a; }
+.edge-label.g1 text, .edge-label.g2 text, .edge-label.g3 text, .edge-label.g4 text, .edge-label.g5 text { fill: #f6efe0; }
+.edge.sel .edge-label rect { stroke: var(--azure); stroke-width: 2; }
+.node-chest path { stroke: var(--gilt); }

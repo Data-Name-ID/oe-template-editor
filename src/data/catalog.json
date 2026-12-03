@@ -569,6 +569,116 @@
 "id": "camp_fire",
 "label": "Campfire",
 "group": "Находки"
+},
+{
+"id": "storage_wood",
+"label": "Wood Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "storage_ore",
+"label": "Ore Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "storage_gold",
+"label": "Gold Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "storage_gemstones",
+"label": "Gem Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "storage_crystals",
+"label": "Crystal Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "storage_mercury",
+"label": "Mercury Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "storage_dust",
+"label": "Alchemical Dust Storage (weekly)",
+"group": "Хранилища"
+},
+{
+"id": "resource_gold",
+"label": "Gold pile",
+"group": "Находки"
+},
+{
+"id": "resource_wood",
+"label": "Wood pile",
+"group": "Находки"
+},
+{
+"id": "resource_ore",
+"label": "Ore pile",
+"group": "Находки"
+},
+{
+"id": "resource_crystals",
+"label": "Crystals pile",
+"group": "Находки"
+},
+{
+"id": "resource_mercury",
+"label": "Mercury pile",
+"group": "Находки"
+},
+{
+"id": "resource_gemstones",
+"label": "Gems pile",
+"group": "Находки"
+},
+{
+"id": "resource_dust",
+"label": "Alchemical Dust pile",
+"group": "Находки"
+},
+{
+"id": "magic_amplifier_1",
+"label": "Nightshade Amplifier",
+"group": "Магия"
+},
+{
+"id": "magic_amplifier_2",
+"label": "Daylight Amplifier",
+"group": "Магия"
+},
+{
+"id": "magic_amplifier_3",
+"label": "Arcane Amplifier",
+"group": "Магия"
+},
+{
+"id": "magic_amplifier_4",
+"label": "Primal Amplifier",
+"group": "Магия"
+},
+{
+"id": "underground_lair",
+"label": "Underground Labyrinth",
+"group": "Банки существ"
+},
+{
+"id": "gladiator_arena",
+"label": "Hell Light Arena",
+"group": "Прочее"
+},
+{
+"id": "portal_1",
+"label": "Portal",
+"group": "Перемещение"
+},
+{
+"id": "pocket_dimension",
+"label": "Pocket Dimension",
+"group": "Прочее"
 }
 ],
 "skills": [

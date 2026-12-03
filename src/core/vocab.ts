@@ -71,3 +71,15 @@ export function compositionHint(id: string): string | undefined {
   if (list) return 'Состав: ' + list.slice(0, 40).map(m => nameOf(m.sid) ?? m.sid).join(', ') + (list.length > 40 ? '…' : '')
   return undefined
 }
+
+let known: { sid: Set<string>; list: Set<string>; pool: Set<string> } | null = null
+/** Identifiers known from the built-ins, the catalogue and the generator data (for typo hints). */
+export function knownIds() {
+  if (known) return known
+  known = {
+    sid: new Set([...V.contentSid().map(o => o.value), ...catalog.objects.map(o => o.id)]),
+    list: new Set(V.contentLists().map(o => o.value)),
+    pool: new Set([...V.guardedPools(), ...V.unguardedPools(), ...V.resourcePools()].map(o => o.value)),
+  }
+  return known
+}

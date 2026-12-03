@@ -1,15 +1,17 @@
 // Deterministic layout for the zone graph. Templates carry no coordinates, so the editor
-// computes a readable arrangement:
-//  1. player spawns go on an outer ring (ordered by player number);
-//  2. every other zone starts at the average of the spawn positions, weighted by how close
-//     (in connection hops) it is to each spawn — zones equally far from everyone land in the
-//     middle, which keeps mirrored templates visibly symmetric;
-//  3. a Fruchterman–Reingold pass with node-size-aware repulsion untangles the result.
-// Units are abstract canvas units; the view fits to whatever extent results.
+// computes one that reflects the template's structure:
+//  1. graph distances (hops; portals count double) between all zones;
+//  2. classical MDS for a global starting shape, then stress majorization (as in Graphviz
+//     neato) so on-screen distance ≈ number of hops × a fixed step;
+//  3. if the template mirrors its players (Spawn-A ↔ Spawn-B, A-… ↔ B-…), the layout is made
+//     exactly symmetric and shared zones are placed on the axis;
+//  4. overlap removal that accounts for node size and label width.
 import type { Variant } from './types'
 import type { Point } from './store'
+import { mirrorName } from './symmetry'
 
 export const CANVAS = 1000
+const STEP = 165
 
 function hash(s: string): number {
   let h = 2166136261
@@ -17,138 +19,289 @@ function hash(s: string): number {
   return (h >>> 0) / 4294967295
 }
 
-function playerOf(v: Variant, zone: string): number {
-  const z = v.zones.find(z => z.name === zone)
-  const sp = z?.mainObjects?.find(o => o?.type === 'Spawn')?.spawn ?? ''
-  const m = /(\d+)/.exec(sp)
-  return m ? Number(m[1]) : 99
+const radius = (size: number | undefined) => 20 + 16 * Math.sqrt(Math.max(0.2, size ?? 1))
+
+/** All-pairs shortest paths with small integer weights (Dijkstra is overkill: weights are 1 or 2). */
+function distances(n: number, adj: [number, number][][]): number[][] {
+  const D: number[][] = []
+  for (let s = 0; s < n; s++) {
+    const d = new Array(n).fill(Infinity)
+    d[s] = 0
+    const buckets: number[][] = [[s]]
+    for (let k = 0; k < buckets.length; k++) {
+      for (const u of buckets[k] ?? []) {
+        if (d[u] !== k) continue
+        for (const [w, c] of adj[u]) if (d[u] + c < d[w]) { d[w] = d[u] + c; (buckets[d[w]] ??= []).push(w) }
+      }
+    }
+    D.push(d)
+  }
+  return D
 }
 
-const radius = (size: number | undefined) => 20 + 16 * Math.sqrt(Math.max(0.2, size ?? 1))
+/** Classical MDS: top-2 eigenvectors of the double-centred squared distance matrix (power iteration). */
+function classicalMds(D: number[][]): [number[], number[]] {
+  const n = D.length
+  const B = D.map(r => r.map(x => -0.5 * x * x))
+  const rowMean = B.map(r => r.reduce((a, b) => a + b, 0) / n)
+  const all = rowMean.reduce((a, b) => a + b, 0) / n
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) B[i][j] = B[i][j] - rowMean[i] - rowMean[j] + all
+  const vecs: number[][] = [], vals: number[] = []
+  for (let k = 0; k < 2; k++) {
+    let v = Array.from({ length: n }, (_, i) => Math.sin(i * 1.7 + k * 2.3) + 0.01)
+    let lambda = 0
+    for (let it = 0; it < 120; it++) {
+      const w = B.map(r => r.reduce((a, b, j) => a + b * v[j], 0))
+      for (const u of vecs) { const dot = w.reduce((a, b, i) => a + b * u[i], 0); for (let i = 0; i < n; i++) w[i] -= dot * u[i] }
+      const norm = Math.hypot(...w) || 1
+      lambda = norm
+      v = w.map(x => x / norm)
+    }
+    vecs.push(v)
+    vals.push(lambda)
+  }
+  return [vecs[0].map(x => x * Math.sqrt(vals[0])), vecs[1].map(x => x * Math.sqrt(vals[1]))]
+}
 
 export function autoLayout(v: Variant, keep: Record<string, Point> = {}): Record<string, Point> {
   const names = v.zones.map(z => z.name)
   const n = names.length
   if (!n) return {}
+  if (n === 1) return { [names[0]]: keep[names[0]] ?? { x: CANVAS / 2, y: CANVAS / 2 } }
   const idx = new Map(names.map((nm, i) => [nm, i]))
-  const adj: number[][] = names.map(() => [])
-  const edges: [number, number, number][] = []
-  const seenPair = new Set<string>()
+  // Passages define the geography. Portals are teleports and Proximity links are layout hints,
+  // so they only matter where passages leave zones unconnected, and Proximity `length` is a target distance.
+  const main: [number, number][][] = names.map(() => [])
+  const all: [number, number][][] = names.map(() => [])
+  const prox: [number, number, number | undefined][] = []
   for (const c of v.connections) {
     const a = idx.get(c.from), b = idx.get(c.to)
     if (a === undefined || b === undefined || a === b) continue
-    adj[a].push(b); adj[b].push(a)
-    const key = a < b ? `${a}:${b}` : `${b}:${a}`
-    if (seenPair.has(key)) continue
-    seenPair.add(key)
-    edges.push([a, b, c.connectionType === 'Portal' ? 0.25 : c.connectionType === 'Proximity' ? 0.5 : 1])
+    if (c.connectionType === 'Proximity') { prox.push([a, b, typeof c.length === 'number' ? c.length : undefined]); all[a].push([b, 1]); all[b].push([a, 1]); continue }
+    const w = c.connectionType === 'Portal' ? 2 : 1
+    all[a].push([b, w]); all[b].push([a, w])
+    if (c.connectionType !== 'Portal') { main[a].push([b, 1]); main[b].push([a, 1]) }
   }
-
-  const scale = Math.max(1, Math.sqrt(n / 6))
-  const R = 420 * scale
-  const C = CANVAS / 2
-  const spawns = names.map((nm, i) => ({ nm, i })).filter(({ nm }) => v.zones[idx.get(nm)!].mainObjects?.some(o => o?.type === 'Spawn'))
-    .sort((a, b) => playerOf(v, a.nm) - playerOf(v, b.nm) || a.nm.localeCompare(b.nm))
-  const x = new Float64Array(n), y = new Float64Array(n)
-  const pinned = new Uint8Array(n)
-
-  spawns.forEach(({ i }, k) => {
-    const a = -Math.PI + (2 * Math.PI * k) / spawns.length
-    x[i] = C + Math.cos(a) * R; y[i] = C + Math.sin(a) * R
-  })
-
-  // Hop distances from every spawn.
-  const dist = spawns.map(({ i }) => {
-    const d = new Array(n).fill(Infinity)
-    d[i] = 0
-    const q = [i]
-    while (q.length) { const u = q.shift()!; for (const w of adj[u]) if (d[w] === Infinity) { d[w] = d[u] + 1; q.push(w) } }
-    return d
-  })
-  const isSpawn = new Set(spawns.map(s => s.i))
-  for (let i = 0; i < n; i++) {
-    if (isSpawn.has(i)) continue
-    let wx = 0, wy = 0, ws = 0, dmin = Infinity
-    dist.forEach((d, k) => {
-      const di = d[i]
-      if (di === Infinity) return
-      dmin = Math.min(dmin, di)
-      const w = 1 / Math.pow(di + 0.5, 3)
-      wx += w * x[spawns[k].i]; wy += w * y[spawns[k].i]; ws += w
-    })
-    const jx = (hash(names[i]) - 0.5) * 60 * scale, jy = (hash(names[i] + '#') - 0.5) * 60 * scale
-    if (ws > 0) {
-      // Pull towards the centre a bit more the farther the zone is from any spawn.
-      const pull = Math.min(0.85, 0.25 + dmin * 0.12)
-      x[i] = (wx / ws) * (1 - pull) + C * pull + jx
-      y[i] = (wy / ws) * (1 - pull) + C * pull + jy
-    } else {
-      const a = hash(names[i]) * Math.PI * 2
-      x[i] = C + Math.cos(a) * R * 0.5; y[i] = C + Math.sin(a) * R * 0.5
-    }
+  const Dm = distances(n, main), Da = distances(n, all)
+  let maxD = 0
+  for (const row of Da) for (const d of row) if (d !== Infinity) maxD = Math.max(maxD, d)
+  const D = Dm.map((row, i) => row.map((d, j) => (d !== Infinity ? d : Da[i][j] !== Infinity ? Da[i][j] + 1 : maxD + 2)))
+  for (const [a, b, len] of prox) {
+    if (len === undefined) continue
+    const t = Dm[a][b] !== Infinity ? Math.max(Dm[a][b], len) : Math.max(1, len)
+    D[a][b] = D[b][a] = t
   }
-  for (let i = 0; i < n; i++) {
-    const p = keep[names[i]]
-    if (p) { x[i] = p.x; y[i] = p.y; pinned[i] = 1 }
-  }
+  const [mx, my] = classicalMds(D)
+  const x = Float64Array.from(mx, (val, i) => val * STEP + (hash(names[i]) - 0.5) * 2)
+  const y = Float64Array.from(my, (val, i) => val * STEP + (hash(names[i] + '#') - 0.5) * 2)
+  const pinned = names.map(nm => !!keep[nm])
+  names.forEach((nm, i) => { if (keep[nm]) { x[i] = keep[nm].x; y[i] = keep[nm].y } })
   if (pinned.every(Boolean)) return Object.fromEntries(names.map((nm, i) => [nm, { x: Math.round(x[i]), y: Math.round(y[i]) }]))
 
-  const rad = v.zones.map(z => radius(z.size))
-  const k = (2 * R) / Math.sqrt(n) * 0.9
-  const iters = 450
-  let temp = R * 0.15
-  const fx = new Float64Array(n), fy = new Float64Array(n)
-  for (let it = 0; it < iters; it++) {
-    fx.fill(0); fy.fill(0)
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        let dx = x[i] - x[j], dy = y[i] - y[j]
-        let d = Math.hypot(dx, dy)
-        if (d < 0.01) { dx = hash(names[i] + j) - 0.5; dy = hash(names[j] + i) - 0.5; d = Math.hypot(dx, dy) }
-        const minD = rad[i] + rad[j] + 70
-        let f = (k * k) / d
-        if (d < minD) f += (minD - d) * 4
-        const ux = dx / d, uy = dy / d
-        fx[i] += ux * f; fy[i] += uy * f; fx[j] -= ux * f; fy[j] -= uy * f
-      }
-    }
-    for (const [a, b, w] of edges) {
-      const dx = x[b] - x[a], dy = y[b] - y[a]
-      const d = Math.hypot(dx, dy) || 0.01
-      const f = ((d * d) / k) * w
-      const ux = dx / d, uy = dy / d
-      fx[a] += ux * f; fy[a] += uy * f; fx[b] -= ux * f; fy[b] -= uy * f
-    }
+  // Stress majorization, localized (neato): x_i = Σ w_ij (x_j + d_ij (x_i − x_j)/|x_i − x_j|) / Σ w_ij
+  const T = D.map(r => r.map(d => d * STEP))
+  const W = D.map(r => r.map(d => (d > 0 ? 1 / (d * d) : 0)))
+  for (let it = 0; it < 300; it++) {
     for (let i = 0; i < n; i++) {
       if (pinned[i]) continue
-      if (isSpawn.has(i)) {
-        // Keep spawns near the ring, free to slide along it.
-        const dx = x[i] - C, dy = y[i] - C, d = Math.hypot(dx, dy) || 1
-        fx[i] += (dx / d) * (R - d) * 2; fy[i] += (dy / d) * (R - d) * 2
-      } else {
-        fx[i] += (C - x[i]) * 0.02; fy[i] += (C - y[i]) * 0.02
+      let sx = 0, sy = 0, sw = 0
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue
+        const dx = x[i] - x[j], dy = y[i] - y[j]
+        const dist = Math.hypot(dx, dy) || 1e-3
+        const w = W[i][j]
+        sx += w * (x[j] + (T[i][j] * dx) / dist)
+        sy += w * (y[j] + (T[i][j] * dy) / dist)
+        sw += w
       }
-      const m = Math.hypot(fx[i], fy[i]) || 1
-      const step = Math.min(m, temp)
-      x[i] += (fx[i] / m) * step; y[i] += (fy[i] / m) * step
+      if (sw) { x[i] = sx / sw; y[i] = sy / sw }
     }
-    temp = Math.max(1, temp * 0.985)
   }
-  // Normalise spacing: typical nearest-neighbour distance ≈ 170 units, so node sizes read the same at any zone count.
-  if (!pinned.some(Boolean) && n > 1) {
-    const nn: number[] = []
+
+  if (!pinned.some(Boolean)) {
+    spread(v, names, x, y)
+    symmetrize(v, names, x, y)
+    // Put spawn A on the left and spawn B on the right (stable, familiar orientation).
+    orient(v, names, x, y)
+    widen(x, y)
+  }
+  removeOverlaps(v, names, x, y, pinned)
+  let cx = 0, cy = 0
+  for (let i = 0; i < n; i++) { cx += x[i]; cy += y[i] }
+  cx /= n; cy /= n
+  const ox = pinned.some(Boolean) ? 0 : CANVAS / 2 - cx, oy = pinned.some(Boolean) ? 0 : CANVAS / 2 - cy
+  return Object.fromEntries(names.map((nm, i) => [nm, { x: Math.round(x[i] + ox), y: Math.round(y[i] + oy) }]))
+}
+
+/**
+ * Mirror pairs become exact reflections or 180° rotations — whichever fits the layout better.
+ * Pairs come from names (A↔B…) and are extended through the graph: an unnamed zone mirrors the
+ * zone whose neighbours are the mirrors of its own (Rift-West ↔ Rift-East). Zones that mirror onto
+ * themselves are placed on the axis.
+ */
+function symmetrize(v: Variant, names: string[], x: Float64Array, y: Float64Array) {
+  const n = names.length
+  const idx = new Map(names.map((nm, i) => [nm, i]))
+  const perm = new Map<number, number>()
+  names.forEach((nm, i) => {
+    const m = mirrorName(nm)
+    const j = m ? idx.get(m) : undefined
+    if (j !== undefined && j !== i) { perm.set(i, j); perm.set(j, i) }
+  })
+  if (perm.size < 4 || perm.size < n * 0.5) return
+  const nb: Set<number>[] = names.map(() => new Set())
+  for (const c of v.connections) {
+    const a = idx.get(c.from), b = idx.get(c.to)
+    if (a !== undefined && b !== undefined && a !== b) { nb[a].add(b); nb[b].add(a) }
+  }
+  const same = (s1: Set<number>, s2: Set<number>) => s1.size === s2.size && [...s1].every(e => s2.has(e))
+  for (let round = 0; round < 6; round++) {
+    let changed = false
+    for (let k = 0; k < n; k++) {
+      if (perm.has(k)) continue
+      const img = new Set<number>()
+      let ok = true
+      for (const e of nb[k]) { const pe = perm.get(e); if (pe === undefined) { ok = false; break } img.add(pe) }
+      if (!ok || !img.size) continue
+      const cands = [...Array(n).keys()].filter(c => !perm.has(c) && same(nb[c], img))
+      if (cands.includes(k)) { perm.set(k, k); changed = true }
+      else if (cands.length === 1) { perm.set(k, cands[0]); perm.set(cands[0], k); changed = true }
+    }
+    if (!changed) break
+  }
+  const pairs: [number, number][] = []
+  for (const [i, j] of perm) if (i < j) pairs.push([i, j])
+  if (pairs.length < 2) return
+  const spawnPair = pairs.find(([i]) => v.zones[i].mainObjects?.some(o => o?.type === 'Spawn')) ?? pairs[0]
+  const [a, b] = spawnPair
+  const mxp = (x[a] + x[b]) / 2, myp = (y[a] + y[b]) / 2
+  let ux = x[b] - x[a], uy = y[b] - y[a]
+  const len = Math.hypot(ux, uy) || 1
+  ux /= len; uy /= len
+  const reflect = (px: number, py: number): [number, number] => {
+    const d = (px - mxp) * ux + (py - myp) * uy
+    return [px - 2 * d * ux, py - 2 * d * uy]
+  }
+  const rotate = (px: number, py: number): [number, number] => [2 * mxp - px, 2 * myp - py]
+  const cost = (f: (px: number, py: number) => [number, number]) => pairs.reduce((sum, [i, j]) => { const [rx, ry] = f(x[j], y[j]); return sum + (rx - x[i]) ** 2 + (ry - y[i]) ** 2 }, 0)
+  const T = cost(reflect) <= cost(rotate) ? reflect : rotate
+  for (const [i, j] of pairs) {
+    const [rx, ry] = T(x[j], y[j])
+    const px = (x[i] + rx) / 2, py = (y[i] + ry) / 2
+    x[i] = px; y[i] = py
+    const [qx, qy] = T(px, py)
+    x[j] = qx; y[j] = qy
+  }
+  for (const [i, j] of perm) {
+    if (i !== j) continue
+    const [rx, ry] = T(x[i], y[i])
+    x[i] = (x[i] + rx) / 2; y[i] = (y[i] + ry) / 2
+  }
+}
+
+/** Pushes apart nodes whose discs or labels would overlap; mirror pairs move symmetrically by construction. */
+function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64Array, pinned: boolean[]) {
+  const n = names.length
+  const r = v.zones.map(z => radius(z.size) * 1.4)
+  // Labels can be drawn up to 1.5× larger when zoomed out (see MapCanvas), so reserve room for that.
+  const halfW = names.map((nm, i) => Math.max(r[i], nm.length * 4.2 * 1.5 + 10))
+  for (let it = 0; it < 120; it++) {
+    let moved = false
     for (let i = 0; i < n; i++) {
-      let best = Infinity
-      for (let j = 0; j < n; j++) if (i !== j) best = Math.min(best, Math.hypot(x[i] - x[j], y[i] - y[j]))
-      nn.push(best)
+      for (let j = i + 1; j < n; j++) {
+        const dx = x[j] - x[i], dy = y[j] - y[i]
+        // Box around disc + label (label sits below the disc).
+        const needX = halfW[i] + halfW[j] + 12
+        const needY = r[i] + r[j] + 56
+        const ox = needX - Math.abs(dx), oy = needY - Math.abs(dy)
+        if (ox <= 0 || oy <= 0) continue
+        moved = true
+        // Separate along the axis that needs less movement.
+        const sx = dx === 0 ? (hash(names[i] + names[j]) - 0.5 || 0.1) : Math.sign(dx)
+        const sy = dy === 0 ? (hash(names[j] + names[i]) - 0.5 || 0.1) : Math.sign(dy)
+        const [mxv, myv] = ox / needX < oy / needY ? [sx * ox / 2, 0] : [0, sy * oy / 2]
+        const pi = pinned[i] ? 0 : pinned[j] ? 2 : 1, pj = pinned[j] ? 0 : pinned[i] ? 2 : 1
+        x[i] -= mxv * pi * 0.5; y[i] -= myv * pi * 0.5
+        x[j] += mxv * pj * 0.5; y[j] += myv * pj * 0.5
+      }
     }
-    nn.sort((a, b) => a - b)
-    const med = nn[Math.floor(nn.length / 2)] || 1
-    const f = 170 / med
-    let cx = 0, cy = 0
-    for (let i = 0; i < n; i++) { cx += x[i]; cy += y[i] }
-    cx /= n; cy /= n
-    for (let i = 0; i < n; i++) { x[i] = C + (x[i] - cx) * f; y[i] = C + (y[i] - cy) * f }
+    if (!moved) break
   }
-  return Object.fromEntries(names.map((nm, i) => [nm, { x: Math.round(x[i]), y: Math.round(y[i]) }]))
+}
+
+/** Rotates the drawing so the first player's spawn is on the left and the second on the right. */
+function orient(v: Variant, names: string[], x: Float64Array, y: Float64Array) {
+  const spawns = names.map((_, i) => i).filter(i => v.zones[i].mainObjects?.some(o => o?.type === 'Spawn'))
+    .sort((a, b) => player(v, a) - player(v, b))
+  if (spawns.length < 2) return
+  const [a, b] = spawns
+  const cx = (x[a] + x[b]) / 2, cy = (y[a] + y[b]) / 2
+  const ang = Math.atan2(y[b] - y[a], x[b] - x[a])
+  const c = Math.cos(-ang), s = Math.sin(-ang)
+  for (let i = 0; i < names.length; i++) {
+    const dx = x[i] - cx, dy = y[i] - cy
+    x[i] = cx + dx * c - dy * s
+    y[i] = cy + dx * s + dy * c
+  }
+}
+
+function player(v: Variant, i: number): number {
+  const sp = v.zones[i].mainObjects?.find(o => o?.type === 'Spawn')?.spawn ?? ''
+  const m = /(\d+)/.exec(sp)
+  return m ? Number(m[1]) : 99
+}
+
+/** Stretches horizontally towards a widescreen aspect (players left and right, shared zones in the middle). */
+function widen(x: Float64Array, y: Float64Array, target = 1.55) {
+  const n = x.length
+  let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity
+  for (let i = 0; i < n; i++) { x1 = Math.min(x1, x[i]); x2 = Math.max(x2, x[i]); y1 = Math.min(y1, y[i]); y2 = Math.max(y2, y[i]) }
+  const w = x2 - x1 || 1, h = y2 - y1 || 1
+  if (w / h >= target) return
+  const k = Math.min(1.8, (target * h) / w)
+  const cx = (x1 + x2) / 2
+  for (let i = 0; i < n; i++) x[i] = cx + (x[i] - cx) * k
+}
+
+/** Force pass that lets crowded clusters use free space: all zones repel, links keep about one step. */
+function spread(v: Variant, names: string[], x: Float64Array, y: Float64Array) {
+  const n = names.length
+  const idx = new Map(names.map((nm, i) => [nm, i]))
+  const edges: [number, number][] = []
+  const seen = new Set<string>()
+  for (const c of v.connections) {
+    if (c.connectionType === 'Portal' || c.connectionType === 'Proximity') continue
+    const a = idx.get(c.from), b = idx.get(c.to)
+    if (a === undefined || b === undefined || a === b) continue
+    const k = a < b ? a + ':' + b : b + ':' + a
+    if (!seen.has(k)) { seen.add(k); edges.push([a, b]) }
+  }
+  let cx = 0, cy = 0
+  for (let i = 0; i < n; i++) { cx += x[i]; cy += y[i] }
+  cx /= n; cy /= n
+  const R2 = (STEP * 0.85) ** 2
+  const fx = new Float64Array(n), fy = new Float64Array(n)
+  let temp = STEP * 0.25
+  for (let it = 0; it < 200; it++) {
+    fx.fill(0); fy.fill(0)
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dx = x[i] - x[j], dy = y[i] - y[j]
+      const d2 = Math.max(dx * dx + dy * dy, 25)
+      if (d2 > 9 * R2) continue
+      const f = R2 / d2
+      fx[i] += dx * f; fy[i] += dy * f; fx[j] -= dx * f; fy[j] -= dy * f
+    }
+    for (const [a, b] of edges) {
+      const dx = x[b] - x[a], dy = y[b] - y[a]
+      const d = Math.hypot(dx, dy) || 1
+      const f = ((d - STEP) / d) * 0.6
+      fx[a] += dx * f; fy[a] += dy * f; fx[b] -= dx * f; fy[b] -= dy * f
+    }
+    for (let i = 0; i < n; i++) {
+      fx[i] += (cx - x[i]) * 0.01; fy[i] += (cy - y[i]) * 0.01
+      const m = Math.hypot(fx[i], fy[i])
+      if (m > 0) { const st = Math.min(m, temp); x[i] += (fx[i] / m) * st; y[i] += (fy[i] / m) * st }
+    }
+    temp = Math.max(2, temp * 0.98)
+  }
 }

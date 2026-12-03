@@ -32,6 +32,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   const [view, setView] = useState({ x: -40, y: -40, w: CANVAS + 80, h: CANVAS + 80 })
   const [drag, setDrag] = useState<Drag>(null)
   const [hover, setHover] = useState<string | null>(null)
+  const nodeScaleRef = useRef(1)
 
   // Positions: stored ones, completed by auto-layout for zones that have none.
   const positions = positionsAll[vi]
@@ -96,7 +97,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   const zoneAt = (p: Point): string | null => {
     for (const z of [...v.zones].reverse()) {
       const q = pos[z.name]
-      if (q && Math.hypot(q.x - p.x, q.y - p.y) <= nodeRadius(z) + 4) return z.name
+      if (q && Math.hypot(q.x - p.x, q.y - p.y) <= nodeRadius(z) * nodeScaleRef.current + 4) return z.name
     }
     return null
   }
@@ -119,7 +120,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
     }
     const z = v.zones.find(z => z.name === hit)!
     const c = pos[hit]
-    const onRim = Math.hypot(c.x - p.x, c.y - p.y) > nodeRadius(z) * 0.72
+    const onRim = Math.hypot(c.x - p.x, c.y - p.y) > nodeRadius(z) * nodeScaleRef.current * 0.72
     if (onRim || e.altKey) {
       setDrag({ kind: 'link', from: hit, to: p, over: null })
       return
@@ -219,8 +220,18 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   const r = svgRef.current?.getBoundingClientRect()
   const pxPerUnit = r ? Math.min(r.width / view.w, r.height / view.h) : 1
   const showDetails = pxPerUnit > 0.22
-  // Labels keep a readable on-screen size when zoomed out.
-  const labelScale = Math.min(2.6, Math.max(1, 0.9 / pxPerUnit))
+  // Guard chips on every edge unless zoomed far out; then just around the hovered / selected zone.
+  const allEdgeLabels = pxPerUnit > 0.24
+  const focusZones = new Set<string>([...(hover ? [hover] : []), ...selectedZones])
+  // Labels keep a constant, readable on-screen size (≈11.5 px) at any zoom.
+  const labelScale = Math.max(1, 0.92 / pxPerUnit)
+  // Discs grow too when zoomed out, so zones stay easy to see and grab.
+  const nodeScale = Math.min(1.6, Math.max(1, 0.55 / pxPerUnit))
+  nodeScaleRef.current = nodeScale
+  const visibleNames = declutter(v.zones, pos, labelScale, focusZones, nodeScale)
+  const biomes = zoneBiomes(v)
+  const degree = new Map<string, number>()
+  for (const c of v.connections) if (c.connectionType !== 'Proximity') { degree.set(c.from, (degree.get(c.from) ?? 0) + 1); degree.set(c.to, (degree.get(c.to) ?? 0) + 1) }
 
   return (
     <div className="canvas-wrap">
@@ -253,7 +264,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
         <g className="edge-labels">
           {routed.map(b => (
             <Edge key={b.key} part="label" b={b} cs={v.connections} a={pos[b.from]} b2={pos[b.to]} offset={b.offset} selected={selection?.kind === 'connection' && b.indices.includes(selection.index)}
-              showLabel={showDetails} ls={labelScale} dim={!!hover && b.from !== hover && b.to !== hover} />
+              showLabel={showDetails && (allEdgeLabels || focusZones.has(b.from) || focusZones.has(b.to) || (selection?.kind === 'connection' && b.indices.includes(selection.index)))} ls={labelScale} dim={!!hover && b.from !== hover && b.to !== hover} />
           ))}
         </g>
 
@@ -262,7 +273,8 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
             const p = pos[z.name]
             if (!p) return null
             return <Node key={z.name} z={z} p={p} selected={selectedZones.has(z.name)} hover={hover === z.name}
-              metric={metric?.get(z.name)} error={zoneIssues.has(z.name)} showDetails={showDetails} labelScale={labelScale} />
+              metric={metric?.get(z.name)} error={zoneIssues.has(z.name)} showDetails={showDetails && visibleNames.has(z.name)} showRole={pxPerUnit > 0.6} labelScale={labelScale}
+              biome={biomes.get(z.name)} deadEnd={(degree.get(z.name) ?? 0) <= 1} ns={nodeScale} />
           })}
         </g>
 
@@ -326,6 +338,7 @@ function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: P
   if (b.indices.length > 1) label = (label ? label + ' ' : '') + '×' + b.indices.length
   const roads = b.indices.some(i => props.cs[i].road !== false)
   const w = label.length * 7.4 + 14
+  const tier = b.type === 'Proximity' ? '' : gmax <= 0 ? 'g0' : gmax <= 10000 ? 'g1' : gmax <= 30000 ? 'g2' : gmax <= 80000 ? 'g3' : gmax <= 150000 ? 'g4' : 'g5'
   const cls = `edge edge-${style.kind}${props.selected ? ' sel' : ''}${props.dim ? ' dim' : ''}${roads ? '' : ' noroad'}${b.indices.length > 1 ? ' multi' : ''}`
   if (props.part === 'line') {
     return (
@@ -338,7 +351,7 @@ function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: P
   return (
     <g className={cls}>
       {props.showLabel && label && (
-        <g className="edge-label" transform={`translate(${lx},${ly}) scale(${props.ls})`} onPointerDown={select}>
+        <g className={'edge-label ' + tier} transform={`translate(${lx},${ly}) scale(${props.ls})`} onPointerDown={select}>
           <rect x={-w / 2} y={-10} width={w} height={20} rx={3} />
           <text y={4.5}>{label}</text>
         </g>
@@ -350,14 +363,16 @@ function Edge(props: { part: 'line' | 'label'; b: Bundle; cs: Connection[]; a: P
   )
 }
 
-function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; metric?: { t: number; text: string; color?: string }; error: boolean; showDetails: boolean; labelScale: number }) {
+function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; metric?: { t: number; text: string; color?: string }; error: boolean; showDetails: boolean; showRole: boolean; labelScale: number; biome?: string; deadEnd: boolean; ns: number }) {
   const ls = props.labelScale
   const { z, p } = props
-  const r = nodeRadius(z)
+  const r = nodeRadius(z) * props.ns
   const role = zoneRole(z)
   const player = playerIndex(z)
   const towns = z.mainObjects.filter(o => o.type === 'City').length
-  const fill = props.metric ? (props.metric.color ?? `color-mix(in oklab, var(--heat-hi) ${Math.round(props.metric.t * 100)}%, var(--heat-lo))`) : undefined
+  const outposts = z.mainObjects.filter(o => o?.type === 'AbandonedOutpost').length
+  const fill = props.metric ? (props.metric.color ?? `color-mix(in oklab, var(--heat-hi) ${Math.round(props.metric.t * 100)}%, var(--heat-lo))`)
+    : props.biome && role !== 'spawn' ? `color-mix(in oklab, var(--biome-${props.biome.toLowerCase()}) 55%, var(--node))` : undefined
   return (
     <g className={`node node-${role}${props.selected ? ' sel' : ''}${props.hover ? ' hover' : ''}${props.error ? ' err' : ''}`} transform={`translate(${p.x},${p.y})`}>
       <circle className="node-rim" r={r + 5} />
@@ -368,13 +383,21 @@ function Node(props: { z: Zone; p: Point; selected: boolean; hover: boolean; met
         <g className="node-town" transform={`scale(${r / 34})`}>
           <path d="M-11 9V-2L0-11 11-2V9Z M-4 9V2H4V9" />
         </g>
+      ) : outposts > 0 ? (
+        <g className="node-town" transform={`scale(${r / 34})`} aria-label="заброшенная застава">
+          <path d="M-10 9V-3H-5V1H0V-3H5V1H10V9Z M-6 -3V-12 M-6 -12L3 -9 -6 -6" />
+        </g>
+      ) : props.deadEnd && (z.mandatoryContent?.length ?? 0) > 0 ? (
+        <g className="node-town node-chest" transform={`scale(${r / 34})`} aria-label="тупик-сокровищница">
+          <path d="M-10 8V-2H10V8Z M-10 -2Q0 -11 10 -2 M-2 1H2V4H-2Z" />
+        </g>
       ) : null}
       {towns > 1 && <text className="node-badge" x={r * 0.75} y={-r * 0.7}>×{towns}</text>}
       {props.showDetails && (
         <text className="node-name" y={r + 6 + 14 * ls} style={{ fontSize: 12.5 * ls, strokeWidth: 4 * ls }}>{z.name}</text>
       )}
       {props.showDetails && props.metric && <text className="node-metric" y={r + 8 + 28 * ls} style={{ fontSize: 11 * ls, strokeWidth: 4 * ls }}>{props.metric.text}</text>}
-      {!props.metric && props.showDetails && (
+      {!props.metric && props.showDetails && props.showRole && (
         <text className="node-role" y={r + 8 + 27 * ls} style={{ fontSize: 11 * ls, strokeWidth: 4 * ls }}>{ROLE_LABEL[role]}</text>
       )}
     </g>
@@ -436,4 +459,38 @@ function Legend({ overlay, metric }: { overlay: Overlay; metric: Map<string, { t
       <span className="legend-scale"><span>{texts[0]?.text}</span><i /><span>{texts[texts.length - 1]?.text}</span></span>
     </div>
   )
+}
+
+/** Greedy label placement: important zones first; a label that would cover another label or disc is hidden (shown on hover). */
+function declutter(zones: Zone[], pos: Record<string, Point>, ls: number, focus: Set<string>, ns: number): Set<string> {
+  const prio = (z: Zone) => (focus.has(z.name) ? 1e6 : 0) + (z.mainObjects.some(o => o?.type === 'Spawn') ? 1e4 : 0) + z.mainObjects.length * 1e3 + (z.size ?? 1) * 100
+  const discs = zones.filter(z => pos[z.name]).map(z => { const p = pos[z.name], r = nodeRadius(z) * ns + 4; return { n: z.name, x1: p.x - r, x2: p.x + r, y1: p.y - r, y2: p.y + r } })
+  const placed: { x1: number; x2: number; y1: number; y2: number }[] = []
+  const out = new Set<string>()
+  const hit = (a: { x1: number; x2: number; y1: number; y2: number }, b: { x1: number; x2: number; y1: number; y2: number }) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2
+  for (const z of [...zones].filter(z => pos[z.name]).sort((a, b) => prio(b) - prio(a))) {
+    const p = pos[z.name], r = nodeRadius(z) * ns
+    const fs = 12.5 * ls, w = z.name.length * fs * 0.56 + 4 * ls
+    const box = { x1: p.x - w / 2, x2: p.x + w / 2, y1: p.y + r + 6, y2: p.y + r + 6 + fs * 1.25 }
+    if (!focus.has(z.name) && (placed.some(b => hit(b, box)) || discs.some(d => d.n !== z.name && hit(d, box)))) continue
+    placed.push(box)
+    out.add(z.name)
+  }
+  return out
+}
+
+/** Biome a zone will get when it is fixed by the template (single literal, or copied from such a zone). */
+function zoneBiomes(v: Variant): Map<string, string> {
+  const byName = new Map(v.zones.map(z => [z.name, z]))
+  const out = new Map<string, string>()
+  const resolve = (name: string, depth = 0): string | undefined => {
+    const z = byName.get(name)
+    const b = z?.zoneBiome
+    if (!b || depth > 6) return undefined
+    if (b.type === 'FromList') { const lit = b.args.filter(a => !a.startsWith('differentFrom')); return lit.length === 1 ? lit[0] : undefined }
+    if (b.type === 'MatchZone' && b.args[0]) return resolve(b.args[0], depth + 1)
+    return undefined
+  }
+  for (const z of v.zones) { const b = resolve(z.name); if (b) out.set(z.name, b) }
+  return out
 }

@@ -300,7 +300,11 @@ function LimitRow({ l, i, upd }: { l: CountLimit; i: number; upd: (label: string
         {isList ? (
           <div style={{ display: 'grid', gap: 3 }}>
             <Combo value={l.includeLists?.[0]} options={V.contentLists()} onChange={v => upd('Лимит', s => { s.limits[i].includeLists = [v] })} />
-            {l.content && <span className="muted" style={{ fontSize: 11.5 }}>только: {l.content.map(c => nameOf(c.sid) ?? c.sid).join(', ')}</span>}
+            <div className="row" style={{ alignItems: 'flex-start' }}>
+              <span className="muted" style={{ fontSize: 11.5, paddingTop: 3 }} title="Если задано, лимит считает только эти объекты списка">только:</span>
+              <ChipList value={(l.content ?? []).map(c => c.sid)} options={V.contentSid()} labelOf={nameOf} placeholder="все объекты списка"
+                onChange={ids => upd('Объекты лимита', s => { const x = s.limits[i]; if (ids.length) x.content = ids.map(sid => ({ sid })); else delete x.content })} />
+            </div>
           </div>
         ) : (
           <div className="row"><span style={{ flex: 1 }}><Combo value={l.sid} options={V.contentSid()} onChange={v => upd('Лимит', s => { s.limits[i].sid = v })} /></span>

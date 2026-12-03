@@ -2,7 +2,7 @@ import type { Draft } from 'immer'
 import { RefreshCw, Trash2, ArrowUp, Plus } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Template } from '../../core/types'
-import { NumInput, Select, TextInput, Toggle, Help, Field } from '../fields'
+import { NumInput, Select, TextInput, TextArea, Toggle, Help, Field } from '../fields'
 import { buildDescBlocks, descDrift as drift } from '../../core/rules'
 
 type Block = { type: string; p?: string[] }
@@ -83,9 +83,9 @@ export function DescriptionPage() {
                   </div>
                   {b.type !== 'spacer' && (
                     <div className="item-body">
-                      {(b.p ?? []).map((v, k) => (
-                        <TextInput key={k} value={v} mono onChange={(t, c) => { const p = [...(b.p ?? [])]; p[k] = t; upd(i, { ...b, p }, 'Параметр блока', c) }} />
-                      ))}
+                      {(b.p ?? []).map((v, k) => (b.type === 'text' || v.length > 60)
+                        ? <TextArea key={k} value={v} mono={/^[a-z0-9_]+$/.test(v)} onChange={(t, c) => { const p = [...(b.p ?? [])]; p[k] = t; upd(i, { ...b, p }, 'Параметр блока', c) }} />
+                        : <TextInput key={k} value={v} mono onChange={(t, c) => { const p = [...(b.p ?? [])]; p[k] = t; upd(i, { ...b, p }, 'Параметр блока', c) }} />)}
                       <div className="row">
                         <button className="btn small" onClick={() => upd(i, { ...b, p: [...(b.p ?? []), ''] }, 'Параметр блока')}><Plus aria-hidden />параметр</button>
                         {(b.p?.length ?? 0) > 0 && <button className="btn small" onClick={() => upd(i, { ...b, p: (b.p ?? []).slice(0, -1) }, 'Параметр блока')}>− последний</button>}
@@ -117,7 +117,7 @@ function CardPreview({ blocks, name }: { blocks: Block[]; name: string }) {
         const p = b.p ?? []
         switch (b.type) {
           case 'spacer': return <div key={i} style={{ height: 8 }} />
-          case 'text': return <p key={i} className="mono" style={{ margin: '2px 0', color: 'var(--text)', fontSize: 11.5 }}>{p[0]}</p>
+          case 'text': return <p key={i} className={/^[a-z0-9_]+$/.test(p[0] ?? '') ? 'mono' : ''} style={{ margin: '2px 0', color: 'var(--text)', fontSize: /^[a-z0-9_]+$/.test(p[0] ?? '') ? 11.5 : 12.5 }}>{p[0]}</p>
           case 'win_con': return <div key={i}>{line('Победа', `${p[0]?.replace('winCondition_', '')} · ${p[1] ?? ''}`)}</div>
           case 'size': return <div key={i}>{line('Размер', `${p[2]} × ${p[3]}`)}</div>
           case 'players': return <div key={i}>{line(p[1]?.includes('hero') ? (p[1].includes('max') ? 'Героев максимум' : p[1].includes('plus') ? 'Прибавка героев' : 'Героев в начале') : 'Игроки', p.slice(2).join(' / '))}</div>

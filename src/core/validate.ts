@@ -3,6 +3,7 @@
 import type { Template } from './types'
 import { asList, asRuleList } from './types'
 import { descDrift, suggestWinCondition } from './rules'
+import { knownIds } from './vocab'
 
 export interface Issue {
   level: 'error' | 'warning' | 'info'
@@ -254,6 +255,24 @@ export function validate(t: Template): Issue[] {
   for (const d of descDrift(t, t.descBlocks?.blocks ?? [])) info('Карточка: ' + d, { section: 'description' })
   for (const o of t.valueOverrides) if ((o.variant ?? -1) === -1) { info('Охрана объектов: по тестам сообщества вариант −1 («все») может не действовать — надёжнее указать конкретный вариант', { section: 'overrides' }); break }
   if (Number(t.gameRules.heroCountIncrement ?? 0) < 0) err('Прибавка героев не может быть отрицательной', { section: 'rules' })
+
+  // Unknown identifiers: usually a typo, sometimes an object added to the game after our dictionaries.
+  const K = knownIds()
+  const unknown = new Map<string, { kind: string; section?: Issue['section']; zone?: string; variant?: number }>()
+  for (const m of t.mandatoryContent) for (const c of m.content) {
+    if (c.sid && !K.sid.has(c.sid)) unknown.set(c.sid, { kind: 'объект', section: 'content' })
+    for (const l of c.includeLists ?? []) if (!K.list.has(l)) unknown.set(l, { kind: 'список', section: 'content' })
+    for (const n of c.content ?? []) if (n.sid && !K.sid.has(n.sid)) unknown.set(n.sid, { kind: 'объект', section: 'content' })
+  }
+  for (const m of t.contentCountLimits) for (const l of m.limits) {
+    if (l.sid && !K.sid.has(l.sid)) unknown.set(l.sid, { kind: 'объект', section: 'content' })
+    for (const x of l.includeLists ?? []) if (!K.list.has(x)) unknown.set(x, { kind: 'список', section: 'content' })
+  }
+  for (const o of t.valueOverrides) if (o.sid && !K.sid.has(o.sid)) unknown.set(o.sid, { kind: 'объект', section: 'overrides' })
+  t.variants.forEach((v, vi) => v.zones.forEach(z => {
+    for (const p of [...(z.guardedContentPool ?? []), ...(z.unguardedContentPool ?? []), ...(z.resourcesContentPool ?? [])]) if (!K.pool.has(p)) unknown.set(p, { kind: 'пул', zone: z.name, variant: vi })
+  }))
+  for (const [id, u] of unknown) info(`Неизвестный ${u.kind} «${id}» — проверьте написание (если это новый объект игры, всё в порядке)`, { section: u.section, zone: u.zone, variant: u.variant })
 
   const hmin = Number(t.gameRules.heroCountMin ?? 0), hmax = Number(t.gameRules.heroCountMax ?? 0)
   if (hmin > hmax) err('Минимум героев больше максимума', { section: 'rules' })

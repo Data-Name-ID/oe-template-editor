@@ -2,7 +2,7 @@ import type { Draft } from 'immer'
 import { Plus, Trash2, Wand2 } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Bonus, Template } from '../../core/types'
-import { Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help } from '../fields'
+import { Combo, Field, NumInput, Section, Select, TextInput, TextArea, Toggle, Help } from '../fields'
 import { Seg } from '../editors'
 import { ExtraFields } from '../ExtraFields'
 import { V } from '../../core/vocab'
@@ -37,8 +37,8 @@ export function RulesPage() {
           <Field label="Название" k="name" hint="Отображается в списке шаблонов. Обычно совпадает с именем файла">
             <TextInput value={doc.name} onChange={(v, c) => edit('Название шаблона', d => { d.name = v }, c)} />
           </Field>
-          <Field label="Описание (ключ)" k="description" hint="Ключ локализации. Для своего шаблона игра покажет текст ключа как есть">
-            <TextInput value={doc.description} mono onChange={(v, c) => edit('Описание', d => { d.description = v }, c)} />
+          <Field label="Описание" k="description" hint="Ключ локализации (templates_description_…) или обычный текст: для своего шаблона игра покажет строку как есть">
+            <TextArea value={doc.description} mono={/^[a-z0-9_]+$/.test(doc.description ?? '')} onChange={(v, c) => edit('Описание', d => { d.description = v }, c)} />
           </Field>
           <Field label="Режим" k="gameMode">
             <Seg value={doc.gameMode} options={[{ value: 'Classic', label: 'Классика' }, { value: 'SingleHero', label: 'Один герой' }]} onChange={m => edit('Режим игры', d => {

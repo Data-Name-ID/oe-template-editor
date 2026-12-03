@@ -287,3 +287,17 @@ export function Expert({ children }: { children: ReactNode }) {
 export function NoEffect() {
   return <span className="no-effect" title="По тестам сообщества игра это поле, похоже, не читает. Оно сохраняется для совместимости.">эффект не подтверждён</span>
 }
+
+/** Multi-line text (long descriptions written as literal text instead of localisation keys). */
+export function TextArea(props: { value: string | undefined; onChange: (v: string, coalesce: string) => void; rows?: number; mono?: boolean }) {
+  const ck = useCoalesceKey()
+  const [text, setText] = useState(props.value ?? '')
+  const [focused, setFocused] = useState(false)
+  useEffect(() => { if (!focused) setText(props.value ?? '') }, [props.value, focused])
+  const rows = props.rows ?? Math.min(8, Math.max(2, Math.ceil((text.length || 1) / 70)))
+  return (
+    <textarea className={'text' + (props.mono ? ' mono' : '')} rows={rows} value={text} spellCheck={false}
+      onFocus={() => { setFocused(true); ck.reset() }} onBlur={() => setFocused(false)}
+      onChange={e => { setText(e.target.value); props.onChange(e.target.value, ck.key()) }} />
+  )
+}
