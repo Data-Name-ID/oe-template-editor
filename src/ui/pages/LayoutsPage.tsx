@@ -67,8 +67,8 @@ export function LayoutsPage() {
                 <th style={{ minWidth: 170 }}>{tr("Параметр")}</th>
                 {L.map((l, i) => (
                   <th key={i} style={{ minWidth: 170 }}>
-                    <div className="row">
-                      <TextInput value={l.name} mono onChange={() => {}} onCommit={n => setErr(renameLayout(l.name, n))} />
+                    <div className="row layout-head">
+                      <span className="layout-name" style={{ minWidth: `calc(${l.name.length}ch + 16px)` }}><TextInput value={l.name} mono onChange={() => {}} onCommit={n => setErr(renameLayout(l.name, n))} /></span>
                       <button className="btn icon small" title={tr("Копия")} onClick={() => edit(tr("Копия ландшафта"), d => { d.zoneLayouts.splice(i + 1, 0, { ...structuredClone(d.zoneLayouts[i]), name: uniqueName(l.name, d.zoneLayouts.map(x => x.name)) }) })}><Copy aria-label={tr("Копия")} /></button>
                       <button className="btn icon small" title={tr("Удалить")} onClick={() => {
                         const u = usedBy(l.name)
@@ -99,22 +99,33 @@ export function LayoutsPage() {
               {expert && row(tr("Находки: тяга к препятствиям"), 'obstacleAttraction', tr(">0 — ближе к препятствиям, <0 — подальше от них"), i => apd(i, 'obstacleAttraction', 0.05))}
               {expert && row(tr("Находки: случайность"), 'noise', tr("Случайный разброс положения находок"), i => apd(i, 'noise', 0.05))}
               {expert && row(tr("Находки: отталкивание"), 'repulsion', tr("Минимальный разнос между находками"), i => apd(i, 'repulsion', 0.1))}
-              {expert && row(tr("Охрана → ресурсы: пороги и доли"), 'countBounds / fractions', tr("Пороги числа охраняемых групп и доли для каждого интервала (долей на одну больше, чем порогов)"), i => {
+              {expert && row(tr("Охрана → ресурсы по числу групп"), 'countBounds / fractions', tr("Доля ресурсов может зависеть от числа охраняемых групп в зоне: с какого числа групп действует какая доля. Во встроенных шаблонах порогов нет"), i => {
                 const f = L[i].guardedEncounterResourceFractions ?? { countBounds: [], fractions: [0.5] }
-                const parse = (t: string) => t.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite)
+                const put = (label: string, b: number[], fr: number[], c?: string) => upd(i, label, l => { l.guardedEncounterResourceFractions = { ...f, countBounds: b, fractions: fr } }, c)
+                const fr = f.fractions.length ? f.fractions : [0.5]
                 return (
                   <div style={{ display: 'grid', gap: 3 }}>
-                    <TextInput value={f.countBounds.join(', ')} mono placeholder={tr("пороги")} onChange={() => {}} onCommit={t => upd(i, tr("Пороги"), l => { l.guardedEncounterResourceFractions = { ...f, countBounds: parse(t) } })} />
-                    <TextInput value={f.fractions.join(', ')} mono placeholder={tr("доли")} onChange={() => {}} onCommit={t => upd(i, tr("Доли"), l => { l.guardedEncounterResourceFractions = { ...f, fractions: parse(t) } })} />
+                    {fr.map((x, k) => (
+                      <div className="row" key={k} style={{ gap: 4 }}>
+                        {k === 0
+                          ? <span className="muted" style={{ width: 92 }}>{f.countBounds.length ? tr("до {0} групп", [f.countBounds[0]]) : tr("всегда")}</span>
+                          : <><span className="muted">{tr("от")}</span><NumInput value={f.countBounds[k - 1]} int min={(f.countBounds[k - 2] ?? 0) + 1} width={52}
+                              onChange={(n, c) => put(tr("Пороги"), f.countBounds.map((y, j) => (j === k - 1 ? n ?? y : y)), fr, c)} /></>}
+                        <NumInput value={x} percent step={1} min={0} max={100} width={64} onChange={(n, c) => put(tr("Доли"), f.countBounds, fr.map((y, j) => (j === k ? n ?? 0 : y)), c)} />
+                        {k > 0 && <button className="btn icon small" title={tr("Убрать порог")} onClick={() => put(tr("Пороги"), f.countBounds.filter((_, j) => j !== k - 1), fr.filter((_, j) => j !== k))}><Trash2 aria-label={tr("Убрать порог")} /></button>}
+                      </div>
+                    ))}
+                    {f.fractions.length !== f.countBounds.length + 1 && <span className="warn-text" style={{ fontSize: 11.5 }}>{tr("Долей должно быть на одну больше, чем порогов")}</span>}
+                    <div><button className="btn small" onClick={() => put(tr("Пороги"), [...f.countBounds, (f.countBounds[f.countBounds.length - 1] ?? 0) + 5], [...fr, fr[fr.length - 1] ?? 0.5])}><Plus aria-hidden />{tr("порог")}</button></div>
                   </div>
                 )
               })}
               {expert && row(tr("Прочие поля"), '…', tr("Поля без отдельного редактора; сохраняются как есть"), i => (
                 <ExtraFields obj={L[i]} known={LAYOUT_KNOWN} compact onChange={(k, val) => upd(i, tr("Поле {0}", [k]), l => { const r = l as Record<string, unknown>; if (val === undefined) delete r[k]; else r[k] = val })}
                   suggestions={[
-                    { key: 'guardedEncounterDencity', hint: tr("Плотность охраняемых групп (поле из данных игры)"), value: 1.0 },
-                    { key: 'unguardedEncounterDencity', hint: tr("Плотность неохраняемых объектов (поле из данных игры)"), value: 1.0 },
-                    { key: 'ambientPickupDensity', hint: tr("Плотность мелких находок (поле из данных игры)"), value: 1.0 },
+                    { key: 'guardedEncounterDencity', label: tr("Плотность охраняемых групп"), hint: tr("Плотность охраняемых групп (поле из данных игры)"), value: 1.0 },
+                    { key: 'unguardedEncounterDencity', label: tr("Плотность неохраняемых объектов"), hint: tr("Плотность неохраняемых объектов (поле из данных игры)"), value: 1.0 },
+                    { key: 'ambientPickupDensity', label: tr("Плотность мелких находок"), hint: tr("Плотность мелких находок (поле из данных игры)"), value: 1.0 },
                   ]} />
               ))}
               {expert && row(tr("Находки: группы 1/2/3"), 'groupSizeWeights', tr("Веса появления находки поодиночке, парой и тройкой"), i => {

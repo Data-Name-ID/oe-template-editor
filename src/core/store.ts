@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { produce, type Draft } from 'immer'
 import type { Template } from './types'
+import { followRules } from './rules'
 
 export type Selection =
   | { kind: 'zone'; name: string }
@@ -80,7 +81,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   edit(label, recipe, coalesce) {
     const { doc, past, lastCoalesce } = get()
     if (!doc) return
-    const next = produce(doc, recipe)
+    const next = followRules(doc, produce(doc, recipe))
     if (next === doc) return
     const merge = coalesce !== undefined && coalesce === lastCoalesce
     set({

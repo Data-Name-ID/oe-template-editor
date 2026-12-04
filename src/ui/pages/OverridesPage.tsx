@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Template } from '../../core/types'
 import { Combo, NumInput, Help } from '../fields'
+import { VariantSelect } from '../editors'
 import { V, nameOf } from '../../core/vocab'
 import { BANK_GUARD_OVERRIDES } from '../../core/presets'
 import { tr } from '../../i18n'
@@ -38,7 +39,7 @@ export function OverridesPage() {
                     <div className="row"><span style={{ flex: 1 }}><Combo value={o.sid} options={V.contentSid()} onChange={v => edit(tr("Объект"), d => { d.valueOverrides[i].sid = v })} /></span>
                       <span className="muted" title={nameOf(o.sid) || undefined} style={{ fontSize: 11.5, whiteSpace: 'nowrap', width: 170, flex: 'none', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nameOf(o.sid)}</span></div>
                   </td>
-                  <td><NumInput value={o.variant} int min={-1} optional placeholder={tr("все")} onChange={n => edit(tr("Вариант"), d => { const x = d.valueOverrides[i]; if (n === undefined) delete x.variant; else x.variant = n })} /></td>
+                  <td><VariantSelect sid={o.sid} value={o.variant} emptyLabel={tr("все")} onChange={n => edit(tr("Вариант"), d => { const x = d.valueOverrides[i]; if (n === undefined) delete x.variant; else x.variant = n })} /></td>
                   <td><NumInput value={o.guardValue} int min={0} step={1000} onChange={(n, c) => edit(tr("Сила охраны"), d => { d.valueOverrides[i].guardValue = n ?? 0 }, c)} /></td>
                   <td><button className="btn icon small" title={tr("Удалить")} onClick={() => edit(tr("Удалить запись"), d => { d.valueOverrides.splice(i, 1) })}><Trash2 aria-label={tr("Удалить")} /></button></td>
                 </tr>

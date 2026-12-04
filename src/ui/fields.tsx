@@ -144,7 +144,13 @@ export function Select(props: { value: string | undefined; options: (Opt | strin
   return <Dropdown value={props.value ?? ''} options={list} onChange={props.onChange} placeholder={props.placeholder ?? '—'} />
 }
 
-/** Free-text input with a filtered suggestion list. */
+/** Name to show in the field for a picked option: its label without the trailing " · group". */
+const shortLabel = (o: Opt | undefined) => o?.label?.split(' · ')[0]
+
+/**
+ * Free-text input with a filtered suggestion list.
+ * A known id is shown by its name (the id is in the tooltip); typing a name or an id both work.
+ */
 export function Combo(props: {
   value: string | undefined
   options: (Opt | string)[]
@@ -156,33 +162,42 @@ export function Combo(props: {
   invalid?: boolean
   onCancel?: () => void
 }) {
-  const [text, setText] = useState(props.value ?? '')
+  const opts = useMemo(() => props.options.map(o => (typeof o === 'string' ? { value: o } : o)), [props.options])
+  const nameOfValue = (v: string | undefined) => (v ? shortLabel(opts.find(o => o.value === v)) ?? v : '')
+  const shown = nameOfValue(props.value)
+  const named = !!props.value && shown !== props.value
+  const [text, setText] = useState(shown)
   const [open, setOpen] = useState(false)
   const [hi, setHi] = useState(0)
   const listId = useId()
   const wrap = useRef<HTMLSpanElement>(null)
-  useEffect(() => { if (!open) setText(props.value ?? '') }, [props.value, open])
-  const opts = useMemo(() => props.options.map(o => (typeof o === 'string' ? { value: o } : o)), [props.options])
+  useEffect(() => { if (!open) setText(shown) }, [shown, open])
   const filtered = useMemo(() => {
     const q = text.trim().toLowerCase()
-    if (!q || q === (props.value ?? '').toLowerCase()) return opts.slice(0, 300)
+    if (!q || q === shown.toLowerCase()) return opts.slice(0, 300)
     const words = q.split(/[\s_]+/).filter(Boolean)
     return opts.filter(o => {
       const hay = (o.value + ' ' + (o.label ?? '')).toLowerCase()
       return words.every(w => hay.includes(w))
     }).slice(0, 300)
-  }, [text, opts, props.value])
+  }, [text, opts, shown])
+  /** Typed text to an id: an option's id or name (case ignored), otherwise the text itself as a custom id. */
+  const resolve = (t: string) => {
+    const l = t.toLowerCase()
+    return (opts.find(o => o.value.toLowerCase() === l) ?? opts.find(o => shortLabel(o)?.toLowerCase() === l || o.label?.toLowerCase() === l))?.value ?? t
+  }
 
   const pick = (v: string) => {
     props.onChange(v)
     setOpen(false)
-    setText(props.clearOnPick ? '' : v)
+    setText(props.clearOnPick ? '' : nameOfValue(v))
   }
   return (
     <span className="combo" ref={wrap}>
       <input
-        className={'text' + (props.mono !== false ? ' mono' : '') + (props.invalid ? ' invalid' : '')}
+        className={'text' + (props.mono !== false && !named ? ' mono' : '') + (props.invalid ? ' invalid' : '')}
         value={text}
+        title={named ? props.value : undefined}
         placeholder={props.placeholder}
         autoFocus={props.autoFocus}
         spellCheck={false}
@@ -194,7 +209,7 @@ export function Combo(props: {
           if (wrap.current?.contains(e.relatedTarget as Node)) return
           setOpen(false)
           const t = text.trim()
-          if (!props.clearOnPick && t !== (props.value ?? '') && t) props.onChange(t)
+          if (!props.clearOnPick && t && t !== shown) { const v = resolve(t); if (v !== props.value) props.onChange(v); setText(nameOfValue(v)) }
           if (!t && props.onCancel) props.onCancel()
         }}
         onChange={e => { setText(e.target.value); setOpen(true); setHi(0) }}
@@ -204,10 +219,10 @@ export function Combo(props: {
           else if (e.key === 'Enter') {
             e.preventDefault()
             const t = text.trim()
-            // Enter takes the highlighted suggestion; with no suggestions the typed text is used as-is.
+            // Enter takes the highlighted suggestion; otherwise a typed id or name, or the text as a custom id.
             if (open && filtered[hi]) pick(filtered[hi].value)
-            else if (t) pick(t)
-          } else if (e.key === 'Escape') { setOpen(false); setText(props.value ?? ''); props.onCancel?.() }
+            else if (t) pick(resolve(t))
+          } else if (e.key === 'Escape') { setOpen(false); setText(shown); props.onCancel?.() }
         }}
       />
       {open && filtered.length > 0 && (

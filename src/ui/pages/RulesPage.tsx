@@ -2,7 +2,7 @@ import type { Draft } from 'immer'
 import { Plus, Trash2, Wand2 } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Bonus, Template } from '../../core/types'
-import { Combo, Field, NumInput, Section, Select, TextInput, TextArea, Toggle, Help, Expert } from '../fields'
+import { Combo, Field, NumInput, Section, Select, TextInput, TextArea, Toggle, Help, Expert, NoEffect } from '../fields'
 import { Seg } from '../editors'
 import { ExtraFields } from '../ExtraFields'
 import { V } from '../../core/vocab'
@@ -11,6 +11,11 @@ import { suggestWinCondition, WIN_CONDITIONS, battleDates } from '../../core/rul
 import { tr } from '../../i18n'
 
 const edit = (label: string, fn: (d: Draft<Template>) => void, c?: string) => useEditor.getState().edit(label, fn, c)
+const AI_LEVELS = [['easy', tr("лёгкий")], ['normal', tr("обычный")], ['complicated', tr("сложный")], ['hard', tr("трудный")], ['unfair', tr("нечестный")]]
+const AI_OPTIONS = [
+  ...AI_LEVELS.map(([v, l]) => ({ value: `multi_hero_${v}`, label: tr("несколько героев, {0}", [l]) })),
+  ...AI_LEVELS.map(([v, l]) => ({ value: `one_hero_${v}`, label: tr("один герой, {0}", [l]) })),
+]
 const SIZES = [64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 240, 256]
 
 export function RulesPage() {
@@ -219,17 +224,17 @@ export function RulesPage() {
           {(!!wc.tournament || !!wc.gladiatorArena) && players.length !== 2 && <p className="help warn-text">{tr("Турнир и финальная битва работают только для двух игроков.")}</p>}
         </Section>
 
-        <Section title={tr("Стартовые бонусы")} aside={<span className="pill">{asBonusList(gr.bonuses).length}</span>}>
+        <Section title={tr("Стартовые бонусы")} aside={<span className="pill">{bonusEntries(asBonusList(gr.bonuses)).length}</span>}>
           <BonusesEditor />
         </Section>
 
         <ExtraFields title={tr("Прочие правила")} obj={gr} known={new Set(['heroCountMin', 'heroCountMax', 'heroCountIncrement', 'heroHireBan', 'factionLawsExpModifier', 'astrologyExpModifier', 'encounterHoles', 'bonuses', 'winConditions'])}
           onChange={(k, v) => setGR(k, v, tr("Правило {0}", [k]))}
           suggestions={[
-            { key: 'disableFactionLaws', hint: tr("Отключить законы фракций (поле движка, во встроенных не встречается)"), value: true },
-            { key: 'disableMagicGuild', hint: tr("Отключить гильдию магов"), value: true },
-            { key: 'disableMagicCustomLearning', hint: tr("Отключить свободное изучение магии"), value: true },
-            { key: 'customAI', hint: tr("Свой ИИ компьютерных игроков (идентификатор, например one_hero_hard)"), value: 'multi_hero_normal' },
+            { key: 'disableFactionLaws', label: tr("Без законов фракций"), hint: tr("Отключить законы фракций (поле движка, во встроенных не встречается)"), value: true },
+            { key: 'disableMagicGuild', label: tr("Без гильдии магов"), hint: tr("Отключить гильдию магов"), value: true },
+            { key: 'disableMagicCustomLearning', label: tr("Без свободного изучения магии"), hint: tr("Отключить свободное изучение магии"), value: true },
+            { key: 'customAI', label: tr("ИИ компьютерных игроков"), hint: tr("Свой ИИ компьютерных игроков (идентификатор, например one_hero_hard)"), value: 'multi_hero_normal', options: AI_OPTIONS },
           ]} />
         <ExtraFields title={tr("Прочие условия победы")} obj={wc} known={new Set(['classic', 'desertion', 'desertionDay', 'desertionValue', 'heroLighting', 'heroLightingDay', 'lostStartHero', 'lostStartCity', 'lostStartCityDay', 'cityHold', 'cityHoldDays', 'isResetColdownCityHold', 'championSelectRule', 'gladiatorArena', 'gladiatorArenaRegistrationStartWork', 'gladiatorArenaRegistrationStartFight', 'gladiatorArenaDaysDelayStart', 'gladiatorArenaCountDay', 'tournament', 'tournamentPointsToWin', 'tournamentSaveArmy', 'tournamentDays', 'tournamentAnnounceDays'])}
           onChange={(k, v) => edit(tr("Условие {0}", [k]), d => { const w = (d.gameRules as Record<string, unknown>).winConditions as Record<string, unknown>; if (v === undefined) delete w[k]; else w[k] = v })} />
@@ -257,53 +262,145 @@ const RESOURCES = [
   { value: 'gemstones', label: tr("Самоцветы") }, { value: 'crystals', label: tr("Кристаллы") }, { value: 'mercury', label: tr("Ртуть") }, { value: 'alchemicalDust', label: tr("Алхимическая пыль") },
 ]
 
+const STATS = [
+  { value: 'magicCostSidSet', label: tr("стоимость заклинания") },
+  { value: 'movementBonus', label: tr("бонус передвижения") },
+  { value: 'movementPerBonus', label: tr("бонус передвижения, %") },
+  { value: 'viewRadius', label: tr("радиус обзора") },
+  { value: 'spellPowerSidSet', label: tr("сила заклинания") },
+  { value: 'magicSchoolSet', label: tr("школа магии") },
+]
+const RECEIVERS = [{ value: '', label: tr("игроку") }, { value: 'start_hero', label: tr("стартовому герою") }, { value: 'all_heroes', label: tr("всем героям") }]
+const FREE = '-999'
+const isCost = (b: Bonus) => b.sid === 'add_bonus_hero_stat' && b.parameters?.[0] === 'magicCostSidSet'
+
+/** A spell grant and a mana-cost change for the same spell and receiver read as one bonus: "spell, free". */
+function bonusEntries(list: Bonus[]): { i: number; cost?: number }[] {
+  const used = new Set<number>()
+  const out: { i: number; cost?: number }[] = []
+  list.forEach((b, i) => {
+    if (used.has(i)) return
+    used.add(i)
+    if (b.sid === 'add_bonus_hero_spell') {
+      const j = list.findIndex((c, k) => !used.has(k) && isCost(c) && c.parameters[1] === b.parameters?.[0] && (c.receiverFilter ?? '') === (b.receiverFilter ?? ''))
+      if (j >= 0) { used.add(j); out.push({ i, cost: j }); return }
+    }
+    out.push({ i })
+  })
+  return out
+}
+
+/** Mana cost change: −999 means free, other negative numbers a discount. */
+function ManaCost(props: { delta: string | undefined; onChange: (delta: string | undefined, c?: string) => void; allowNone?: boolean }) {
+  const mode = props.delta === undefined ? 'none' : props.delta === FREE ? 'free' : 'less'
+  return (
+    <div className="row">
+      <span className="muted">{tr("мана")}</span>
+      <Seg value={mode} options={[...(props.allowNone ? [{ value: 'none', label: tr("обычная") }] : []), { value: 'free', label: tr("бесплатно") }, { value: 'less', label: tr("дешевле на") }]}
+        onChange={m => props.onChange(m === 'none' ? undefined : m === 'free' ? FREE : '-10')} />
+      {mode === 'less' && <NumInput value={-Number(props.delta)} int width={70} onChange={(n, c) => props.onChange(String(-(n ?? 0)), c)} />}
+    </div>
+  )
+}
+
+/** Parameters of an unknown bonus, one field each (a comma inside a value stays intact). */
+function ParamRows({ value, onChange, from = 0 }: { value: string[]; onChange: (v: string[], c?: string) => void; from?: number }) {
+  const tail = value.slice(from)
+  return (
+    <div style={{ display: 'grid', gap: 4 }}>
+      {tail.map((v, k) => (
+        <div className="row" key={k}>
+          <span className="muted mono" style={{ width: 18, fontSize: 11 }}>{from + k + 1}</span>
+          <span style={{ flex: 1 }}><TextInput value={v} mono onChange={(t, c) => onChange(value.map((x, j) => (j === from + k ? t : x)), c)} /></span>
+        </div>
+      ))}
+      <div className="row">
+        <button className="btn small" onClick={() => onChange([...value, ''])}><Plus aria-hidden />{tr("параметр")}</button>
+        {tail.length > 0 && <button className="btn small" onClick={() => onChange(value.slice(0, -1))}>{tr("− последний")}</button>}
+      </div>
+    </div>
+  )
+}
+
 function BonusesEditor() {
   const doc = useEditor(s => s.doc)!
   const list = asBonusList(doc.gameRules.bonuses)
   // Wastelands writes a single bonus as a bare object; keep that form while there is exactly one.
   const single = !!doc.gameRules.bonuses && !Array.isArray(doc.gameRules.bonuses)
   const write = (l: Bonus[], label: string, c?: string) => edit(label, d => { d.gameRules.bonuses = (single && l.length === 1 ? l[0] : l) as Draft<Bonus>[] }, c)
-  const upd = (i: number, b: Partial<Bonus>, label: string, c?: string) => write(list.map((x, j) => (j === i ? { ...x, ...b } as Bonus : x)), label, c)
+  const updMany = (changes: Record<number, Bonus | null>, label: string, c?: string) =>
+    write(list.map((x, j) => (j in changes ? changes[j] : x)).filter((x): x is Bonus => x !== null), label, c)
+  // Keeps the file's key order: sid, receiverSide, receiverFilter, parameters, then anything else.
+  const withReceiver = (b: Bonus, f: string): Bonus => { const { sid, receiverSide, receiverFilter: _, parameters, ...rest } = b; return { sid, receiverSide, ...(f ? { receiverFilter: f } : {}), parameters, ...rest } as Bonus }
   return (
     <div className="items" style={{ maxWidth: 760 }}>
       <Help>{tr("Выдаются всем игрокам одинаково в начале игры.")}</Help>
-      {list.map((b, i) => {
+      {bonusEntries(list).map(({ i, cost }) => {
+        const b = list[i]
         const p = b.parameters ?? []
-        const setP = (np: string[], c?: string) => upd(i, { parameters: np }, tr("Параметры бонуса"), c)
+        const cb = cost === undefined ? undefined : list[cost]
+        const setP = (np: string[], c?: string) => updMany({ [i]: { ...b, parameters: np } }, tr("Параметры бонуса"), c)
+        const typeValue = isCost(b) ? 'spell_cost' : b.sid
+        const stat = STATS.find(x => x.value === p[0])
         return (
           <div className="item" key={i}>
             <div className="item-head">
-              <Select value={b.sid} options={BONUS_TYPES} onChange={sid => upd(i, { sid, parameters: sid === 'add_bonus_res' ? ['gold', '1000'] : sid === 'add_bonus_hero_stat' ? ['movementBonus', '0'] : sid === 'add_bonus_hero_unit_multipler' ? ['2'] : [''], ...(sid === 'add_bonus_res' ? {} : { receiverFilter: 'start_hero' }) }, tr("Тип бонуса"))} />
+              <span style={{ width: 210 }}><Select value={typeValue} options={[...BONUS_TYPES.slice(0, 2), { value: 'spell_cost', label: tr("Скидка на заклинание") }, ...BONUS_TYPES.slice(2)]}
+                onChange={sid => {
+                  const base = { receiverSide: b.receiverSide ?? -1, ...(sid === 'add_bonus_res' ? {} : { receiverFilter: b.receiverFilter || 'start_hero' }) }
+                  const nb = (sid === 'spell_cost' ? { sid: 'add_bonus_hero_stat', ...base, parameters: ['magicCostSidSet', 'neutral_magic_town_portal', FREE, '0'] }
+                    : { sid, ...base, parameters: sid === 'add_bonus_res' ? ['gold', '1000'] : sid === 'add_bonus_hero_stat' ? ['movementBonus', '0'] : sid === 'add_bonus_hero_unit_multipler' ? ['2'] : sid === 'add_bonus_hero_spell' ? ['neutral_magic_town_portal'] : [''] }) as Bonus
+                  updMany({ [i]: nb, ...(cost !== undefined ? { [cost]: null } : {}) }, tr("Тип бонуса"))
+                }} /></span>
               <span className="t" />
-              <Select value={b.receiverFilter ?? ''} options={[{ value: '', label: tr("игроку") }, { value: 'start_hero', label: tr("стартовому герою") }, { value: 'all_heroes', label: tr("всем героям") }]}
-                onChange={f => edit(tr("Получатель бонуса"), d => { const arr = asBonusList(d.gameRules.bonuses) as Draft<Bonus>[]; const x = arr[i] as Record<string, unknown>; if (f) x.receiverFilter = f; else delete x.receiverFilter; d.gameRules.bonuses = arr })} />
-              <Expert><span className="muted" title={tr("Кому выдаётся: −1 — всем игрокам")}>{tr("сторона")}</span><NumInput value={b.receiverSide} int min={-1} width={56} onChange={(n, c) => upd(i, { receiverSide: n ?? -1 }, tr("Сторона бонуса"), c)} /></Expert>
-              <button className="btn icon small" title={tr("Удалить бонус")} onClick={() => write(list.filter((_, j) => j !== i), tr("Удалить бонус"))}><Trash2 aria-label={tr("Удалить")} /></button>
+              <span className="muted">{tr("кому")}</span>
+              <span style={{ width: 170 }}><Select value={b.receiverFilter ?? ''} options={RECEIVERS}
+                onChange={f => updMany({ [i]: withReceiver(b, f), ...(cb ? { [cost!]: withReceiver(cb, f) } : {}) }, tr("Получатель бонуса"))} /></span>
+              <Expert>
+                <span style={{ width: 120 }} title={tr("Кому выдаётся: −1 — всем игрокам (другие значения не встречаются)")}>
+                  <Select value={String(b.receiverSide)} options={[{ value: '-1', label: tr("все игроки") }]} onChange={v => updMany({ [i]: { ...b, receiverSide: Number(v) }, ...(cb ? { [cost!]: { ...cb, receiverSide: Number(v) } } : {}) }, tr("Сторона бонуса"))} />
+                </span>
+              </Expert>
+              <button className="btn icon small" title={tr("Удалить бонус")} onClick={() => updMany({ [i]: null, ...(cost !== undefined ? { [cost]: null } : {}) }, tr("Удалить бонус"))}><Trash2 aria-label={tr("Удалить")} /></button>
             </div>
             <div className="item-body">
               {b.sid === 'add_bonus_res' && (
-                <div className="row"><Select value={p[0]} options={RESOURCES} onChange={r => setP([r, p[1] ?? '0'])} /><NumInput value={Number(p[1] ?? 0)} int min={0} step={100} onChange={(n, c) => setP([p[0], String(n ?? 0)], c)} /></div>
+                <div className="row"><span style={{ width: 200 }}><Select value={p[0]} options={RESOURCES} onChange={r => setP([r, p[1] ?? '0'])} /></span><NumInput value={Number(p[1] ?? 0)} int min={0} step={100} width={100} onChange={(n, c) => setP([p[0], String(n ?? 0)], c)} /></div>
               )}
-              {b.sid === 'add_bonus_hero_spell' && <Combo value={p[0]} options={V.magics()} placeholder={tr("заклинание")} onChange={s => setP([s])} />}
+              {b.sid === 'add_bonus_hero_spell' && (<>
+                <Combo value={p[0]} options={V.magics()} placeholder={tr("заклинание")}
+                  onChange={s => updMany({ [i]: { ...b, parameters: [s] }, ...(cb ? { [cost!]: { ...cb, parameters: [cb.parameters[0], s, ...cb.parameters.slice(2)] } } : {}) }, tr("Заклинание"))} />
+                <ManaCost allowNone delta={cb?.parameters[2]} onChange={(delta, c) => {
+                  if (delta === undefined) updMany({ [cost!]: null }, tr("Стоимость заклинания"))
+                  else if (cb) updMany({ [cost!]: { ...cb, parameters: [cb.parameters[0], cb.parameters[1], delta, cb.parameters[3] ?? '0'] } }, tr("Стоимость заклинания"), c)
+                  else write([...list.slice(0, i + 1), withReceiver({ sid: 'add_bonus_hero_stat', receiverSide: b.receiverSide ?? -1, receiverFilter: '', parameters: ['magicCostSidSet', p[0] ?? '', delta, '0'] }, b.receiverFilter ?? ''), ...list.slice(i + 1)], tr("Стоимость заклинания"))
+                }} />
+              </>)}
+              {isCost(b) && (<>
+                <Combo value={p[1]} options={V.magics()} placeholder={tr("заклинание")} onChange={s => setP([p[0], s, p[2] ?? FREE, p[3] ?? '0'])} />
+                <ManaCost delta={p[2] ?? FREE} onChange={(delta, c) => setP([p[0], p[1] ?? '', delta ?? FREE, p[3] ?? '0'], c)} />
+              </>)}
               {b.sid === 'add_bonus_hero_item' && <Combo value={p[0]} options={V.items()} placeholder={tr("артефакт")} onChange={s => setP([s])} />}
               {b.sid === 'add_bonus_hero_unit_multipler' && <div className="row"><span className="muted">{tr("множитель стартовой армии")}</span><NumInput value={Number(p[0] ?? 1)} min={0} step={0.5} width={80} onChange={(n, c) => setP([String(n ?? 1)], c)} /></div>}
-              {b.sid === 'add_bonus_hero_stat' && (
-                <>
+              {b.sid === 'add_bonus_hero_stat' && !isCost(b) && (<>
+                <div className="row">
+                  <span style={{ width: 230 }}><Select value={p[0]} options={STATS.filter(x => x.value !== 'magicCostSidSet')} onChange={st => setP(st === 'spellPowerSidSet' ? [st, 'neutral_magic_town_portal', '1'] : [st, '0'])} /></span>
+                  {p[0] !== 'movementBonus' && <NoEffect />}
+                </div>
+                {(p[0] === 'movementBonus' || p[0] === 'viewRadius' || p[0] === 'movementPerBonus') && (
+                  <div className="row"><span className="muted">{p[0] === 'viewRadius' ? tr("клеток") : p[0] === 'movementPerBonus' ? tr("процентов") : tr("очков передвижения")}</span>
+                    <NumInput value={Number(p[1] ?? 0)} int width={90} onChange={(n, c) => setP([p[0], String(n ?? 0)], c)} /></div>
+                )}
+                {p[0] === 'spellPowerSidSet' && (
                   <div className="row">
-                    <Combo value={p[0]} options={[{ value: 'magicCostSidSet', label: tr("стоимость заклинания") }, { value: 'movementBonus', label: tr("бонус передвижения") }, { value: 'movementPerBonus', label: tr("бонус передвижения, %") }, { value: 'viewRadius', label: tr("радиус обзора") }, { value: 'magicSchoolSet', label: tr("школа магии") }, { value: 'spellPowerSidSet', label: tr("сила заклинания") }]} onChange={s => setP([s, ...p.slice(1)])} />
+                    <span style={{ flex: 1 }}><Combo value={p[1]} options={V.magics()} placeholder={tr("заклинание")} onChange={s => setP([p[0], s, p[2] ?? '1'])} /></span>
+                    <span className="muted">{tr("изменение")}</span>
+                    <NumInput value={Number(p[2] ?? 0)} int width={70} onChange={(n, c) => setP([p[0], p[1] ?? '', String(n ?? 0)], c)} />
                   </div>
-                  {p[0] === 'magicCostSidSet' ? (
-                    <div className="row">
-                      <Combo value={p[1]} options={V.magics()} placeholder={tr("заклинание")} onChange={s => setP([p[0], s, p[2] ?? '-999', p[3] ?? '0'])} />
-                      <span className="muted" title={tr("−999 — бесплатно")}>{tr("изменение маны")}</span>
-                      <NumInput value={Number(p[2] ?? 0)} int width={80} onChange={(n, c) => setP([p[0], p[1] ?? '', String(n ?? 0), p[3] ?? '0'], c)} />
-                    </div>
-                  ) : (
-                    <div className="row"><span className="muted">{tr("аргументы")}</span><TextInput value={p.slice(1).join(', ')} mono onChange={(t, c) => setP([p[0], ...t.split(',').map(s => s.trim()).filter(Boolean)], c)} /></div>
-                  )}
-                </>
-              )}
-              {!BONUS_TYPES.some(t => t.value === b.sid) && <div className="row"><span className="muted">{tr("параметры")}</span><TextInput value={p.join(', ')} mono onChange={(t, c) => setP(t.split(',').map(s => s.trim()), c)} /></div>}
+                )}
+                {!stat || p[0] === 'magicSchoolSet' ? <ParamRows value={p} from={1} onChange={setP} /> : null}
+              </>)}
+              {!BONUS_TYPES.some(t => t.value === b.sid) && <ParamRows value={p} onChange={setP} />}
             </div>
           </div>
         )
@@ -312,7 +409,7 @@ function BonusesEditor() {
         <button className="btn small" onClick={() => write([...list, { sid: 'add_bonus_hero_spell', receiverSide: -1, receiverFilter: 'start_hero', parameters: ['neutral_magic_town_portal'] }], tr("Новый бонус"))}><Plus aria-hidden />{tr("Бонус")}</button>
         <button className="btn small" title={tr("Как во встроенных дуэлях: Портал в город бесплатно")} onClick={() => write([...list,
           { sid: 'add_bonus_hero_spell', receiverSide: -1, receiverFilter: 'start_hero', parameters: ['neutral_magic_town_portal'] },
-          { sid: 'add_bonus_hero_stat', receiverSide: -1, receiverFilter: 'start_hero', parameters: ['magicCostSidSet', 'neutral_magic_town_portal', '-999', '0'] }], tr("Бесплатный Портал в город"))}>{tr("+ Бесплатный «Портал в город»")}</button>
+          { sid: 'add_bonus_hero_stat', receiverSide: -1, receiverFilter: 'start_hero', parameters: ['magicCostSidSet', 'neutral_magic_town_portal', FREE, '0'] }], tr("Бесплатный Портал в город"))}>{tr("+ Бесплатный «Портал в город»")}</button>
       </div>
     </div>
   )

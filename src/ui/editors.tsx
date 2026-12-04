@@ -6,6 +6,7 @@ import { Combo, NumInput, Select, Toggle, type Opt } from './fields'
 import { BIOMES, FACTIONS, REACTIONS, ROAD_TYPES, ENDPOINT_TYPES, RULE_TYPES } from '../core/model'
 import type { Rule, Selector, ZoneRoad } from '../core/types'
 import { tr, trn } from '../i18n'
+import { gameLists } from '../core/vocab'
 
 export function Seg<T extends string>(props: { value: T | undefined; options: { value: T; label: string; hint?: string }[]; onChange: (v: T) => void; ariaLabel?: string }) {
   return (
@@ -298,5 +299,24 @@ export function MoveButtons(props: { index: number; count: number; onMove: (to: 
       <button type="button" className="btn icon small" title={tr("Ниже")} disabled={props.index >= props.count - 1} onClick={() => props.onMove(props.index + 1)}><ArrowDown aria-label={tr("Ниже")} /></button>
       <button type="button" className="btn icon small" title={tr("Удалить {0}", [props.what])} onClick={props.onDelete}><Trash2 aria-label={tr("Удалить")} /></button>
     </>
+  )
+}
+
+// ------------------------------------------------------------------ object variant
+
+/** Variants of a map object seen in the generator's lists. */
+function knownVariants(sid: string | undefined): number[] {
+  const s = new Set<number>()
+  if (sid) for (const list of Object.values(gameLists.lists)) for (const m of list) if (m.sid === sid && typeof m.variant === 'number') s.add(m.variant)
+  return [...s]
+}
+
+/** Object variant: not set, any (−1), or a numbered variant. */
+export function VariantSelect(props: { sid?: string; value: number | undefined; onChange: (v: number | undefined) => void; emptyLabel?: string }) {
+  const nums = [...new Set([...knownVariants(props.sid), 0, 1, 2, 3, ...(props.value !== undefined && props.value >= 0 ? [props.value] : [])])].sort((a, b) => a - b)
+  return (
+    <Select value={props.value === undefined ? '' : String(props.value)}
+      options={[{ value: '', label: props.emptyLabel ?? tr("не задан") }, { value: '-1', label: tr("любой") }, ...nums.map(n => ({ value: String(n), label: tr("вариант {0}", [n]) }))]}
+      onChange={v => props.onChange(v === '' ? undefined : Number(v))} />
   )
 }

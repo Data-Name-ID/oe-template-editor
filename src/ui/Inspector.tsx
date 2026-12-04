@@ -8,7 +8,7 @@ import {
   addMainObject, addZone, autoRoads, deleteConnections, deleteMainObject, deleteZones, editConnection, editVariant, editZone,
   moveMainObject, renameConnection, renameZone, addConnection, copyZoneToVariant,
 } from '../core/ops'
-import { CONNECTION_TYPES, MAIN_OBJECT_TYPES, PLACEMENTS, ROLE_LABEL, zoneRole, PLAYER_LABEL, fmtNum } from '../core/model'
+import { CONNECTION_TYPES, MAIN_OBJECT_TYPES, PLACEMENTS, ROLE_LABEL, zoneRole, PLAYER_LABEL, fmtNum, REACTIONS } from '../core/model'
 import { V, compositionHint, nameOf } from '../core/vocab'
 import { ChipList, Combo, Field, NumInput, Section, Select, TextInput, Toggle, Help, Expert, NoEffect } from './fields'
 import { MoveButtons, ReactionEditor, RoadsEditor, RulesEditor, Seg, SelectorEditor, TierGrid, TriBool } from './editors'
@@ -396,8 +396,8 @@ function MainObjectEditor({ o, i, z, v, doc }: { o: MainObject; i: number; z: Zo
           </>)}
           <ExtraFields obj={o} known={OBJ_KNOWN} compact onChange={(k, val) => setK(k, val, tr("Поле {0}", [k]))}
             suggestions={[
-              { key: 'isStartCity', hint: tr("Стартовый город (поле движка, во встроенных шаблонах нет)"), value: true },
-              { key: 'weekOneOnlyModificatorGrowth', hint: tr("Модификаторы прироста только в первую неделю (поле движка)"), value: true },
+              { key: 'isStartCity', label: tr("Стартовый город"), hint: tr("Стартовый город (поле движка, во встроенных шаблонах нет)"), value: true },
+              { key: 'weekOneOnlyModificatorGrowth', label: tr("Модификаторы прироста только в 1-ю неделю"), hint: tr("Модификаторы прироста только в первую неделю (поле движка)"), value: true },
             ]} />
         </div>
       )}
@@ -413,7 +413,9 @@ function formatArgNumber(n: number, prev: string): string {
 
 // ====================================================================== connection
 
-const CONN_KNOWN = new Set(['name', 'from', 'to', 'connectionType', 'simTurnSquad', 'portalPlacementRulesFrom', 'portalPlacementRulesTo', 'guardZone', 'guardValue', 'guardWeeklyIncrement', 'guardEscape', 'guardMatchGroup', 'guardRandomization', 'gatePlacement', 'road', 'length'])
+/** The engine's guard reactions, in the order of REACTIONS. */
+const REACTION_IDS = ['Aggressive', 'Negative', 'Common', 'Friendly', 'Peaceful', 'Docile']
+const CONN_KNOWN = new Set(['name', 'from', 'to', 'connectionType', 'simTurnSquad', 'portalPlacementRulesFrom', 'portalPlacementRulesTo', 'guardZone', 'guardValue', 'guardWeeklyIncrement', 'guardEscape', 'guardMatchGroup', 'guardRandomization', 'gatePlacement', 'gatePlacementArgs', 'road', 'length'])
 
 function ConnectionInspector({ c, index, v }: { c: Connection; index: number; v: Variant; doc: Template }) {
   const zones = v.zones.map(z => z.name)
@@ -499,7 +501,15 @@ function ConnectionInspector({ c, index, v }: { c: Connection; index: number; v:
             <TriBool value={c.guardEscape} defaultLabel={tr("да")} onChange={b => setK('guardEscape', b, tr("Бегство охраны"))} />
           </Field>
           {(useEditor.getState().expert || c.gatePlacement) && <Field label={tr("Ворота")} k="gatePlacement" hint={tr("Где на общей границе стоит проход")}>
-            <Select value={c.gatePlacement ?? ''} options={[{ value: '', label: tr("по умолчанию") }, { value: 'Center', label: tr("посередине границы") }]} onChange={g => setK('gatePlacement', g || undefined, tr("Ворота"))} />
+            <Select value={c.gatePlacement ?? ''} options={[{ value: '', label: tr("по умолчанию") }, { value: 'Center', label: tr("посередине границы") }, { value: 'Random', label: tr("в случайном месте") }, { value: 'NearZone', label: tr("ближе к другой зоне") }]}
+              onChange={g => editConnection(index, tr("Ворота"), d => {
+                if (g) d.gatePlacement = g; else delete d.gatePlacement
+                if (g === 'NearZone') d.gatePlacementArgs = [(d.gatePlacementArgs as string[] | undefined)?.[0] ?? v.zones.find(z => z.name !== c.from && z.name !== c.to)?.name ?? '']
+                else delete d.gatePlacementArgs
+              })} />
+          </Field>}
+          {c.gatePlacement === 'NearZone' && <Field label={tr("Ворота ближе к зоне")} k="gatePlacementArgs" hint={tr("Ворота сдвигаются к этой зоне по графу. Неизвестное имя — ошибка в журнале игры")}>
+            <Select value={(c.gatePlacementArgs as string[] | undefined)?.[0]} options={v.zones.map(z => z.name)} onChange={z => setK('gatePlacementArgs', [z], tr("Ворота ближе к зоне"))} />
           </Field>}
           <Help>{tr("Охрана проходов всегда нападает: нрав и множитель охраны зоны на неё не действуют.")}</Help>
         </Section>
@@ -528,10 +538,9 @@ function ConnectionInspector({ c, index, v }: { c: Connection; index: number; v:
 
       <ExtraFields obj={c} known={CONN_KNOWN} onChange={(k, val) => setK(k, val, tr("Поле {0}", [k]))}
         suggestions={[
-          { key: 'portalFromEnabled', hint: tr("Портал со стороны «откуда» (поле движка)"), value: true },
-          { key: 'portalToEnabled', hint: tr("Портал со стороны «куда» (поле движка)"), value: true },
-          { key: 'guardReaction', hint: tr("Нрав охраны прохода (поле движка)"), value: 0 },
-          { key: 'gatePlacementArgs', hint: tr("Параметры размещения ворот (поле движка)"), value: [] },
+          { key: 'portalFromEnabled', label: tr("Портал «откуда» включён"), hint: tr("Портал со стороны «откуда» (поле движка)"), value: true },
+          { key: 'portalToEnabled', label: tr("Портал «куда» включён"), hint: tr("Портал со стороны «куда» (поле движка)"), value: true },
+          { key: 'guardReaction', label: tr("Нрав охраны прохода"), hint: tr("Нрав охраны прохода (поле движка). По сообщениям сообщества охрана проходов всё равно нападает"), value: 'Common', options: REACTION_IDS.map((r, i) => ({ value: r, label: REACTIONS[i] })) },
         ]} />
     </div>
   )

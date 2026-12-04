@@ -5,7 +5,7 @@ import { useEditor } from '../../core/store'
 import type { ContentItem, ContentLimitSet, CountLimit, MandatoryContentSet, Rule, Template } from '../../core/types'
 import { asList, asRuleList } from '../../core/types'
 import { ChipList, Combo, Field, NumInput, Select, TextInput, Toggle, Help } from '../fields'
-import { MoveButtons, RulesEditor, Seg, TriBool } from '../editors'
+import { MoveButtons, RulesEditor, Seg, TriBool, VariantSelect } from '../editors'
 import { V, nameOf, listMembers, compositionHint } from '../../core/vocab'
 import { uniqueName, PLAYER_LABEL } from '../../core/model'
 import { ExtraFields } from '../ExtraFields'
@@ -190,7 +190,7 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
             <div className="row">
               <div style={{ flex: 1 }}><Combo value={item.sid} options={V.contentSid()} placeholder={tr("Объект…")} onChange={v => set('sid', v, tr("Объект"))} /></div>
               <span className="muted" title={tr("Вариант объекта (−1 — любой)")}>{tr("вариант")}</span>
-              <NumInput value={item.variant} int min={-1} optional width={70} placeholder="—" onChange={n => set('variant', n, tr("Вариант"))} />
+              <span style={{ width: 120 }}><VariantSelect sid={item.sid} value={item.variant} onChange={n => set('variant', n, tr("Вариант"))} /></span>
             </div>
           ) : (
             <>
@@ -202,7 +202,7 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
                 <div className="row" key={j}>
                   <div style={{ flex: 1 }}><Combo value={c.sid} options={V.contentSid()} onChange={v => props.upd(tr("Вес"), s => { s.content[i].content![j].sid = v })} /></div>
                   <span className="muted">{tr("вар.")}</span>
-                  <NumInput value={c.variant} int optional width={56} placeholder="—" onChange={n => props.upd(tr("Вес"), s => { const x = s.content[i].content![j]; if (n === undefined) delete x.variant; else x.variant = n })} />
+                  <span style={{ width: 110 }}><VariantSelect sid={c.sid} value={c.variant} onChange={n => props.upd(tr("Вес"), s => { const x = s.content[i].content![j]; if (n === undefined) delete x.variant; else x.variant = n })} /></span>
                   <span className="muted">{tr("вес")}</span>
                   <NumInput value={c.weight} int min={0} width={60} onChange={(n, co) => props.upd(tr("Вес"), s => { s.content[i].content![j].weight = n ?? 0 }, co)} />
                   <button className="btn icon small" title={tr("Убрать")} onClick={() => props.upd(tr("Вес"), s => { s.content[i].content!.splice(j, 1); if (!s.content[i].content!.length) delete s.content[i].content })}><Trash2 aria-label={tr("Убрать")} /></button>
@@ -311,7 +311,7 @@ function LimitRow({ l, i, upd }: { l: CountLimit; i: number; upd: (label: string
             {nameOf(l.sid ?? '') && <span className="muted" style={{ fontSize: 11.5, whiteSpace: 'nowrap' }}>{nameOf(l.sid ?? '')}</span>}</div>
         )}
       </td>
-      <td>{!isList && <NumInput value={l.variant} int min={-1} optional placeholder={tr("все")} onChange={n => upd(tr("Вариант"), s => { const x = s.limits[i]; if (n === undefined) delete x.variant; else x.variant = n })} />}</td>
+      <td>{!isList && <VariantSelect sid={l.sid} value={l.variant} emptyLabel={tr("все")} onChange={n => upd(tr("Вариант"), s => { const x = s.limits[i]; if (n === undefined) delete x.variant; else x.variant = n })} />}</td>
       <td><NumInput value={l.maxCount} int min={0} onChange={(n, c) => upd(tr("Лимит"), s => { s.limits[i].maxCount = n ?? 0 }, c)} /></td>
       <td><button className="btn icon small" title={tr("Удалить строку")} onClick={() => upd(tr("Удалить лимит"), s => { s.limits.splice(i, 1) })}><Trash2 aria-label={tr("Удалить")} /></button></td>
     </tr>
