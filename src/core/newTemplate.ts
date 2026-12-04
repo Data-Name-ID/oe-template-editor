@@ -14,6 +14,8 @@ export interface NewOptions {
   mode: 'Classic' | 'SingleHero'
   topology: Topology
   treasuresPerPlayer: number
+  /** Plain text for the card. Custom templates cannot add localisation keys, so the game shows it as is. */
+  description?: string
 }
 
 const LETTERS = 'ABCDEFGH'
@@ -181,7 +183,7 @@ export function createTemplate(o: NewOptions): { doc: Template; positions: Recor
   const single = o.mode === 'SingleHero'
   const doc: Template = {
     name: o.name,
-    description: 'templates_description_' + (slug(o.name) || 'custom'),
+    description: o.description?.trim() || o.name,
     descBlocks: { blocks: [] },
     displayWinCondition: single && o.players === 2 ? 'win_condition_8' : 'win_condition_1',
     gameMode: o.mode,
@@ -208,7 +210,11 @@ export function createTemplate(o: NewOptions): { doc: Template; positions: Recor
       { name: 'zone_layout_center', ...structuredClone(LAYOUT_PRESETS[1].layout), obstaclesFill: 0.36, obstaclesFillVoid: 0.6 },
     ],
     mandatoryContent: mandatorySets(),
-    contentCountLimits: ['spawn', 'treasure', 'center'].map(r => ({ name: `content_limits_${r}`, limits: structuredClone(BASE_LIMITS) })),
+    // Start zones get no top-tier Pandora boxes (variant 50) and at most one of tier 48, as in the game's templates.
+    contentCountLimits: ['spawn', 'treasure', 'center'].map(r => ({
+      name: `content_limits_${r}`,
+      limits: structuredClone(BASE_LIMITS).map(l => (r === 'spawn' && l.sid === 'pandora_box' && (l.variant === 50 || l.variant === 48) ? { ...l, maxCount: l.variant === 50 ? 0 : 1 } : l)),
+    })),
     contentPools: [],
     contentLists: [],
   }

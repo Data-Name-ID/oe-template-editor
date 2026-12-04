@@ -220,6 +220,23 @@ Zone positions and captions on the map (say, “Witch's Bog” instead of `Treas
 of the template file. The editor keeps them itself. Use **Save layout scheme** in the variant
 inspector to store them in a separate `.editor.json` file you can share along with the template.
 
+## For AI agents
+
+[`skills/olden-era-templates`](skills/olden-era-templates/SKILL.md) is an agent skill for writing
+templates: the file format, every zone and connection field, the economy, balance rules, recipes
+for common map shapes, and numbers measured on the game's own templates. To use it with Claude
+Code, copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`).
+
+Agents (and people) can check a template from the command line with the editor's own rules:
+
+```bash
+npm run check -- "path/to/My Template.rmg.json"
+```
+
+It lists errors, warnings and notes, then a balance summary: each player's land, towns, mines and
+content value, and the way between every pair of players. `--format` rewrites the file in the
+game's layout; `--json` prints machine-readable output.
+
 ## Keyboard shortcuts
 
 On Windows and Linux, use <kbd>Ctrl</kbd> in place of <kbd>⌘</kbd>.
@@ -250,6 +267,7 @@ On the map: double-click for a new zone, drag from a zone's edge for a new conne
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run the tests (Vitest) |
 | `npm run typecheck` | Type check only |
+| `npm run check -- <file>` | Check a template from the command line |
 
 Built with React, TypeScript, Vite and Zustand.
 
@@ -260,7 +278,8 @@ src/
   i18n/    translation runtime and a dictionary for each language but Russian
   data/    game vocabulary: object, spell, artifact, hero and creature names; generator lists
 tests/     Vitest suites
-scripts/   i18n-keys.mjs lists every translatable string
+scripts/   check-template.mjs (npm run check), i18n-keys.mjs (lists every translatable string)
+skills/    agent skill for writing templates
 ```
 
 **Game templates are not included** in this repository. Some tests and the start-screen gallery

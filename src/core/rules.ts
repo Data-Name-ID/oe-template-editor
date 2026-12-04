@@ -53,7 +53,9 @@ export function buildDescBlocks(t: Template, prev?: { type: string; p?: string[]
   const old = prev ?? []
   const texts = old.filter(b => b.type === 'text').map(b => b.p?.[0] ?? '')
   const desc = t.description || texts[0] || ''
-  const detailed = texts.find(x => x.includes('detailed')) ?? desc.replace('description_', 'detailed_description_')
+  // A second text: the card's own longer text, or for a game key its "detailed" twin. Plain text has no twin.
+  const detailed = texts.find(x => x.includes('detailed')) ?? texts.find((x, i) => i > 0 && x && x !== desc)
+    ?? (/^templates_(pve_)?description_/.test(desc) ? desc.replace('description_', 'detailed_description_') : undefined)
   const tags = old.find(b => b.type === 'tags')?.p?.[0]
   const diff = old.find(b => b.type === 'difficulty')?.p ?? ['difficulty_3', 'template_map_desc_diff_4']
   const time = old.find(b => b.type === 'time')?.p ?? ['other_2', 'template_map_desc_game_time_0', '60', '120']
@@ -96,8 +98,7 @@ export function buildDescBlocks(t: Template, prev?: { type: string; p?: string[]
     if (inc && min !== max) blocks.push({ type: 'players', p: ['type_OneHero', 'template_map_desc_hero_plus', String(inc)] })
   }
   sp()
-  blocks.push({ type: 'text', p: [detailed] })
-  sp()
+  if (detailed) { blocks.push({ type: 'text', p: [detailed] }); sp() }
   blocks.push({ type: 'tags', p: [tags ?? autoTags(t)] })
   return blocks
 }

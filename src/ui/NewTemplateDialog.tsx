@@ -17,7 +17,7 @@ export function NewTemplateDialog({ onClose }: { onClose: () => void }) {
   const [o, setO] = useState<NewOptions>({ name: tr("Мой шаблон"), players: 2, size: 128, mode: 'Classic', topology: 'duel', treasuresPerPlayer: 1 })
   const create = () => {
     if (useEditor.getState().dirty && !confirm(tr("Есть несохранённые изменения. Создать новый шаблон?"))) return
-    const { doc, positions } = createTemplate(o)
+    const { doc, positions } = createTemplate({ ...o, description: TOPOLOGIES.find(t => t.value === o.topology)?.hint })
     forgetHandle()
     useEditor.getState().load(doc, '')
     useEditor.setState({ dirty: true })

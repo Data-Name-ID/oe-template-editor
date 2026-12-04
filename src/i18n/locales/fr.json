@@ -967,7 +967,7 @@
  "Число игроков": "Nombre de joueurs",
  "Что": "Quoi",
  "Что игра не будет выдавать на этой карте. Наведите на элемент, чтобы увидеть его идентификатор.": "Ce que le jeu ne distribuera pas sur cette carte. Survolez un élément pour voir son identifiant.",
- "Чьи настройки охраны (множитель, нрав) применяются к проходу": "Dont les paramètres de garde (multiplicateur, tempérament) s'appliquent au passage",
+ "На чьей стороне прохода ставятся ворота и стража. Имя зоны, которая не входит в эту связь, игра не учитывает.": "De quel côté du passage se trouvent la porte et la garde. Le jeu ignore une zone qui ne fait pas partie de cette liaison.",
  "Шаблон": "Modèle",
  "Шаблон карты Olden Era": "Modèle de carte Olden Era",
  "Шаблоны генератора случайных карт (*.rmg.json): зоны, связи, наполнение, правила победы.": "Modèles du générateur de cartes aléatoires (*.rmg.json) : zones, liaisons, contenu, règles de victoire.",
@@ -1320,5 +1320,6 @@
  "Скопировать путь": "Copier le chemin",
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Placez le modèle dans l'un de ces dossiers avec l'image {0} du même nom, puis redémarrez le jeu. Votre propre dossier est préférable : les fichiers du jeu restent intacts. {1} est le dossier de votre compte Steam.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Les champs que l'éditeur ne connaît pas sont conservés tels quels.",
- "Отпустите файл, чтобы открыть шаблон": "Relâchez le fichier pour ouvrir le modèle"
+ "Отпустите файл, чтобы открыть шаблон": "Relâchez le fichier pour ouvrir le modèle",
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Groupe d'égalité « {0} » : les liaisons ont des gardes différentes ({1})"
 }

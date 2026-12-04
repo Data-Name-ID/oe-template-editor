@@ -967,7 +967,7 @@
  "Число игроков": "Number of players",
  "Что": "What",
  "Что игра не будет выдавать на этой карте. Наведите на элемент, чтобы увидеть его идентификатор.": "What the game will not grant on this map. Hover an item to see its identifier.",
- "Чьи настройки охраны (множитель, нрав) применяются к проходу": "Whose guard settings (multiplier, disposition) apply to the passage",
+ "На чьей стороне прохода ставятся ворота и стража. Имя зоны, которая не входит в эту связь, игра не учитывает.": "Which side of the passage gets the gate and the guard. The game ignores a zone that is not part of this connection.",
  "Шаблон": "Template",
  "Шаблон карты Olden Era": "Olden Era map template",
  "Шаблоны генератора случайных карт (*.rmg.json): зоны, связи, наполнение, правила победы.": "Random map generator templates (*.rmg.json): zones, connections, content, win rules.",
@@ -1320,5 +1320,6 @@
  "Скопировать путь": "Copy path",
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Put a template in either folder together with a {0} image of the same name, and restart the game. Your own folder is better: the game's files stay untouched. {1} is the folder of your Steam account.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Fields the editor does not know are kept unchanged.",
- "Отпустите файл, чтобы открыть шаблон": "Drop the file to open the template"
+ "Отпустите файл, чтобы открыть шаблон": "Drop the file to open the template",
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Equality group “{0}”: the links have different guards ({1})"
 }

@@ -967,7 +967,7 @@
  "Число игроков": "Liczba graczy",
  "Что": "Co",
  "Что игра не будет выдавать на этой карте. Наведите на элемент, чтобы увидеть его идентификатор.": "Czego gra nie będzie przyznawać na tej mapie. Najedź na element, aby zobaczyć jego identyfikator.",
- "Чьи настройки охраны (множитель, нрав) применяются к проходу": "Czyje ustawienia straży (mnożnik, usposobienie) dotyczą przejścia",
+ "На чьей стороне прохода ставятся ворота и стража. Имя зоны, которая не входит в эту связь, игра не учитывает.": "Po której stronie przejścia stoją brama i straż. Gra ignoruje strefę, która nie należy do tego połączenia.",
  "Шаблон": "Szablon",
  "Шаблон карты Olden Era": "Szablon mapy Olden Era",
  "Шаблоны генератора случайных карт (*.rmg.json): зоны, связи, наполнение, правила победы.": "Szablony generatora map losowych (*.rmg.json): strefy, połączenia, zawartość, reguły zwycięstwa.",
@@ -1320,5 +1320,6 @@
  "Скопировать путь": "Kopiuj ścieżkę",
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Umieść szablon w jednym z tych folderów razem z obrazkiem {0} o tej samej nazwie i uruchom grę ponownie. Lepszy jest własny folder: pliki gry pozostają nietknięte. {1} to folder Twojego konta Steam.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Pola, których edytor nie zna, pozostają bez zmian.",
- "Отпустите файл, чтобы открыть шаблон": "Upuść plik, aby otworzyć szablon"
+ "Отпустите файл, чтобы открыть шаблон": "Upuść plik, aby otworzyć szablon",
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Grupa równości „{0}”: połączenia mają różną straż ({1})"
 }

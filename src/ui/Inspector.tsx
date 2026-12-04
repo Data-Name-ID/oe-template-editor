@@ -488,7 +488,7 @@ function ConnectionInspector({ c, index, v }: { c: Connection; index: number; v:
           {(useEditor.getState().expert || c.guardRandomization !== undefined) && <Field label={<>{tr("Разброс")}{" "}<NoEffect /></>} k="guardRandomization">
             <NumInput value={c.guardRandomization} percent step={5} min={0} optional placeholder={tr("как у зоны")} onChange={(n, co) => setK('guardRandomization', n, tr("Разброс охраны"), co)} />
           </Field>}
-          <Field label={tr("Стража в зоне")} k="guardZone" hint={tr("Чьи настройки охраны (множитель, нрав) применяются к проходу")}>
+          <Field label={tr("Стража в зоне")} k="guardZone" hint={tr("На чьей стороне прохода ставятся ворота и стража. Имя зоны, которая не входит в эту связь, игра не учитывает.")}>
             <Select value={c.guardZone ?? ''} options={[{ value: '', label: tr("по умолчанию") }, { value: c.from, label: c.from }, { value: c.to, label: c.to }, ...(c.guardZone && c.guardZone !== c.from && c.guardZone !== c.to ? [{ value: c.guardZone, label: c.guardZone + (zones.includes(c.guardZone) ? '' : tr(" (нет такой зоны)")) }] : [])]}
               onChange={z => setK('guardZone', z || undefined, tr("Зона стражи"))} />
           </Field>

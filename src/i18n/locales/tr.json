@@ -967,7 +967,7 @@
  "Число игроков": "Oyuncu sayısı",
  "Что": "Ne",
  "Что игра не будет выдавать на этой карте. Наведите на элемент, чтобы увидеть его идентификатор.": "Oyunun bu haritada vermeyeceği şeyler. Tanımlayıcısını görmek için öğenin üzerine gelin.",
- "Чьи настройки охраны (множитель, нрав) применяются к проходу": "Hangi korumanın ayarları (çarpan, mizaç) geçide uygulanır",
+ "На чьей стороне прохода ставятся ворота и стража. Имя зоны, которая не входит в эту связь, игра не учитывает.": "Geçidin hangi tarafına kapı ve muhafız konacağı. Bu bağlantının parçası olmayan bir bölgeyi oyun yok sayar.",
  "Шаблон": "Şablon",
  "Шаблон карты Olden Era": "Olden Era harita şablonu",
  "Шаблоны генератора случайных карт (*.rmg.json): зоны, связи, наполнение, правила победы.": "Rastgele harita üreteci şablonları (*.rmg.json): bölgeler, bağlantılar, içerik, zafer kuralları.",
@@ -1320,5 +1320,6 @@
  "Скопировать путь": "Yolu kopyala",
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Şablonu aynı adlı {0} resmiyle birlikte bu klasörlerden birine koyun ve oyunu yeniden başlatın. Kendi klasörünüz daha iyidir: oyunun dosyalarına dokunulmaz. {1}, Steam hesabınızın klasörüdür.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Düzenleyicinin tanımadığı alanlar olduğu gibi korunur.",
- "Отпустите файл, чтобы открыть шаблон": "Şablonu açmak için dosyayı bırakın"
+ "Отпустите файл, чтобы открыть шаблон": "Şablonu açmak için dosyayı bırakın",
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Eşitlik grubu “{0}”: bağlantıların muhafızları farklı ({1})"
 }

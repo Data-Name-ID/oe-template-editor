@@ -250,6 +250,13 @@ export function validate(t: Template): Issue[] {
       if (cells < 500) info(tr("Зона «{0}»: около {1} клеток — очень маленькая зона для такого размера карты", [z.name, Math.round(cells)]), at)
     }
     for (const c of v.connections) if ((c.guardRandomization ?? 0) > 0.25) warn(tr("Связь «{0}»: разброс охраны больше 25%", [c.name ?? c.from + '—' + c.to]), { variant: vi, connection: c.name })
+    // Links of one equality group share the squad the first one picks, so their guards must match.
+    const groups = new Map<string, typeof v.connections>()
+    for (const c of v.connections) if (c.guardMatchGroup) groups.set(c.guardMatchGroup, [...(groups.get(c.guardMatchGroup) ?? []), c])
+    for (const [g, cs] of groups) {
+      const sig = (c: (typeof cs)[number]) => `${c.guardValue ?? 0}/${c.guardWeeklyIncrement ?? '-'}/${c.guardEscape ?? '-'}`
+      if (new Set(cs.map(sig)).size > 1) warn(tr("Группа равенства «{0}»: у связей разная охрана ({1})", [g, cs.map(c => `${c.name ?? c.from + '—' + c.to} ${c.guardValue ?? 0}`).join(', ')]), { variant: vi, connection: cs[0].name })
+    }
   })
   if (t.displayWinCondition && t.displayWinCondition !== suggestWinCondition(t)) info(tr("Подпись условия победы в списке шаблонов не совпадает с включёнными правилами"), { section: 'rules' })
   if (w.tournament && Number(w.tournamentPointsToWin) !== Math.ceil(td.length / 2)) info(tr("Турнир: обычно для победы нужно {0} из {1} побед", [Math.ceil(td.length / 2), td.length]), { section: 'rules' })
