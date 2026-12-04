@@ -18,6 +18,8 @@ const STEP = 165
 
 /** What the last full layout chose (symmetry label and group size); shown in tests and debugging. */
 export let lastLayoutChoice = ''
+/** Search effort (tests and experiments): random starts per symmetry, finalists, untangling sweeps. */
+export const effort = { starts: 0, finalists: 4, sweeps: 3 }
 let debugScores: string[] | null = null
 let debugParts = ''
 /** Collects the score of every tried layout (for the layout sheet). */
@@ -323,6 +325,79 @@ function stress(x: Float64Array, y: Float64Array, T: number[][], W: number[][], 
  * Local search against crossings: each zone (with its symmetric copies) tries spots around the
  * centre of its neighbours and on the far side of it; a move is kept when the score drops.
  */
+/**
+ * Crossing search for small templates: each zone, with its symmetric copies, tries every point of a
+ * grid over the drawing and moves where its own links cross least, pass through fewest discs and
+ * crowd nothing. Costs are counted only for the moved links, so a full sweep stays cheap.
+ */
+function gridSearch(x: Float64Array, y: Float64Array, G: Group, edges: Edge[], r: number[]) {
+  const n = x.length
+  const touch: number[][] = Array.from({ length: n }, () => [])
+  edges.forEach((e, k) => { touch[e.a].push(k); touch[e.b].push(k) })
+  const orbitOf = (i: number) => [...new Set(G.els.map(e => e.p[i]))]
+  let problem = 0
+  const cost = (S: number[]) => {
+    problem = 0
+    const inS = new Set(S)
+    const moved = new Set<number>()
+    for (const z of S) for (const k of touch[z]) moved.add(k)
+    let c = 0
+    for (const k of moved) {
+      const A = edges[k]
+      for (let f = 0; f < edges.length; f++) {
+        if (moved.has(f) && f <= k) continue
+        const B = edges[f]
+        if (A.a === B.a || A.a === B.b || A.b === B.a || A.b === B.b) continue
+        if (segCross(x[A.a], y[A.a], x[A.b], y[A.b], x[B.a], y[B.a], x[B.b], y[B.b])) { c += A.w * B.w; problem++ }
+      }
+      for (let z = 0; z < n; z++) if (z !== A.a && z !== A.b && segDist(x[z], y[z], x[A.a], y[A.a], x[A.b], y[A.b]) < r[z] * 0.9) { c += 1.5 * A.w; problem++ }
+      c += (Math.hypot(x[A.a] - x[A.b], y[A.a] - y[A.b]) / STEP) * 0.08
+    }
+    for (const z of S) {
+      for (let f = 0; f < edges.length; f++) {
+        const B = edges[f]
+        if (moved.has(f) || B.a === z || B.b === z) continue
+        if (segDist(x[z], y[z], x[B.a], y[B.a], x[B.b], y[B.b]) < r[z] * 0.9) { c += 1.5 * B.w; problem++ }
+      }
+      for (let j = 0; j < n; j++) {
+        if (j === z || (inS.has(j) && j < z)) continue
+        const d = Math.hypot(x[z] - x[j], y[z] - y[j]), need = (r[z] + r[j]) * 1.3
+        if (d < need) c += 3 * (1 - d / need)
+      }
+    }
+    return c
+  }
+  const place = (i: number, px: number, py: number) => {
+    for (const { p, m } of G.els) { const j = p[i]; x[j] = m[0] * px + m[1] * py; y[j] = m[2] * px + m[3] * py }
+    project(G, x, y)
+  }
+  for (let sweep = 0; sweep < 4; sweep++) {
+    let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity
+    for (let i = 0; i < n; i++) { x1 = Math.min(x1, x[i]); x2 = Math.max(x2, x[i]); y1 = Math.min(y1, y[i]); y2 = Math.max(y2, y[i]) }
+    x1 -= STEP; x2 += STEP; y1 -= STEP; y2 += STEP
+    const stepG = Math.max(STEP * 0.4, Math.sqrt(((x2 - x1) * (y2 - y1)) / 260))
+    let improved = false
+    const done = new Set<number>()
+    for (let i = 0; i < n; i++) {
+      if (G.free[i] || done.has(i)) continue
+      const S = orbitOf(i)
+      S.forEach(z => done.add(z))
+      const base = cost(S)
+      if (!problem) continue
+      const sx = x.slice(), sy = y.slice()
+      let best = base - 0.05, bx = NaN, by = NaN
+      for (let gx = x1; gx <= x2; gx += stepG) for (let gy = y1; gy <= y2; gy += stepG) {
+        place(i, gx, gy)
+        const c = cost(S)
+        if (c < best) { best = c; bx = gx; by = gy }
+        x.set(sx); y.set(sy)
+      }
+      if (!Number.isNaN(bx)) { place(i, bx, by); improved = true }
+    }
+    if (!improved) break
+  }
+}
+
 function untangle(x: Float64Array, y: Float64Array, G: Group, edges: Edge[], r: number[], T: number[][], W: number[][], nb: number[][]): number {
   const n = x.length
   let cur = score(x, y, edges, r, T, W)
@@ -330,7 +405,7 @@ function untangle(x: Float64Array, y: Float64Array, G: Group, edges: Edge[], r: 
     for (const { p, m } of G.els) { const j = p[i]; x[j] = m[0] * px + m[1] * py; y[j] = m[2] * px + m[3] * py }
     project(G, x, y)
   }
-  for (let sweep = 0; sweep < 3; sweep++) {
+  for (let sweep = 0; sweep < effort.sweeps; sweep++) {
     let improved = false
     // Only zones on a crossing link or under a link are worth moving.
     const hot = new Set<number>()
@@ -566,7 +641,7 @@ export function autoLayout(v: Variant, keep: Record<string, Point> = {}): Record
       if (G.els.length === 1) break
     }
     starts.push(fit!)
-    const extra = n <= 16 ? 8 : G.els.length === 1 ? 5 : 3
+    const extra = effort.starts || (n <= 16 ? 8 : G.els.length === 1 ? 5 : 3)
     const rand = rng(hash(names.join('|') + G.label + G.els.map(e => e.p.join(',')).join(';')))
     for (let s = 0; s < extra; s++) starts.push(randomStart(rand))
     // Game previews put the players round the edge: one more start with the spawns on a circle,
@@ -607,17 +682,20 @@ export function autoLayout(v: Variant, keep: Record<string, Point> = {}): Record
   for (const t of tried) {
     if (finalists.filter(f => f.G === t.G).length >= 2) continue
     finalists.push(t)
-    if (finalists.length >= 4) break
+    if (finalists.length >= effort.finalists) break
   }
   for (const t of tried) if (t.planar && !finalists.includes(t)) finalists.push(t)
   let best = finalists[0], bestS = Infinity
   for (const c of finalists) {
-    if (crossings(c.x, c.y, edges) > 0) untangle(c.x, c.y, c.G, edges, r, T, W, adj)
+    if (crossings(c.x, c.y, edges) > 0) {
+      if (n <= 32 && finalists.indexOf(c) < 3) gridSearch(c.x, c.y, c.G, edges, r)
+      untangle(c.x, c.y, c.G, edges, r, T, W, adj)
+    }
     removeOverlaps(v, names, c.x, c.y, pinned)
     // Pushing apart can break the symmetry where zones met head-on; restore it and push once more.
     project(c.G, c.x, c.y)
     removeOverlaps(v, names, c.x, c.y, pinned, false)
-    const s = shownScore(c.x, c.y, edges, r) - 0.7 * Math.log2(c.G.els.length)
+    const s = shownScore(c.x, c.y, edges, r) - 2.5 * Math.log2(c.G.els.length)
     if (debugScores) debugScores.push('final ' + c.G.label + ':' + c.G.els.length + '=' + s.toFixed(2))
     if (s < bestS - 1e-9) { bestS = s; best = c }
   }

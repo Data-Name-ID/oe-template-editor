@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseTemplateText } from '../src/core/format'
 import { validateShape } from '../src/core/files'
-import { autoLayout } from '../src/core/layout'
+import { autoLayout, lastLayoutChoice } from '../src/core/layout'
 
 ;(globalThis as Record<string, unknown>).localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 const dir = path.resolve(__dirname, '../reference/builtin-templates')
@@ -64,6 +64,12 @@ describe('symmetric, crossing-free drawings of the symmetric templates', () => {
   it('Spider (planar, eight players) is drawn without crossings', () => {
     const v = load('Spider.rmg.json').variants[0]
     expect(crossings(v, autoLayout(v))).toBe(0)
+  })
+  it('Syndicate (Desargues graph, at least 6 crossings in any drawing): mirror-symmetric, few crossings', () => {
+    const v = load('Syndicate.rmg.json').variants[0]
+    const p = autoLayout(v)
+    expect(crossings(v, p)).toBeLessThanOrEqual(6)
+    expect(lastLayoutChoice).toMatch(/mirror|klein|half/)
   })
   it('the same template always gets the same drawing', () => {
     const v = load('Syndicate.rmg.json').variants[0]
