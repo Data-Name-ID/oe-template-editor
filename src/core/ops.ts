@@ -4,6 +4,7 @@ import { useEditor, type Point } from './store'
 import type { Connection, MainObject, Rule, Selector, Template, Variant, Zone } from './types'
 import { uniqueName, zoneRole, type ZoneRole } from './model'
 import { autoLayout } from './layout'
+import { tr } from '../i18n'
 
 type D = Draft<Template>
 type DV = Draft<Variant>
@@ -76,7 +77,7 @@ export function addZone(copyFrom?: string, at?: Point): string | null {
     // A copied start zone would duplicate a player; copies become neutral zones.
     zone.mainObjects = zone.mainObjects.filter(o => o.type !== 'Spawn')
   }
-  st().edit(src ? `Копия зоны ${src.name}` : 'Новая зона', d => { d.variants[variant].zones.push(zone as Draft<Zone>) })
+  st().edit(src ? tr("Копия зоны {0}", [src.name]) : tr("Новая зона"), d => { d.variants[variant].zones.push(zone as Draft<Zone>) })
   const pos = st().positions[variant] ?? {}
   const p = at ?? (src && pos[src.name] ? { x: pos[src.name].x + 60, y: pos[src.name].y + 60 } : { x: 500, y: 500 })
   st().moveNode(variant, name, { x: Math.round(p.x), y: Math.round(p.y) })
@@ -85,7 +86,7 @@ export function addZone(copyFrom?: string, at?: Point): string | null {
 
 export function deleteZones(names: string[]) {
   const set = new Set(names)
-  editVariant(names.length > 1 ? `Удалить зоны (${names.length})` : `Удалить зону ${names[0]}`, v => {
+  editVariant(names.length > 1 ? tr("Удалить зоны ({0})", [names.length]) : tr("Удалить зону {0}", [names[0]]), v => {
     v.zones = v.zones.filter(z => !set.has(z.name))
     v.connections = v.connections.filter(c => !set.has(c.from) && !set.has(c.to))
   })
@@ -108,8 +109,8 @@ export function renameZone(old: string, neu: string): string | null {
   const { doc, variant } = st()
   if (!doc || !neu || neu === old) return null
   const v = doc.variants[variant]
-  if (v.zones.some(z => z.name === neu)) return `Зона «${neu}» уже есть`
-  st().edit(`Переименовать зону ${old} → ${neu}`, d => {
+  if (v.zones.some(z => z.name === neu)) return tr("Зона «{0}» уже есть", [neu])
+  st().edit(tr("Переименовать зону {0} → {1}", [old, neu]), d => {
     const dv = d.variants[variant]
     for (const z of dv.zones) {
       if (z.name === old) z.name = neu
@@ -165,14 +166,14 @@ export function addConnection(from: string, to: string, copy?: Connection): stri
   const name = uniqueName(`${from}-${to}`, v.connections.map(c => c.name))
   const za = v.zones.find(z => z.name === from), zb = v.zones.find(z => z.name === to)
   const c: Connection = copy ? { ...structuredClone(copy), name, from, to } : { ...defaultConnection(name, from, to), guardValue: za && zb ? typicalGuard(zoneRole(za), zoneRole(zb)) : 15000 }
-  st().edit(`Связь ${from} — ${to}`, d => { d.variants[variant].connections.push(c as Draft<Connection>) })
+  st().edit(tr("Связь {0} — {1}", [from, to]), d => { d.variants[variant].connections.push(c as Draft<Connection>) })
   st().select({ kind: 'connection', index: v.connections.length })
   return name
 }
 
 export function deleteConnections(indices: number[]) {
   const set = new Set(indices)
-  editVariant(indices.length > 1 ? `Удалить связи (${indices.length})` : 'Удалить связь', v => { v.connections = v.connections.filter((_, i) => !set.has(i)) })
+  editVariant(indices.length > 1 ? tr("Удалить связи ({0})", [indices.length]) : tr("Удалить связь"), v => { v.connections = v.connections.filter((_, i) => !set.has(i)) })
   st().select(null)
 }
 
@@ -193,11 +194,11 @@ export function renameConnection(index: number, neu: string): string | null {
   const { doc, variant } = st()
   const old = doc?.variants[variant].connections[index]?.name
   if (!doc || old === undefined || !neu || neu === old) return null
-  if (doc.variants.some(v => v.connections.some(c => c.name === neu))) return `Связь «${neu}» уже есть`
+  if (doc.variants.some(v => v.connections.some(c => c.name === neu))) return tr("Связь «{0}» уже есть", [neu])
   // Built-ins sometimes reuse a name within a variant; then only this connection is renamed.
   const shared = doc.variants[variant].connections.filter(c => c.name === old).length > 1
   const others = doc.variants.filter((v, i) => i !== variant && v.connections.some(c => c.name === old)).length
-  st().edit(`Переименовать связь ${old} → ${neu}${others ? ` (во всех вариантах)` : ''}`, d => {
+  st().edit(tr("Переименовать связь {0} → {1}{2}", [old, neu, others ? tr(" (во всех вариантах)") : '']), d => {
     if (shared) { d.variants[variant].connections[index].name = neu; return }
     for (const dv of d.variants) {
       if (!dv.connections.some(c => c.name === old)) continue
@@ -237,7 +238,7 @@ export function relayout(keepExisting = false) {
 export function addVariant(copyOf: number) {
   const { doc } = st()
   if (!doc) return
-  st().edit('Новый вариант', d => { d.variants.push(structuredClone(doc.variants[copyOf]) as Draft<Variant>) })
+  st().edit(tr("Новый вариант"), d => { d.variants.push(structuredClone(doc.variants[copyOf]) as Draft<Variant>) })
   const idx = doc.variants.length
   const pos = st().positions[copyOf]
   if (pos) st().setPositions(idx, { ...pos })
@@ -247,7 +248,7 @@ export function addVariant(copyOf: number) {
 export function deleteVariant(i: number) {
   const { doc } = st()
   if (!doc || doc.variants.length <= 1) return
-  st().edit(`Удалить вариант ${i + 1}`, d => { d.variants.splice(i, 1) })
+  st().edit(tr("Удалить вариант {0}", [i + 1]), d => { d.variants.splice(i, 1) })
   const pos = { ...st().positions }
   const shifted: typeof pos = {}
   for (const [k, p] of Object.entries(pos)) {
@@ -311,12 +312,12 @@ function warnSharedObjectRules(zoneName: string) {
   if (!doc || !z) return
   const sets = new Set(Array.isArray(z.mandatoryContent) ? z.mandatoryContent : z.mandatoryContent ? [z.mandatoryContent] : [])
   const uses = doc.mandatoryContent.some(m => sets.has(m.name) && m.content.some(c => (Array.isArray(c.rules) ? c.rules : c.rules ? [c.rules] : []).some(r => r.type === 'MainObject')))
-  if (uses) st().notify('Правила обязательного наполнения этой зоны ссылаются на главные объекты по номеру — они общие для зон с этим набором и не переставлены. Проверьте раздел «Наполнение».')
+  if (uses) st().notify(tr("Правила обязательного наполнения этой зоны ссылаются на главные объекты по номеру — они общие для зон с этим набором и не переставлены. Проверьте раздел «Наполнение»."))
 }
 
 export function moveMainObject(zoneName: string, from: number, to: number) {
   setTimeout(() => warnSharedObjectRules(zoneName))
-  editZone(zoneName, 'Переставить главный объект', (z, v) => {
+  editZone(zoneName, tr("Переставить главный объект"), (z, v) => {
     if (to < 0 || to >= z.mainObjects.length) return
     const order = z.mainObjects.map((_, i) => i)
     const [x] = order.splice(from, 1)
@@ -329,7 +330,7 @@ export function moveMainObject(zoneName: string, from: number, to: number) {
 }
 
 export function deleteMainObject(zoneName: string, idx: number) {
-  editZone(zoneName, 'Удалить главный объект', (z, v) => {
+  editZone(zoneName, tr("Удалить главный объект"), (z, v) => {
     const map = z.mainObjects.map((_, i) => (i < idx ? i : i === idx ? -1 : i - 1))
     z.mainObjects.splice(idx, 1)
     remapMainObjectRefs(v, zoneName, map)
@@ -339,7 +340,7 @@ export function deleteMainObject(zoneName: string, idx: number) {
 
 export function addMainObject(zoneName: string, type: string) {
   const { doc } = st()
-  editZone(zoneName, 'Добавить главный объект', z => {
+  editZone(zoneName, tr("Добавить главный объект"), z => {
     const isFirst = z.mainObjects.length === 0
     const o: MainObject = type === 'Spawn'
       ? { type: 'Spawn', spawn: freePlayer(doc!, st().variant), placement: 'Uniform', placementArgs: ['true', '0.7', '0'], buildingsConstructionSid: 'default_buildings_construction', guardChance: 0.5, guardValue: 3000, guardWeeklyIncrement: 0.1, removeGuardIfHasOwner: true }
@@ -360,7 +361,7 @@ function freePlayer(d: Template, vi: number): string {
 
 /** Builds the usual road set for a zone: main object 0 to every other main object and to every passable exit. */
 export function autoRoads(zoneName: string) {
-  editZone(zoneName, 'Дороги по умолчанию', (z, v) => {
+  editZone(zoneName, tr("Дороги по умолчанию"), (z, v) => {
     const roads: Draft<Zone>['roads'] = []
     const exits = v.connections.filter(c => (c.from === zoneName || c.to === zoneName) && c.connectionType !== 'Proximity' && c.road !== false && c.name)
     const hub = z.mainObjects.length ? { type: 'MainObject', args: ['0'] } : null
@@ -384,7 +385,7 @@ export function copyZoneToVariant(name: string, target: number): string {
   const neu = uniqueName(name, dst.zones.map(x => x.name))
   const targetNames = new Set(dst.zones.map(x => x.name))
   const conns = src.connections.filter(c => (c.from === name && targetNames.has(c.to)) || (c.to === name && targetNames.has(c.from)))
-  st().edit(`Копия зоны ${name} в вариант ${target + 1}`, d => {
+  st().edit(tr("Копия зоны {0} в вариант {1}", [name, target + 1]), d => {
     const copy = structuredClone(z) as Draft<Zone>
     copy.name = neu
     d.variants[target].zones.push(copy)
@@ -399,7 +400,7 @@ export function copyZoneToVariant(name: string, target: number): string {
   })
   const p = positions[variant]?.[name]
   if (p) st().setPositions(target, { ...(st().positions[target] ?? {}), [neu]: { x: p.x, y: p.y } })
-  return `Зона скопирована в вариант ${target + 1} как «${neu}»${conns.length ? `, связей: ${conns.length}` : ''}`
+  return tr("Зона скопирована в вариант {0} как «{1}»{2}", [target + 1, neu, conns.length ? tr(", связей: {0}", [conns.length]) : ''])
 }
 
 /** Renames a mandatory-content item label and the roads / rules that point at it. */
@@ -408,7 +409,7 @@ export function renameContentLabel(setName: string, itemIndex: number, neu: stri
   const set = doc?.mandatoryContent.find(m => m.name === setName)
   const old = set?.content[itemIndex]?.name
   neu = neu.trim()
-  st().edit(neu ? `Метка ${old ?? ''} → ${neu}` : 'Убрать метку', d => {
+  st().edit(neu ? tr("Метка {0} → {1}", [old ?? '', neu]) : tr("Убрать метку"), d => {
     const ds = d.mandatoryContent.find(m => m.name === setName)
     const it = ds?.content[itemIndex]
     if (!ds || !it) return

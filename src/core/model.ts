@@ -1,17 +1,18 @@
 // Derived, read-only facts about template objects used by the UI.
 import type { Connection, Template, Variant, Zone } from './types'
+import { tr, locale } from '../i18n'
 
 export type ZoneRole = 'spawn' | 'center' | 'treasure' | 'supertreasure' | 'side' | 'connector' | 'arena' | 'other'
 
 export const ROLE_LABEL: Record<ZoneRole, string> = {
-  spawn: 'старт игрока',
-  center: 'центр',
-  treasure: 'сокровищница',
-  supertreasure: 'супер-сокровищница',
-  side: 'боковая',
-  connector: 'переход',
-  arena: 'арена',
-  other: 'зона',
+  spawn: tr("старт игрока"),
+  center: tr("центр"),
+  treasure: tr("сокровищница"),
+  supertreasure: tr("супер-сокровищница"),
+  side: tr("боковая"),
+  connector: tr("переход"),
+  arena: tr("арена"),
+  other: tr("зона"),
 }
 
 export function zoneRole(z: Zone): ZoneRole {
@@ -33,11 +34,11 @@ export function playerIndex(z: Zone): number | null {
 }
 
 export const CONNECTION_TYPES = [
-  { value: 'Direct', label: 'Прямая', hint: 'Проход между зонами с охраной на границе' },
-  { value: 'Default', label: 'Обычная', hint: 'Проход, который генератор размещает сам' },
-  { value: 'Portal', label: 'Портал', hint: 'Пара порталов: зоны не обязаны соприкасаться' },
-  { value: 'Proximity', label: 'Соседство', hint: 'Зоны должны граничить, но прохода нет' },
-  { value: 'GladiatorArena', label: 'Арена', hint: 'Связь с ареной гладиаторов' },
+  { value: 'Direct', label: tr("Прямая"), hint: tr("Проход между зонами с охраной на границе") },
+  { value: 'Default', label: tr("Обычная"), hint: tr("Проход, который генератор размещает сам") },
+  { value: 'Portal', label: tr("Портал"), hint: tr("Пара порталов: зоны не обязаны соприкасаться") },
+  { value: 'Proximity', label: tr("Соседство"), hint: tr("Зоны должны граничить, но прохода нет") },
+  { value: 'GladiatorArena', label: tr("Арена"), hint: tr("Связь с ареной гладиаторов") },
 ]
 
 export function connectionStyle(c: Connection) {
@@ -68,7 +69,7 @@ export function players(t: Template): string[] {
 
 export function fmtNum(n: number | undefined): string {
   if (n === undefined) return '—'
-  return n.toLocaleString('ru-RU')
+  return n.toLocaleString(locale())
 }
 
 export function fmtShort(n: number | undefined): string {
@@ -79,62 +80,62 @@ export function fmtShort(n: number | undefined): string {
 }
 
 export const BIOMES = [
-  { value: 'Grass', label: 'Трава' },
-  { value: 'Sand', label: 'Песок' },
-  { value: 'Dirt', label: 'Земля' },
-  { value: 'Snow', label: 'Снег' },
-  { value: 'Lava', label: 'Лава' },
-  { value: 'Autumn', label: 'Осень' },
-  { value: 'Deathland', label: 'Мёртвые земли' },
+  { value: 'Grass', label: tr("Трава") },
+  { value: 'Sand', label: tr("Песок") },
+  { value: 'Dirt', label: tr("Земля") },
+  { value: 'Snow', label: tr("Снег") },
+  { value: 'Lava', label: tr("Лава") },
+  { value: 'Autumn', label: tr("Осень") },
+  { value: 'Deathland', label: tr("Мёртвые земли") },
 ]
 
 export const FACTIONS = [
-  { value: 'human', label: 'Храм' },
-  { value: 'undead', label: 'Некрополь' },
-  { value: 'nature', label: 'Роща' },
-  { value: 'dungeon', label: 'Подземелье' },
-  { value: 'demon', label: 'Улей' },
-  { value: 'unfrozen', label: 'Раскол' },
+  { value: 'human', label: tr("Храм") },
+  { value: 'undead', label: tr("Некрополь") },
+  { value: 'nature', label: tr("Роща") },
+  { value: 'dungeon', label: tr("Подземелье") },
+  { value: 'demon', label: tr("Улей") },
+  { value: 'unfrozen', label: tr("Раскол") },
 ]
 
 export const MAIN_OBJECT_TYPES = [
-  { value: 'Spawn', label: 'Старт игрока', hint: 'Стартовый город игрока' },
-  { value: 'City', label: 'Город', hint: 'Нейтральный или принадлежащий игроку город' },
-  { value: 'AbandonedOutpost', label: 'Заброшенный аванпост', hint: 'Захватываемые руины без фракции' },
-  { value: 'GladiatorArena', label: 'Арена гладиаторов', hint: 'Для условия победы «Финальная битва»' },
+  { value: 'Spawn', label: tr("Старт игрока"), hint: tr("Стартовый город игрока") },
+  { value: 'City', label: tr("Город"), hint: tr("Нейтральный или принадлежащий игроку город") },
+  { value: 'AbandonedOutpost', label: tr("Заброшенный аванпост"), hint: tr("Захватываемые руины без фракции") },
+  { value: 'GladiatorArena', label: tr("Арена гладиаторов"), hint: tr("Для условия победы «Финальная битва»") },
 ]
 
 export const PLACEMENTS = [
-  { value: 'Uniform', label: 'Свободно', hint: 'Случайная точка в зоне (можно сместить параметрами)' },
-  { value: 'Center', label: 'В центре', hint: 'В центре зоны' },
-  { value: 'Connection', label: 'У прохода', hint: 'Рядом с воротами указанной связи' },
-  { value: 'NearZone', label: 'У зоны', hint: 'Рядом с границей указанной соседней зоны' },
+  { value: 'Uniform', label: tr("Свободно"), hint: tr("Случайная точка в зоне (можно сместить параметрами)") },
+  { value: 'Center', label: tr("В центре"), hint: tr("В центре зоны") },
+  { value: 'Connection', label: tr("У прохода"), hint: tr("Рядом с воротами указанной связи") },
+  { value: 'NearZone', label: tr("У зоны"), hint: tr("Рядом с границей указанной соседней зоны") },
 ]
 
 /** Guard reaction levels, index 0..5 (ESquadReactionType, per community reverse-engineering). */
-export const REACTIONS = ['Агрессивная', 'Враждебная', 'Обычная', 'Дружелюбная', 'Мирная', 'Покорная']
+export const REACTIONS = [tr("Агрессивная"), tr("Враждебная"), tr("Обычная"), tr("Дружелюбная"), tr("Мирная"), tr("Покорная")]
 
 export const PLAYER_IDS = ['Player1', 'Player2', 'Player3', 'Player4', 'Player5', 'Player6', 'Player7', 'Player8']
 
 export const ROAD_TYPES = [
-  { value: 'Stone', label: 'Мощёная' },
-  { value: 'Dirt', label: 'Грунтовая' },
+  { value: 'Stone', label: tr("Мощёная") },
+  { value: 'Dirt', label: tr("Грунтовая") },
 ]
 
 export const ENDPOINT_TYPES = [
-  { value: 'MainObject', label: 'Главный объект' },
-  { value: 'Connection', label: 'Проход (связь)' },
-  { value: 'Crossroads', label: 'Перекрёсток зоны' },
-  { value: 'MandatoryContent', label: 'Объект наполнения' },
+  { value: 'MainObject', label: tr("Главный объект") },
+  { value: 'Connection', label: tr("Проход (связь)") },
+  { value: 'Crossroads', label: tr("Перекрёсток зоны") },
+  { value: 'MandatoryContent', label: tr("Объект наполнения") },
 ]
 
 export const RULE_TYPES = [
-  { value: 'Road', label: 'Расстояние до дороги', args: 'none' },
-  { value: 'Crossroads', label: 'До перекрёстка', args: 'none' },
-  { value: 'MainObject', label: 'До главного объекта', args: 'index' },
-  { value: 'Sid', label: 'До объекта по sid', args: 'sid' },
-  { value: 'Connection', label: 'До прохода', args: 'connection' },
-  { value: 'MandatoryContent', label: 'До объекта наполнения', args: 'content' },
+  { value: 'Road', label: tr("Расстояние до дороги"), args: 'none' },
+  { value: 'Crossroads', label: tr("До перекрёстка"), args: 'none' },
+  { value: 'MainObject', label: tr("До главного объекта"), args: 'index' },
+  { value: 'Sid', label: tr("До объекта по sid"), args: 'sid' },
+  { value: 'Connection', label: tr("До прохода"), args: 'connection' },
+  { value: 'MandatoryContent', label: tr("До объекта наполнения"), args: 'content' },
 ] as const
 
-export const PLAYER_LABEL = (p: string) => p.replace(/^Player(\d+)$/, 'Игрок $1')
+export const PLAYER_LABEL = (p: string) => p.replace(/^Player(\d+)$/, tr("Игрок $1"))

@@ -6,6 +6,7 @@ import { validateShape } from '../../core/files'
 import type { Template } from '../../core/types'
 import { diff } from '../../core/diff'
 import { Seg } from '../editors'
+import { tr } from '../../i18n'
 
 /** Raw view of exactly what will be written to disk; edits can be applied back (as one undo step). */
 export function JsonPage() {
@@ -20,10 +21,10 @@ export function JsonPage() {
   const apply = () => {
     try {
       const t = validateShape(parseTemplateText(value))
-      useEditor.getState().edit('Правка JSON', () => t as unknown as Template)
+      useEditor.getState().edit(tr("Правка JSON"), () => t as unknown as Template)
       setDraft(null)
       setErr(null)
-      useEditor.getState().notify('JSON применён')
+      useEditor.getState().notify(tr("JSON применён"))
     } catch (e) {
       setErr((e as Error).message)
     }
@@ -31,26 +32,26 @@ export function JsonPage() {
   return (
     <div className="json-view">
       <div className="json-bar">
-        <b style={{ font: '600 15px var(--font-head)', color: 'var(--text-hi)' }}>JSON шаблона</b>
-        <Seg value={tab} options={[{ value: 'json', label: 'Файл' }, { value: 'changes', label: 'Изменения' }]} onChange={setTab} />
-        <span className="muted">{tab === 'json' ? `${(text.length / 1024).toFixed(0)} КБ · так файл будет записан (табуляция, CRLF)` : 'с момента открытия или последнего сохранения'}</span>
+        <b style={{ font: '600 15px var(--font-head)', color: 'var(--text-hi)' }}>{tr("JSON шаблона")}</b>
+        <Seg value={tab} options={[{ value: 'json', label: tr("Файл") }, { value: 'changes', label: tr("Изменения") }]} onChange={setTab} />
+        <span className="muted">{tab === 'json' ? tr("{0} КБ · так файл будет записан (табуляция, CRLF)", [(text.length / 1024).toFixed(0)]) : tr("с момента открытия или последнего сохранения")}</span>
         <span className="spacer" />
         {err && <span className="msg">{err}</span>}
-        <button className="btn small" onClick={() => { navigator.clipboard.writeText(value); useEditor.getState().notify('Скопировано') }}><Copy aria-hidden />Копировать</button>
-        {draft !== null && <button className="btn small" onClick={() => { setDraft(null); setErr(null) }}>Отменить правку</button>}
-        <button className="btn small primary" disabled={draft === null} onClick={apply}><Check aria-hidden />Применить</button>
+        <button className="btn small" onClick={() => { navigator.clipboard.writeText(value); useEditor.getState().notify(tr("Скопировано")) }}><Copy aria-hidden />{tr("Копировать")}</button>
+        {draft !== null && <button className="btn small" onClick={() => { setDraft(null); setErr(null) }}>{tr("Отменить правку")}</button>}
+        <button className="btn small primary" disabled={draft === null} onClick={apply}><Check aria-hidden />{tr("Применить")}</button>
       </div>
       {tab === 'json' ? (
-        <textarea value={value} spellCheck={false} onChange={e => setDraft(e.target.value)} aria-label="JSON шаблона" />
+        <textarea value={value} spellCheck={false} onChange={e => setDraft(e.target.value)} aria-label={tr("JSON шаблона")} />
       ) : (
         <div style={{ overflow: 'auto', borderTop: '1px solid var(--line)', padding: '8px 16px' }}>
-          {!changes.length ? <p className="empty-note">Изменений нет.</p> : (
+          {!changes.length ? <p className="empty-note">{tr("Изменений нет.")}</p> : (
             <table className="tbl">
-              <thead><tr><th style={{ width: 90 }}>Что</th><th>Где</th><th>Было</th><th>Стало</th></tr></thead>
+              <thead><tr><th style={{ width: 90 }}>{tr("Что")}</th><th>{tr("Где")}</th><th>{tr("Было")}</th><th>{tr("Стало")}</th></tr></thead>
               <tbody>
                 {changes.map((c, i) => (
                   <tr key={i}>
-                    <td className={c.kind === 'removed' ? 'err-text' : c.kind === 'added' ? '' : 'muted'}>{c.kind === 'added' ? '+ добавлено' : c.kind === 'removed' ? '− удалено' : 'изменено'}</td>
+                    <td className={c.kind === 'removed' ? 'err-text' : c.kind === 'added' ? '' : 'muted'}>{c.kind === 'added' ? tr("+ добавлено") : c.kind === 'removed' ? tr("− удалено") : tr("изменено")}</td>
                     <td className="mono" style={{ fontSize: 11.5 }}>{c.path}</td>
                     <td className="mono muted" style={{ fontSize: 11.5, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.from === undefined ? '' : JSON.stringify(c.from)}</td>
                     <td className="mono" style={{ fontSize: 11.5, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.to === undefined ? '' : JSON.stringify(c.to)}</td>

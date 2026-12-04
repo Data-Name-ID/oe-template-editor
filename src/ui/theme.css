@@ -46,9 +46,9 @@
   --biome-deathland: #66545a;
   --biome-lava: #2a2424;
 
-  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-ui: 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-head: 'Alegreya SC', Georgia, serif;
+  --font-head: 'Alegreya SC', Georgia, 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Malgun Gothic', 'Apple SD Gothic Neo', serif;
 
   --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
   color-scheme: dark;

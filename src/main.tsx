@@ -11,7 +11,12 @@ import '@fontsource/alegreya-sc/700.css'
 import '@fontsource/ibm-plex-sans-condensed/700.css'
 import './ui/theme.css'
 import './ui/app.css'
-import { App } from './ui/App'
+import { loadLanguage, tr } from './i18n'
+
+// The dictionary is loaded before the interface modules: their labels are built when they load.
+await loadLanguage()
+document.title = tr("Редактор шаблонов Olden Era")
+const { App } = await import('./ui/App')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

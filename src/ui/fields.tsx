@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor } from '../core/store'
+import { tr } from '../i18n'
 
 let coalesceSeq = 0
 /** A fresh coalesce key per focus session, so one typing session = one undo step. */
@@ -73,7 +74,7 @@ export function NumInput(props: {
       <input
         inputMode="decimal"
         value={text}
-        placeholder={props.placeholder ?? (props.optional ? 'по умолч.' : '')}
+        placeholder={props.placeholder ?? (props.optional ? tr("по умолч.") : '')}
         onFocus={() => { setFocused(true); ck.reset() }}
         onBlur={() => { setFocused(false); setText(shown) }}
         onChange={e => { setText(e.target.value); commit(e.target.value) }}
@@ -138,7 +139,7 @@ export function Select(props: { value: string | undefined; options: (Opt | strin
   return (
     <select className="select" value={props.value ?? ''} onChange={e => props.onChange(e.target.value)}>
       {props.value === undefined && <option value="" disabled>{props.placeholder ?? '—'}</option>}
-      {!known && <option value={props.value}>{props.value} (неизвестно)</option>}
+      {!known && <option value={props.value}>{tr("{0} (неизвестно)", [props.value])}</option>}
       {opts.map(o => <option key={o.value} value={o.value} title={o.hint}>{o.label ?? o.value}</option>)}
     </select>
   )
@@ -242,16 +243,16 @@ export function ChipList(props: { value: string[]; onChange: (v: string[]) => vo
         return (
           <span key={v + i} className={'chip' + (props.invalid?.(v) ? ' chip-bad' : '')} title={[label ? v : '', props.hintOf?.(v) ?? ''].filter(Boolean).join('\n') || undefined}>
             {label ?? <code>{v}</code>}
-            <button type="button" aria-label={'Убрать ' + v} onClick={() => props.onChange(props.value.filter((_, j) => j !== i))}>×</button>
+            <button type="button" aria-label={tr("Убрать {0}", [v])} onClick={() => props.onChange(props.value.filter((_, j) => j !== i))}>×</button>
           </span>
         )
       })}
       {adding ? (
-        <Combo value="" options={opts} clearOnPick autoFocus placeholder={props.placeholder ?? 'идентификатор…'}
+        <Combo value="" options={opts} clearOnPick autoFocus placeholder={props.placeholder ?? tr("идентификатор…")}
           onChange={v => { if (v && !props.value.includes(v)) props.onChange([...props.value, v]) }}
           onCancel={() => setAdding(false)} />
       ) : (
-        <button type="button" className="chip-add" onClick={() => setAdding(true)}>+ добавить</button>
+        <button type="button" className="chip-add" onClick={() => setAdding(true)}>{tr("+ добавить")}</button>
       )}
     </div>
   )
@@ -285,7 +286,7 @@ export function Expert({ children }: { children: ReactNode }) {
 
 /** Small note for fields community tests found to have no observable effect. */
 export function NoEffect() {
-  return <span className="no-effect" title="По тестам сообщества игра это поле, похоже, не читает. Оно сохраняется для совместимости.">эффект не подтверждён</span>
+  return <span className="no-effect" title={tr("По тестам сообщества игра это поле, похоже, не читает. Оно сохраняется для совместимости.")}>{tr("эффект не подтверждён")}</span>
 }
 
 /** Multi-line text (long descriptions written as literal text instead of localisation keys). */

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useEditor } from '../core/store'
+import { tr } from '../i18n'
 
 export interface Command { id: string; group: string; label: string; shortcut?: string; run: () => void; needsDoc?: boolean }
 
@@ -14,15 +15,15 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
     const list = commands.filter(c => !c.needsDoc || doc)
     const v = doc?.variants[vi]
     if (v) {
-      for (const z of v.zones) list.push({ id: 'z-' + z.name, group: 'Зона', label: z.name, run: () => { const s = useEditor.getState(); s.setSection('map'); s.select({ kind: 'zone', name: z.name }) } })
-      v.connections.forEach((c, i) => list.push({ id: 'c-' + i, group: 'Связь', label: `${c.name ?? '(без имени)'}  ${c.from} → ${c.to}`, run: () => { const s = useEditor.getState(); s.setSection('map'); s.select({ kind: 'connection', index: i }) } }))
+      for (const z of v.zones) list.push({ id: 'z-' + z.name, group: tr("Зона"), label: z.name, run: () => { const s = useEditor.getState(); s.setSection('map'); s.select({ kind: 'zone', name: z.name }) } })
+      v.connections.forEach((c, i) => list.push({ id: 'c-' + i, group: tr("Связь"), label: `${c.name ?? tr("(без имени)")}  ${c.from} → ${c.to}`, run: () => { const s = useEditor.getState(); s.setSection('map'); s.select({ kind: 'connection', index: i }) } }))
     }
     return list
   }, [commands, doc, vi])
 
   const filtered = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean)
-    if (!words.length) return all.filter(c => c.group !== 'Зона' && c.group !== 'Связь')
+    if (!words.length) return all.filter(c => c.group !== tr("Зона") && c.group !== tr("Связь"))
     return all.filter(c => words.every(w => (c.label + ' ' + c.group).toLowerCase().includes(w))).slice(0, 80)
   }, [q, all])
 
@@ -30,10 +31,10 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
 
   return (
     <div className="overlay" onMouseDown={onClose}>
-      <div className="palette" role="dialog" aria-label="Команды" onMouseDown={e => e.stopPropagation()}>
+      <div className="palette" role="dialog" aria-label={tr("Команды")} onMouseDown={e => e.stopPropagation()}>
         <input
           autoFocus
-          placeholder="Команда, зона или связь…"
+          placeholder={tr("Команда, зона или связь…")}
           value={q}
           onChange={e => { setQ(e.target.value); setHi(0) }}
           onKeyDown={e => {
@@ -51,7 +52,7 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
               {c.shortcut && <kbd className="sc">{c.shortcut}</kbd>}
             </li>
           ))}
-          {!filtered.length && <li className="muted">Ничего не найдено</li>}
+          {!filtered.length && <li className="muted">{tr("Ничего не найдено")}</li>}
         </ul>
       </div>
     </div>

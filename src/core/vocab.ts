@@ -8,6 +8,7 @@ import catalogJson from '../data/catalog.json'
 import gameListsJson from '../data/gameLists.json'
 import type { Opt } from '../ui/fields'
 import { ruIdLabel } from './ru'
+import { tr, language } from '../i18n'
 
 const vocab = vocabJson as Record<string, string[]>
 interface CatEntry { id: string; label: string; group?: string; en?: string; tier?: number }
@@ -15,6 +16,9 @@ const catalog = catalogJson as Record<'objects' | 'skills' | 'heroes' | 'spells'
 export const gameLists = gameListsJson as { lists: Record<string, { sid: string; weight?: number; biome?: string; variant?: number }[]>; pools: Record<string, string[]> }
 
 const cache = new Map<string, Opt[]>()
+// Game names: Russian ones in the Russian interface, the game's English names in every other
+// language (we have no official translations of game content for the others).
+const gameName = (e: CatEntry) => (language().code === 'ru' ? e.label : e.en ?? e.label)
 
 function seen(...paths: string[]): string[] {
   const s = new Set<string>()
@@ -27,14 +31,14 @@ function build(key: string, entries: CatEntry[], ids: string[]): Opt[] {
   let r = cache.get(key)
   if (r) return r
   const byId = new Map(entries.map(e => [e.id, e]))
-  const out: Opt[] = entries.map(e => ({ value: e.id, label: e.label + (e.group ? ` · ${e.group}` : '') }))
+  const out: Opt[] = entries.map(e => ({ value: e.id, label: gameName(e) + (e.group ? ` · ${tr(e.group)}` : '') }))
   for (const id of [...new Set(ids)].sort()) if (!byId.has(id)) { const l = ruIdLabel(id); out.push(l ? { value: id, label: l } : { value: id }) }
   cache.set(key, (r = out))
   return r
 }
 
 const NAME: Record<string, string> = {}
-for (const list of Object.values(catalog)) for (const e of list) NAME[e.id] = e.label
+for (const list of Object.values(catalog)) for (const e of list) NAME[e.id] = gameName(e)
 /** Human-readable name of an id, if known. */
 export function nameOf(id: string): string | undefined {
   return NAME[id] ?? ruIdLabel(id)
@@ -67,9 +71,9 @@ export const V = {
 /** Tooltip text: what a pool or content list contains (from the community copy of generator data). */
 export function compositionHint(id: string): string | undefined {
   const pool = gameLists.pools[id]
-  if (pool) return 'Списки пула: ' + pool.join(', ')
+  if (pool) return tr("Списки пула: {0}", [pool.join(', ')])
   const list = gameLists.lists[id]
-  if (list) return 'Состав: ' + list.slice(0, 40).map(m => nameOf(m.sid) ?? m.sid).join(', ') + (list.length > 40 ? '…' : '')
+  if (list) return tr("Состав: {0}{1}", [list.slice(0, 40).map(m => nameOf(m.sid) ?? m.sid).join(', '), (list.length > 40 ? '…' : '')])
   return undefined
 }
 

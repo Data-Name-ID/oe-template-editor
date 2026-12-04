@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useEditor } from '../core/store'
 import { zoneRole, fmtShort, CONNECTION_TYPES } from '../core/model'
 import { issuesFor } from '../core/validate'
+import { tr, trn } from '../i18n'
 
 const TYPE_GLYPH: Record<string, string> = { Direct: '—', Default: '–', Portal: '◌', Proximity: '┈', GladiatorArena: '◆' }
 
@@ -25,8 +26,8 @@ export function Outline() {
 
   return (
     <div className="outline">
-      <input className="text filter" placeholder="Найти зону или связь" value={q} onChange={e => setQ(e.target.value)} />
-      <div className="outline-head">Зоны <span className="muted">{v.zones.length}</span></div>
+      <input className="text filter" placeholder={tr("Найти зону или связь")} value={q} onChange={e => setQ(e.target.value)} />
+      <div className="outline-head">{trn("Зоны {0}", [<span className="muted">{v.zones.length}</span>])}</div>
       <ul>
         {zones.map(z => {
           const role = zoneRole(z)
@@ -41,13 +42,13 @@ export function Outline() {
             }}>
               <span className={'role-dot ' + (role === 'spawn' ? 'spawn' : towns ? 'town' : '')} />
               <span className="nm" title={captions?.[z.name] ? z.name : undefined}>{captions?.[z.name] ?? z.name}</span>
-              {bad.has(z.name) && <span className="err" title="Есть ошибки">!</span>}
-              <span className="meta" title="Ценность охраняемого наполнения">{fmtShort(z.guardedContentValue)}</span>
+              {bad.has(z.name) && <span className="err" title={tr("Есть ошибки")}>!</span>}
+              <span className="meta" title={tr("Ценность охраняемого наполнения")}>{fmtShort(z.guardedContentValue)}</span>
             </li>
           )
         })}
       </ul>
-      <div className="outline-head">Связи <span className="muted">{v.connections.length}</span></div>
+      <div className="outline-head">{trn("Связи {0}", [<span className="muted">{v.connections.length}</span>])}</div>
       <ul>
         {conns.map(({ c, i }) => (
           <li key={i} className={selection?.kind === 'connection' && selection.index === i ? 'on' : ''} onClick={() => st().select({ kind: 'connection', index: i })} title={`${c.from} → ${c.to} (${CONNECTION_TYPES.find(t => t.value === c.connectionType)?.label ?? c.connectionType})`}>

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Trash2, Plus } from 'lucide-react'
 import { Combo, NumInput, Select, Toggle, type Opt } from './fields'
 import { BIOMES, FACTIONS, REACTIONS, ROAD_TYPES, ENDPOINT_TYPES, RULE_TYPES } from '../core/model'
 import type { Rule, Selector, ZoneRoad } from '../core/types'
+import { tr, trn } from '../i18n'
 
 export function Seg<T extends string>(props: { value: T | undefined; options: { value: T; label: string; hint?: string }[]; onChange: (v: T) => void; ariaLabel?: string }) {
   return (
@@ -21,7 +22,7 @@ export function TriBool(props: { value: boolean | undefined; onChange: (v: boole
   return (
     <Select
       value={props.value === undefined ? '' : String(props.value)}
-      options={[{ value: '', label: `не задано (${props.defaultLabel})` }, { value: 'true', label: 'да' }, { value: 'false', label: 'нет' }]}
+      options={[{ value: '', label: tr("не задано ({0})", [props.defaultLabel]) }, { value: 'true', label: tr("да") }, { value: 'false', label: tr("нет") }]}
       onChange={v => props.onChange(v === '' ? undefined : v === 'true')}
     />
   )
@@ -53,10 +54,10 @@ export function SelectorEditor(props: {
   const isBiome = props.kind === 'biome'
   const literals = isBiome ? BIOMES : FACTIONS
   const types = isBiome
-    ? [{ value: 'MatchMainObject', label: 'Как у города', hint: 'Биом фракции главного объекта' }, { value: 'MatchZone', label: 'Как у зоны', hint: 'Тот же биом, что у другой зоны' }, { value: 'FromList', label: 'Из списка', hint: 'Случайно из выбранных (пусто — любой)' }]
-    : [{ value: 'Match', label: 'Как у объекта', hint: 'Та же фракция, что у другого главного объекта' }, { value: 'FromList', label: 'Из списка', hint: 'Случайно из выбранных (пусто — любая)' }]
+    ? [{ value: 'MatchMainObject', label: tr("Как у города"), hint: tr("Биом фракции главного объекта") }, { value: 'MatchZone', label: tr("Как у зоны"), hint: tr("Тот же биом, что у другой зоны") }, { value: 'FromList', label: tr("Из списка"), hint: tr("Случайно из выбранных (пусто — любой)") }]
+    : [{ value: 'Match', label: tr("Как у объекта"), hint: tr("Та же фракция, что у другого главного объекта") }, { value: 'FromList', label: tr("Из списка"), hint: tr("Случайно из выбранных (пусто — любая)") }]
   const set = (type: string, args: string[]) => props.onChange({ ...sel, type, args })
-  const zoneOpts = props.zones.map(z => ({ value: z, label: z === props.selfZone ? z + ' (эта зона)' : z }))
+  const zoneOpts = props.zones.map(z => ({ value: z, label: z === props.selfZone ? tr("{0} (эта зона)", [z]) : z }))
 
   let body: ReactNode = null
   if (sel.type === 'MatchMainObject' || sel.type === 'Match') {
@@ -64,14 +65,14 @@ export function SelectorEditor(props: {
     const zone = sel.args[1]
     body = (
       <div className="row">
-        <span className="muted">объект №</span>
+        <span className="muted">{tr("объект №")}</span>
         <NumInput value={Number(idx) + 1} int min={1} width={56} onChange={n => set(sel.type, [String((n ?? 1) - 1), ...(zone ? [zone] : [])])} />
-        <span className="muted">в зоне</span>
-        <Select value={zone ?? ''} options={[{ value: '', label: 'эта зона' }, ...zoneOpts.filter(z => z.value !== props.selfZone)]} onChange={z => set(sel.type, [idx, ...(z ? [z] : [])])} />
+        <span className="muted">{tr("в зоне")}</span>
+        <Select value={zone ?? ''} options={[{ value: '', label: tr("эта зона") }, ...zoneOpts.filter(z => z.value !== props.selfZone)]} onChange={z => set(sel.type, [idx, ...(z ? [z] : [])])} />
       </div>
     )
   } else if (sel.type === 'MatchZone') {
-    body = <Select value={sel.args[0]} placeholder="выберите зону" options={zoneOpts} onChange={z => set('MatchZone', [z])} />
+    body = <Select value={sel.args[0]} placeholder={tr("выберите зону")} options={zoneOpts} onChange={z => set('MatchZone', [z])} />
   } else {
     const lits = sel.args.filter(a => !a.startsWith('differentFrom:'))
     const excl = sel.args.flatMap(a => parseExclusion(a) ?? [])
@@ -81,7 +82,7 @@ export function SelectorEditor(props: {
     const writeLits = (l: string[]) => set('FromList', [...l, ...rawExcl])
     body = (
       <>
-        <div className="chips" role="group" aria-label={isBiome ? 'Биомы' : 'Фракции'}>
+        <div className="chips" role="group" aria-label={isBiome ? tr("Биомы") : tr("Фракции")}>
           {literals.map(b => {
             const on = lits.some(l => l.toLowerCase() === b.value.toLowerCase())
             return (
@@ -92,24 +93,24 @@ export function SelectorEditor(props: {
             )
           })}
         </div>
-        <span className="help">{lits.length ? 'Случайно из отмеченных.' : isBiome ? 'Ничего не отмечено — любой биом.' : 'Ничего не отмечено — любая фракция.'}</span>
+        <span className="help">{lits.length ? tr("Случайно из отмеченных.") : isBiome ? tr("Ничего не отмечено — любой биом.") : tr("Ничего не отмечено — любая фракция.")}</span>
         {excl.map((e, i) => (
           <div className="row" key={i}>
-            <span className="muted" style={{ whiteSpace: 'nowrap' }}>не как</span>
+            <span className="muted" style={{ whiteSpace: 'nowrap' }}>{tr("не как")}</span>
             {!isBiome || e.index !== undefined ? (
               <>
-                <span className="muted">объект №</span>
+                <span className="muted">{tr("объект №")}</span>
                 <NumInput value={e.index !== undefined ? Number(e.index) + 1 : undefined} optional int min={1} width={50}
                   onChange={n => write(lits, excl.map((x, j) => (j === i ? { ...x, index: n === undefined ? undefined : String(n - 1) } : x)))} />
               </>
             ) : null}
-            <Select value={e.zone ?? ''} options={[{ value: '', label: isBiome ? '—' : 'эта зона' }, ...zoneOpts]} onChange={z => write(lits, excl.map((x, j) => (j === i ? { ...x, zone: z || undefined } : x)))} />
-            <button type="button" className="btn icon small" title="Убрать условие" onClick={() => write(lits, excl.filter((_, j) => j !== i))}><Trash2 aria-label="Убрать" /></button>
+            <Select value={e.zone ?? ''} options={[{ value: '', label: isBiome ? '—' : tr("эта зона") }, ...zoneOpts]} onChange={z => write(lits, excl.map((x, j) => (j === i ? { ...x, zone: z || undefined } : x)))} />
+            <button type="button" className="btn icon small" title={tr("Убрать условие")} onClick={() => write(lits, excl.filter((_, j) => j !== i))}><Trash2 aria-label={tr("Убрать")} /></button>
           </div>
         ))}
         <div>
           <button type="button" className="btn small" onClick={() => write(lits, [...excl, isBiome ? { zone: props.zones.find(z => z !== props.selfZone) } : { index: '0' }])}>
-            <Plus aria-hidden />{isBiome ? 'Не как у зоны…' : 'Не как у объекта…'}
+            <Plus aria-hidden />{isBiome ? tr("Не как у зоны…") : tr("Не как у объекта…")}
           </button>
         </div>
       </>
@@ -136,19 +137,19 @@ export function TierGrid(props: {
   return (
     <table className="tbl tier-grid" style={{ tableLayout: 'fixed' }}>
       <thead>
-        <tr><th style={{ width: 96 }}>Уровень</th>{tiers.map(t => <th key={t} style={{ textAlign: 'center' }}>{t + 1}</th>)}</tr>
+        <tr><th style={{ width: 96 }}>{tr("Уровень")}</th>{tiers.map(t => <th key={t} style={{ textAlign: 'center' }}>{t + 1}</th>)}</tr>
       </thead>
       <tbody>
         <tr>
-          <td title="Пополняется ли запас существ в жилищах «случайный найм» каждую неделю">Еженед. прирост</td>
+          <td title={tr("Пополняется ли запас существ в жилищах «случайный найм» каждую неделю")}>{tr("Еженед. прирост")}</td>
           {tiers.map(t => <td key={t} style={{ textAlign: 'center' }}><Toggle value={w[t]} onChange={v => props.onChange('randomHireEnableWeeklyUnitIncrement', w.map((x, i) => (i === t ? v : x)))} /></td>)}
         </tr>
         <tr>
-          <td title="Действуют ли на прирост бонусы и модификаторы (недели, строения)">Модификаторы</td>
+          <td title={tr("Действуют ли на прирост бонусы и модификаторы (недели, строения)")}>{tr("Модификаторы")}</td>
           {tiers.map(t => <td key={t} style={{ textAlign: 'center' }}><Toggle value={m[t]} onChange={v => props.onChange('randomHireEnableModificatorWeeklyUnitIncrement', m.map((x, i) => (i === t ? v : x)))} /></td>)}
         </tr>
         <tr>
-          <td title="Сколько недель прироста уже накоплено к началу игры">Стартовый запас</td>
+          <td title={tr("Сколько недель прироста уже накоплено к началу игры")}>{tr("Стартовый запас")}</td>
           {tiers.map(t => <td key={t}><NumInput value={ini[t]} int min={0} max={20} onChange={(v, c) => props.onChange('randomHireInitialUnitIncrement', ini.map((x, i) => (i === t ? v ?? 1 : x)), c)} /></td>)}
         </tr>
       </tbody>
@@ -222,11 +223,11 @@ export function RoadsEditor(props: {
             <span className="n">{i + 1}</span>
             <Select value={r.type} options={ROAD_TYPES} onChange={t => props.onChange(props.roads.map((x, j) => (j === i ? { ...x, type: t } : x)))} />
             <span className="t" />
-            <button type="button" className="btn icon small" title="Удалить дорогу" onClick={() => props.onChange(props.roads.filter((_, j) => j !== i))}><Trash2 aria-label="Удалить" /></button>
+            <button type="button" className="btn icon small" title={tr("Удалить дорогу")} onClick={() => props.onChange(props.roads.filter((_, j) => j !== i))}><Trash2 aria-label={tr("Удалить")} /></button>
           </div>
           <div className="item-body">
-            <div className="row"><span className="muted" style={{ width: 22 }}>от</span>{endpoint(r.from, s => props.onChange(props.roads.map((x, j) => (j === i ? { ...x, from: s } : x))))}</div>
-            <div className="row"><span className="muted" style={{ width: 22 }}>до</span>{endpoint(r.to, s => props.onChange(props.roads.map((x, j) => (j === i ? { ...x, to: s } : x))))}</div>
+            <div className="row"><span className="muted" style={{ width: 22 }}>{tr("от")}</span>{endpoint(r.from, s => props.onChange(props.roads.map((x, j) => (j === i ? { ...x, from: s } : x))))}</div>
+            <div className="row"><span className="muted" style={{ width: 22 }}>{tr("до")}</span>{endpoint(r.to, s => props.onChange(props.roads.map((x, j) => (j === i ? { ...x, to: s } : x))))}</div>
           </div>
         </div>
       ))}
@@ -253,20 +254,20 @@ export function RulesEditor(props: { rules: Rule[]; onChange: (r: Rule[]) => voi
                 upd(i, { type: t, args })
               }} />
               <span className="t" />
-              <button type="button" className="btn icon small" title="Выше" disabled={i === 0} onClick={() => { const a = [...props.rules]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; props.onChange(a) }}><ArrowUp aria-label="Выше" /></button>
-              <button type="button" className="btn icon small" title="Удалить правило" onClick={() => props.onChange(props.rules.filter((_, j) => j !== i))}><Trash2 aria-label="Удалить" /></button>
+              <button type="button" className="btn icon small" title={tr("Выше")} disabled={i === 0} onClick={() => { const a = [...props.rules]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; props.onChange(a) }}><ArrowUp aria-label={tr("Выше")} /></button>
+              <button type="button" className="btn icon small" title={tr("Удалить правило")} onClick={() => props.onChange(props.rules.filter((_, j) => j !== i))}><Trash2 aria-label={tr("Удалить")} /></button>
             </div>
             <div className="item-body">
               {def?.args === 'index' && (
-                <div className="row"><span className="muted">объект №</span><NumInput value={Number(arg ?? 0) + 1} int min={1} width={56} onChange={n => upd(i, { args: [String((n ?? 1) - 1), ...(r.args?.slice(1) ?? [])] })} />
-                  {r.args?.[1] !== undefined && <span className="muted">в зоне <code>{String(r.args[1])}</code></span>}</div>
+                <div className="row"><span className="muted">{tr("объект №")}</span><NumInput value={Number(arg ?? 0) + 1} int min={1} width={56} onChange={n => upd(i, { args: [String((n ?? 1) - 1), ...(r.args?.slice(1) ?? [])] })} />
+                  {r.args?.[1] !== undefined && <span className="muted">{trn("в зоне {0}", [<code>{String(r.args[1])}</code>])}</span>}</div>
               )}
-              {def?.args === 'connection' && <Combo value={arg} options={props.connections ?? []} placeholder="имя связи" onChange={a => upd(i, { args: [a] })} />}
-              {def?.args === 'content' && <Combo value={arg} options={props.contentNames ?? []} placeholder="имя объекта наполнения" onChange={a => upd(i, { args: [a] })} />}
-              {def?.args === 'sid' && <Combo value={arg} options={props.sids ?? []} placeholder="Объект…" onChange={a => upd(i, { args: [a] })} />}
-              {!def && <span className="help">Неизвестный тип правила — аргументы: <code>{JSON.stringify(r.args)}</code></span>}
+              {def?.args === 'connection' && <Combo value={arg} options={props.connections ?? []} placeholder={tr("имя связи")} onChange={a => upd(i, { args: [a] })} />}
+              {def?.args === 'content' && <Combo value={arg} options={props.contentNames ?? []} placeholder={tr("имя объекта наполнения")} onChange={a => upd(i, { args: [a] })} />}
+              {def?.args === 'sid' && <Combo value={arg} options={props.sids ?? []} placeholder={tr("Объект…")} onChange={a => upd(i, { args: [a] })} />}
+              {!def && <span className="help">{trn("Неизвестный тип правила — аргументы: {0}", [<code>{JSON.stringify(r.args)}</code>])}</span>}
               <div className="row">
-                <span className="muted" title="Желаемое расстояние в долях зоны: 0 — вплотную, 1 — как можно дальше">дистанция</span>
+                <span className="muted" title={tr("Желаемое расстояние в долях зоны: 0 — вплотную, 1 — как можно дальше")}>{tr("дистанция")}</span>
                 {useRange ? (
                   <>
                     <NumInput value={r.targetMin} step={0.05} min={0} max={1} width={64} onChange={n => upd(i, { targetMin: n ?? 0 })} />
@@ -276,7 +277,7 @@ export function RulesEditor(props: { rules: Rule[]; onChange: (r: Rule[]) => voi
                 ) : (
                   <NumInput value={r.target} step={0.05} min={0} max={1} width={64} onChange={n => upd(i, { target: n ?? 0 })} />
                 )}
-                <span className="muted" title="Важность правила относительно других">вес</span>
+                <span className="muted" title={tr("Важность правила относительно других")}>{tr("вес")}</span>
                 <NumInput value={r.weight} int min={0} width={52} onChange={n => upd(i, { weight: n ?? 1 })} />
               </div>
             </div>
@@ -284,7 +285,7 @@ export function RulesEditor(props: { rules: Rule[]; onChange: (r: Rule[]) => voi
         )
       })}
       <div className="add-row">
-        <button type="button" className="btn small" onClick={() => props.onChange([...props.rules, { type: 'Road', args: [], targetMin: 0.0, targetMax: 0.3, weight: 1 }])}><Plus aria-hidden />Правило размещения</button>
+        <button type="button" className="btn small" onClick={() => props.onChange([...props.rules, { type: 'Road', args: [], targetMin: 0.0, targetMax: 0.3, weight: 1 }])}><Plus aria-hidden />{tr("Правило размещения")}</button>
       </div>
     </div>
   )
@@ -293,9 +294,9 @@ export function RulesEditor(props: { rules: Rule[]; onChange: (r: Rule[]) => voi
 export function MoveButtons(props: { index: number; count: number; onMove: (to: number) => void; onDelete: () => void; what: string }) {
   return (
     <>
-      <button type="button" className="btn icon small" title="Выше" disabled={props.index === 0} onClick={() => props.onMove(props.index - 1)}><ArrowUp aria-label="Выше" /></button>
-      <button type="button" className="btn icon small" title="Ниже" disabled={props.index >= props.count - 1} onClick={() => props.onMove(props.index + 1)}><ArrowDown aria-label="Ниже" /></button>
-      <button type="button" className="btn icon small" title={'Удалить ' + props.what} onClick={props.onDelete}><Trash2 aria-label="Удалить" /></button>
+      <button type="button" className="btn icon small" title={tr("Выше")} disabled={props.index === 0} onClick={() => props.onMove(props.index - 1)}><ArrowUp aria-label={tr("Выше")} /></button>
+      <button type="button" className="btn icon small" title={tr("Ниже")} disabled={props.index >= props.count - 1} onClick={() => props.onMove(props.index + 1)}><ArrowDown aria-label={tr("Ниже")} /></button>
+      <button type="button" className="btn icon small" title={tr("Удалить {0}", [props.what])} onClick={props.onDelete}><Trash2 aria-label={tr("Удалить")} /></button>
     </>
   )
 }

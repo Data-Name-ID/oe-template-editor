@@ -2320,1542 +2320,1879 @@
 "artifacts": [
 {
 "id": "pole_star_artifact",
-"label": "Путеводная звезда"
+"label": "Путеводная звезда",
+"en": "Pole Star"
 },
 {
 "id": "seven_league_boots_artifact",
-"label": "Сапоги-скороходы"
+"label": "Сапоги-скороходы",
+"en": "Seven League Boots"
 },
 {
 "id": "swamp_boots_artifact",
-"label": "Болотники"
+"label": "Болотники",
+"en": "Swamp Boots"
 },
 {
 "id": "warlord_boots_artifact",
-"label": "Сапоги воеводы"
+"label": "Сапоги воеводы",
+"en": "Warlord Boots"
 },
 {
 "id": "magic_key_ring_artifact",
-"label": "Связка зачарованных ключей"
+"label": "Связка зачарованных ключей",
+"en": "Magic Key Ring"
 },
 {
 "id": "legions_step_artifact",
-"label": "Нога Легиона"
+"label": "Нога Легиона",
+"en": "Legion's Step"
 },
 {
 "id": "fallen_angel_wings_artifact",
-"label": "Крылья падшего ангела"
+"label": "Крылья падшего ангела",
+"en": "Fallen Angel Wings"
 },
 {
 "id": "banner_of_four_winds_artifact",
-"label": "Стяг шести ветров"
+"label": "Стяг шести ветров",
+"en": "Banner of Four Winds"
 },
 {
 "id": "spyglass_artifact",
-"label": "Подзорная труба"
+"label": "Подзорная труба",
+"en": "Spyglass"
 },
 {
 "id": "voodoosh_doll_artifact",
-"label": "Кукла вуду"
+"label": "Кукла вуду",
+"en": "Voodoosh Doll"
 },
 {
 "id": "flag_of_truce_artifact",
-"label": "Белый флаг"
+"label": "Белый флаг",
+"en": "Flag of Truce"
 },
 {
 "id": "ring_of_neutrality_artifact",
-"label": "Кольцо нейтралитета"
+"label": "Кольцо нейтралитета",
+"en": "Ring of Neutrality"
 },
 {
 "id": "shackles_of_war_artifact",
-"label": "Оковы войны"
+"label": "Оковы войны",
+"en": "Shackles of War"
 },
 {
 "id": "ogres_club_of_havoc_artifact",
-"label": "Карающая дубина огра"
+"label": "Карающая дубина огра",
+"en": "Ogre's Club of Havoc"
 },
 {
 "id": "tarq_of_the_rampaging_ogre_artifact",
-"label": "Щит яростного огра"
+"label": "Щит яростного огра",
+"en": "Tarq of the Rampaging Ogre"
 },
 {
 "id": "tunic_of_the_cyclops_king_artifact",
-"label": "Доспех короля циклопов"
+"label": "Доспех короля циклопов",
+"en": "Tunic of the Cyclops King"
 },
 {
 "id": "garotte_artifact",
-"label": "Удавка"
+"label": "Удавка",
+"en": "Garotte"
 },
 {
 "id": "hourglass_of_protection_artifact",
-"label": "Часы морских пучин"
+"label": "Часы морских пучин",
+"en": "Hourglass of Protection"
 },
 {
 "id": "shoddy_shield_artifact",
-"label": "Хлипкий щит"
+"label": "Хлипкий щит",
+"en": "Shoddy Shield"
 },
 {
 "id": "eagle_armor_artifact",
-"label": "Нагрудник орла"
+"label": "Нагрудник орла",
+"en": "Eagle Armor"
 },
 {
 "id": "chain_mail_artifact",
-"label": "Кольчуга"
+"label": "Кольчуга",
+"en": "Chain Mail"
 },
 {
 "id": "head_torch_artifact",
-"label": "Шахтёрский фонарь"
+"label": "Шахтёрский фонарь",
+"en": "Head Torch"
 },
 {
 "id": "fine_wand_artifact",
-"label": "Волшебная палочка"
+"label": "Волшебная палочка",
+"en": "Fine Wand"
 },
 {
 "id": "lords_ring_artifact",
-"label": "Кольцо лорда"
+"label": "Кольцо лорда",
+"en": "Lord's Ring"
 },
 {
 "id": "catechism_of_night_magic_artifact",
-"label": "Фолиант магии ночи"
+"label": "Фолиант магии ночи",
+"en": "Catechism of Night Magic"
 },
 {
 "id": "catechism_of_daylight_magic_artifact",
-"label": "Фолиант магии дня"
+"label": "Фолиант магии дня",
+"en": "Catechism of Daylight Magic"
 },
 {
 "id": "catechism_of_spacetime_magic_artifact",
-"label": "Фолиант арканной магии"
+"label": "Фолиант арканной магии",
+"en": "Catechism of Spacetime Magic"
 },
 {
 "id": "catechism_of_primal_magic_artifact",
-"label": "Фолиант первородной магии"
+"label": "Фолиант первородной магии",
+"en": "Catechism of Primal Magic"
 },
 {
 "id": "spellbinders_hat_artifact",
-"label": "Шляпа волшебника"
+"label": "Шляпа волшебника",
+"en": "Spellbinder's Hat"
 },
 {
 "id": "spells_in_a_bottle_artifact",
-"label": "Заклинания в бутыльках"
+"label": "Заклинания в бутыльках",
+"en": "Spells in a Bottle"
 },
 {
 "id": "orb_of_inhibition_artifact",
-"label": "Сфера запретов"
+"label": "Сфера запретов",
+"en": "Orb of Inhibition"
 },
 {
 "id": "orb_of_destruction_artifact",
-"label": "Сфера разрушения"
+"label": "Сфера разрушения",
+"en": "Orb of Destruction"
 },
 {
 "id": "seal_of_silence_artifact",
-"label": "Печатка молчания"
+"label": "Печатка молчания",
+"en": "Seal of Silence"
 },
 {
 "id": "crown_of_the_supreme_magi_artifact",
-"label": "Корона великих магов"
+"label": "Корона великих магов",
+"en": "Crown of the Supreme Magi"
 },
 {
 "id": "clothes_of_enlightenment_artifact",
-"label": "Одежды просвещённости"
+"label": "Одежды просвещённости",
+"en": "Clothes of Enlightenment"
 },
 {
 "id": "cards_deck_artifact",
-"label": "Колода заклинаний"
+"label": "Колода заклинаний",
+"en": "Cards Deck"
 },
 {
 "id": "runestone_shards_artifact",
-"label": "Осколки рун"
+"label": "Осколки рун",
+"en": "Runestone Shards"
 },
 {
 "id": "golden_goose_egg_artifact",
-"label": "Яйцо золотого гуся"
+"label": "Яйцо золотого гуся",
+"en": "Golden Goose Egg"
 },
 {
 "id": "tactical_guide_artifact",
-"label": "Руководство по тактике"
+"label": "Руководство по тактике",
+"en": "Tactical Guide"
 },
 {
 "id": "endless_bag_artifact",
-"label": "Бездонная сумка"
+"label": "Бездонная сумка",
+"en": "Endless Bag"
 },
 {
 "id": "soulless_sash_artifact",
-"label": "Бездушный пояс"
+"label": "Бездушный пояс",
+"en": "Soulless Sash"
 },
 {
 "id": "monster_head_artifact",
-"label": "Голова чудовища"
+"label": "Голова чудовища",
+"en": "Monster Head"
 },
 {
 "id": "omencaller_artifact",
-"label": "Талисман на несчастье"
+"label": "Талисман на несчастье",
+"en": "Omencaller"
 },
 {
 "id": "sixth_finger_artifact",
-"label": "Шестой палец"
+"label": "Шестой палец",
+"en": "Sixth Finger"
 },
 {
 "id": "soulscaller_ring_artifact",
-"label": "Кольцо душ"
+"label": "Кольцо душ",
+"en": "Soulscaller Ring"
 },
 {
 "id": "chain_link_artifact",
-"label": "Звено цепи"
+"label": "Звено цепи",
+"en": "Chain Link"
 },
 {
 "id": "demonic_heart_artifact",
-"label": "Демоническое сердце"
+"label": "Демоническое сердце",
+"en": "Demonic Heart"
 },
 {
 "id": "two_faced_mask_artifact",
-"label": "Маска двуликого"
+"label": "Маска двуликого",
+"en": "Two-Faced Mask"
 },
 {
 "id": "ancient_idol_artifact",
-"label": "Древний идол"
+"label": "Древний идол",
+"en": "Ancient Idol"
 },
 {
 "id": "excalibur_artifact",
-"label": "Экскалибур"
+"label": "Экскалибур",
+"en": "Excalibur"
 },
 {
 "id": "caduceus_artifact",
-"label": "Кадуцей"
+"label": "Кадуцей",
+"en": "Caduceus"
 },
 {
 "id": "resonant_sphere_orb_of_twilight_artifact",
-"label": "Сумеречная сфера"
+"label": "Сумеречная сфера",
+"en": "Resonant Sphere: Orb of Twilight"
 },
 {
 "id": "resonant_sphere_orb_of_daylight_artifact",
-"label": "Рассветная сфера"
+"label": "Рассветная сфера",
+"en": "Resonant Sphere: Orb of Daylight"
 },
 {
 "id": "resonant_sphere_orb_of_eternity_artifact",
-"label": "Сфера вечности"
+"label": "Сфера вечности",
+"en": "Resonant Sphere: Orb of Eternity"
 },
 {
 "id": "resonant_sphere_primal_orb_artifact",
-"label": "Первородная сфера"
+"label": "Первородная сфера",
+"en": "Resonant Sphere: Primal Orb"
 },
 {
 "id": "tranquility_brightmind_tiara_artifact",
-"label": "Зеркальная тиара"
+"label": "Зеркальная тиара",
+"en": "Tranquility: Brightmind Tiara"
 },
 {
 "id": "tranquility_magic_mirror_artifact",
-"label": "Зачарованное зеркальце"
+"label": "Зачарованное зеркальце",
+"en": "Tranquility: Magic Mirror"
 },
 {
 "id": "tranquility_ring_of_serenity_artifact",
-"label": "Осколок безмятежности"
+"label": "Осколок безмятежности",
+"en": "Tranquility: Ring of Serenity"
 },
 {
 "id": "shamaniac_soul_shaman_staff_artifact",
-"label": "Посох шамана"
+"label": "Посох шамана",
+"en": "Shamaniac Soul: Shaman Staff"
 },
 {
 "id": "shamaniac_soul_iridescent_cloak_artifact",
-"label": "Пёстрая мантия"
+"label": "Пёстрая мантия",
+"en": "Shamaniac Soul: Iridescent Cloak"
 },
 {
 "id": "shamaniac_soul_gemwood_mask_artifact",
-"label": "Маска сирина"
+"label": "Маска сирина",
+"en": "Shamaniac Soul: Gemwood Mask"
 },
 {
 "id": "shamaniac_soul_clutching_ring_artifact",
-"label": "Хваткое кольцо"
+"label": "Хваткое кольцо",
+"en": "Shamaniac Soul: Clutching Ring"
 },
 {
 "id": "knights_honor_drums_of_war_artifact",
-"label": "Барабан войны"
+"label": "Барабан войны",
+"en": "Knight's Honor: Drums of War"
 },
 {
 "id": "knights_honor_lance_artifact",
-"label": "Пика"
+"label": "Пика",
+"en": "Knight's Honor: Lance"
 },
 {
 "id": "knights_honor_misericorde_artifact",
-"label": "Мизерикорд"
+"label": "Мизерикорд",
+"en": "Knight's Honor: Misericorde"
 },
 {
 "id": "knights_honor_plate_armor_artifact",
-"label": "Латный доспех"
+"label": "Латный доспех",
+"en": "Knight's Honor: Plate Armor"
 },
 {
 "id": "knights_honor_armet_artifact",
-"label": "Армет"
+"label": "Армет",
+"en": "Knight's Honor: Armet"
 },
 {
 "id": "ukhtabar_seal_ukh_seal_artifact",
-"label": "Печать «Укх»"
+"label": "Печать «Укх»",
+"en": "Ukhtabar Seal: Ukh Seal"
 },
 {
 "id": "ukhtabar_seal_tabar_seal_artifact",
-"label": "Перстень-печатка «Табар»"
+"label": "Перстень-печатка «Табар»",
+"en": "Ukhtabar Seal: Tabar Seal"
 },
 {
 "id": "milos_curse_golden_pig_artifact",
-"label": "Золотая свинья"
+"label": "Золотая свинья",
+"en": "Milo's Curse: Golden Pig"
 },
 {
 "id": "milos_curse_golden_moth_artifact",
-"label": "Золотой мотылёк"
+"label": "Золотой мотылёк",
+"en": "Milo's Curse: Golden Moth"
 },
 {
 "id": "milos_curse_skull_of_milos_artifact",
-"label": "Череп Милоса"
+"label": "Череп Милоса",
+"en": "Milo's Curse: Skull of Milos"
 },
 {
 "id": "paupers_glory_wooden_ring_artifact",
-"label": "Деревянное кольцо"
+"label": "Деревянное кольцо",
+"en": "Pauper's Glory: Wooden Ring"
 },
 {
 "id": "paupers_glory_straw_hat_artifact",
-"label": "Соломенная шляпа"
+"label": "Соломенная шляпа",
+"en": "Pauper's Glory: Straw Hat"
 },
 {
 "id": "paupers_glory_rope_belt_artifact",
-"label": "Пояс из верёвки"
+"label": "Пояс из верёвки",
+"en": "Pauper's Glory: Rope Belt"
 },
 {
 "id": "paupers_glory_rags_artifact",
-"label": "Лохмотья"
+"label": "Лохмотья",
+"en": "Pauper's Glory: Rags"
 },
 {
 "id": "paupers_glory_dumb_club_artifact",
-"label": "Добротный лещ"
+"label": "Добротный лещ",
+"en": "Pauper's Glory: Dumb Club"
 },
 {
 "id": "paupers_glory_last_coin_artifact",
-"label": "Последняя монетка"
+"label": "Последняя монетка",
+"en": "Pauper's Glory: Last Coin"
 },
 {
 "id": "angelic_alliance_sword_of_judgement_artifact",
-"label": "Меч правосудия"
+"label": "Меч правосудия",
+"en": "Angelic Alliance: Sword of Judgement"
 },
 {
 "id": "angelic_alliance_celestial_sash_of_bliss_artifact",
-"label": "Пояс небесной благодати"
+"label": "Пояс небесной благодати",
+"en": "Angelic Alliance: Celestial Sash of Bliss"
 },
 {
 "id": "angelic_alliance_lions_shield_of_courage_artifact",
-"label": "Щит львиной храбрости"
+"label": "Щит львиной храбрости",
+"en": "Angelic Alliance: Lion's Shield of Courage"
 },
 {
 "id": "angelic_alliance_armor_of_wonder_artifact",
-"label": "Дивный доспех"
+"label": "Дивный доспех",
+"en": "Angelic Alliance: Armor of Wonder"
 },
 {
 "id": "angelic_alliance_helm_of_heavenly_enlightenment_artifact",
-"label": "Шлем небесного просветления"
+"label": "Шлем небесного просветления",
+"en": "Angelic Alliance: Helm of Heavenly Enlightenment"
 },
 {
 "id": "angelic_alliance_sandals_of_the_saint_artifact",
-"label": "Сандалии святого"
+"label": "Сандалии святого",
+"en": "Angelic Alliance: Sandals of the Saint"
 },
 {
 "id": "gifts_of_dwarven_lords_automated_antimagic_shield_artifact",
-"label": "Антимагический щит"
+"label": "Антимагический щит",
+"en": "Dwarven Gifts: Automated Antimagic Shield"
 },
 {
 "id": "gifts_of_dwarven_lords_protective_belt_artifact",
-"label": "Защитный пояс"
+"label": "Защитный пояс",
+"en": "Dwarven Gifts: Protective Belt"
 },
 {
 "id": "gifts_of_dwarven_lords_crimson_resonance_controller_artifact",
-"label": "Алый контроллер резонанса"
+"label": "Алый контроллер резонанса",
+"en": "Dwarven Gifts: Crimson Resonance Controller"
 },
 {
 "id": "gifts_of_dwarven_lords_emerald_resonance_controller_artifact",
-"label": "Изумрудный контроллер резонанса"
+"label": "Изумрудный контроллер резонанса",
+"en": "Dwarven Gifts: Emerald Resonance Controller"
 },
 {
 "id": "elixir_of_life_flask_of_oblivion_artifact",
-"label": "Фляга забвения"
+"label": "Фляга забвения",
+"en": "Elixir of Life: Flask of Oblivion"
 },
 {
 "id": "elixir_of_life_lifeblood_fairy_artifact",
-"label": "Кровавая фея"
+"label": "Кровавая фея",
+"en": "Elixir of Life: Lifeblood Fairy"
 },
 {
 "id": "elixir_of_life_ring_of_life_artifact",
-"label": "Кольцо жизни"
+"label": "Кольцо жизни",
+"en": "Elixir of Life: Ring of Life"
 },
 {
 "id": "shadow_of_death_cursed_armor_artifact",
-"label": "Рёбра"
+"label": "Рёбра",
+"en": "Shadow of Death: Cursed Armor"
 },
 {
 "id": "shadow_of_death_bone_boots_artifact",
-"label": "Костяные сапоги"
+"label": "Костяные сапоги",
+"en": "Shadow of Death: Bone Boots"
 },
 {
 "id": "shadow_of_death_second_shade_artifact",
-"label": "Вторая тень"
+"label": "Вторая тень",
+"en": "Shadow of Death: Second Shade"
 },
 {
 "id": "shadow_of_death_dark_hatchet_artifact",
-"label": "Секира тьмы"
+"label": "Секира тьмы",
+"en": "Shadow of Death: Dark Hatchet"
 },
 {
 "id": "wanderers_way_boots_of_travel_artifact",
-"label": "Походные сапоги"
+"label": "Походные сапоги",
+"en": "Wanderer's Way: Boots of Travel"
 },
 {
 "id": "wanderers_way_backpack_artifact",
-"label": "Рюкзак"
+"label": "Рюкзак",
+"en": "Wanderer's Way: Backpack"
 },
 {
 "id": "living_arrows_shroomwood_bow_artifact",
-"label": "Лук из грибодрева"
+"label": "Лук из грибодрева",
+"en": "Living Arrows: Shroomwood Bow"
 },
 {
 "id": "living_arrows_light_and_shade_cloak_artifact",
-"label": "Накидка светотени"
+"label": "Накидка светотени",
+"en": "Living Arrows: Light and Shade Cloak"
 },
 {
 "id": "living_arrows_quivering_quiver_artifact",
-"label": "Чуткий колчан"
+"label": "Чуткий колчан",
+"en": "Living Arrows: Quivering Quiver"
 },
 {
 "id": "duelists_pride_rapier_artifact",
-"label": "Рапира"
+"label": "Рапира",
+"en": "Duelist's Pride: Rapier"
 },
 {
 "id": "duelists_pride_buckler_artifact",
-"label": "Баклер"
+"label": "Баклер",
+"en": "Duelist's Pride: Buckler"
 },
 {
 "id": "duelists_pride_brass_knuckles_artifact",
-"label": "Кастет"
+"label": "Кастет",
+"en": "Duelist's Pride: Brass Knuckles"
 },
 {
 "id": "ethereal_knowledge_glass_dagger_artifact",
-"label": "Кинжал-полумесяц"
+"label": "Кинжал-полумесяц",
+"en": "Ethereal Knowledge: Glass Dagger"
 },
 {
 "id": "ethereal_knowledge_mirror_shoes_artifact",
-"label": "Волшебные туфельки"
+"label": "Волшебные туфельки",
+"en": "Ethereal Knowledge: Mirror Shoes"
 },
 {
 "id": "ethereal_knowledge_vortex_dress_artifact",
-"label": "Спиральная мантия"
+"label": "Спиральная мантия",
+"en": "Ethereal Knowledge: Vortex Dress"
 },
 {
 "id": "ethereal_knowledge_third_eye_artifact",
-"label": "Семь глаз"
+"label": "Семь глаз",
+"en": "Ethereal Knowledge: Third Eye"
 },
 {
 "id": "inner_song_music_sheet_artifact",
-"label": "Нотный лист"
+"label": "Нотный лист",
+"en": "Inner Song: Music Sheet"
 },
 {
 "id": "inner_song_singing_pan_pipe_artifact",
-"label": "Певучая свирель"
+"label": "Певучая свирель",
+"en": "Inner Song: Singing Pan Pipe"
 },
 {
 "id": "inner_song_fancy_mask_artifact",
-"label": "Карнавальная маска"
+"label": "Карнавальная маска",
+"en": "Inner Song: Fancy Mask"
 },
 {
 "id": "power_of_the_dragon_father_red_dragon_flame_tongue_artifact",
-"label": "Огненное жало красного дракона"
+"label": "Огненное жало красного дракона",
+"en": "Dragon Father: Red Dragon Flame Tongue"
 },
 {
 "id": "power_of_the_dragon_father_dragon_scale_shield_artifact",
-"label": "Щит из чешуи дракона"
+"label": "Щит из чешуи дракона",
+"en": "Dragon Father: Dragon Scale Shield"
 },
 {
 "id": "power_of_the_dragon_father_dragon_scale_armor_artifact",
-"label": "Доспех из чешуи дракона"
+"label": "Доспех из чешуи дракона",
+"en": "Dragon Father: Dragon Scale Armor"
 },
 {
 "id": "power_of_the_dragon_father_dragon_crest_artifact",
-"label": "Корона из зубов дракона"
+"label": "Корона из зубов дракона",
+"en": "Dragon Father: Dragon Crest"
 },
 {
 "id": "power_of_the_dragon_father_dragonbone_greaves_artifact",
-"label": "Поножи из драконьих костей"
+"label": "Поножи из драконьих костей",
+"en": "Dragon Father: Dragonbone Greaves"
 },
 {
 "id": "power_of_the_dragon_father_slithering_sash_artifact",
-"label": "Пояс-полоз"
+"label": "Пояс-полоз",
+"en": "Dragon Father: Slithering Sash"
 },
 {
 "id": "power_of_the_dragon_father_dragon_wing_artifact",
-"label": "Плащ из крыльев дракона"
+"label": "Плащ из крыльев дракона",
+"en": "Dragon Father: Dragon Wing"
 },
 {
 "id": "power_of_the_dragon_father_piercing_eye_of_a_dragon_artifact",
-"label": "Неподвижный глаз дракона"
+"label": "Неподвижный глаз дракона",
+"en": "Dragon Father: Piercing Eye of a Dragon"
 },
 {
 "id": "beelzebubs_blessing_demon_claw_artifact",
-"label": "Коготь демона"
+"label": "Коготь демона",
+"en": "Beelzebub's Blessing: Demon Claw"
 },
 {
 "id": "beelzebubs_blessing_chitinous_shield_artifact",
-"label": "Хитиновый щит"
+"label": "Хитиновый щит",
+"en": "Beelzebub's Blessing: Chitinous Shield"
 },
 {
 "id": "beelzebubs_blessing_heartbeat_artifact",
-"label": "Сердцебиение"
+"label": "Сердцебиение",
+"en": "Beelzebub's Blessing: Heartbeat"
 },
 {
 "id": "beelzebubs_blessing_demon_crest_artifact",
-"label": "Благословение Вельзевула"
+"label": "Благословение Вельзевула",
+"en": "Beelzebub's Blessing: Demon Crest"
 },
 {
 "id": "boreolos_hand_artifact",
-"label": "Лапа Бореолоса"
+"label": "Лапа Бореолоса",
+"en": "Boreolos: Hand"
 },
 {
 "id": "boreolos_foot_artifact",
-"label": "Хвост Бореолоса"
+"label": "Хвост Бореолоса",
+"en": "Boreolos: Foot"
 },
 {
 "id": "boreolos_heart_artifact",
-"label": "Сердце Бореолоса"
+"label": "Сердце Бореолоса",
+"en": "Boreolos: Heart"
 },
 {
 "id": "boreolos_head_artifact",
-"label": "Голова Бореолоса"
+"label": "Голова Бореолоса",
+"en": "Boreolos: Head"
 },
 {
 "id": "holy_sigil_of_roph_artifact",
-"label": "Святой знак Рофа"
+"label": "Святой знак Рофа",
+"en": "Holy Sigil of Roph"
 },
 {
 "id": "holy_sigil_of_eridore_artifact",
-"label": "Святой знак Эридорэ"
+"label": "Святой знак Эридорэ",
+"en": "Holy Sigil of Eridore"
 },
 {
 "id": "holy_sigil_of_mearea_artifact",
-"label": "Святой знак Меарии"
+"label": "Святой знак Меарии",
+"en": "Holy Sigil of Mearea"
 },
 {
 "id": "holy_sigil_of_insara_artifact",
-"label": "Святой знак Инсары"
+"label": "Святой знак Инсары",
+"en": "Holy Sigil of Insara"
 },
 {
 "id": "holy_sigil_of_quix_artifact",
-"label": "Святой знак Кииха"
+"label": "Святой знак Кииха",
+"en": "Holy Sigil of Quix"
 },
 {
 "id": "holy_sigil_of_the_seven_magi_artifact",
-"label": "Святой знак семи волхвов"
+"label": "Святой знак семи волхвов",
+"en": "Holy Sigil of the Seven Magi"
 },
 {
 "id": "holy_sigil_of_the_second_man_artifact",
-"label": "Святой знак Второго человека"
+"label": "Святой знак Второго человека",
+"en": "Holy Sigil of the Second Man"
 },
 {
 "id": "holy_sigil_of_uurdt_artifact",
-"label": "Святой знак Уурдта"
+"label": "Святой знак Уурдта",
+"en": "Holy Sigil of Uurdt"
 },
 {
 "id": "rule_of_shadow_liquid_silence_artifact",
-"label": "Молчание в бутылке"
+"label": "Молчание в бутылке",
+"en": "Rule of Shadow: Liquid Silence"
 },
 {
 "id": "rule_of_shadow_the_truthmaker_artifact",
-"label": "Создатель правды"
+"label": "Создатель правды",
+"en": "Rule of Shadow: The Truthmaker"
 },
 {
 "id": "rule_of_shadow_the_truthseeker_artifact",
-"label": "Искатель правды"
+"label": "Искатель правды",
+"en": "Rule of Shadow: The Truthseeker"
 },
 {
 "id": "rule_of_shadow_nostrias_gaze_artifact",
-"label": "Слово Амельхии"
+"label": "Слово Амельхии",
+"en": "Rule of Shadow: Nostria's Gaze"
 },
 {
 "id": "ambassadors_word_diplomatic_gifts_artifact",
-"label": "Дипломатические дары"
+"label": "Дипломатические дары",
+"en": "Ambassador's Word: Diplomatic Gifts"
 },
 {
 "id": "ambassadors_word_ambassadors_sash_artifact",
-"label": "Лента дипломата"
+"label": "Лента дипломата",
+"en": "Ambassador's Word: Ambassador's Sash"
 },
 {
 "id": "warriors_strength_warriors_belt_artifact",
-"label": "Пояс воителя"
+"label": "Пояс воителя",
+"en": "Warrior's Strength: Warrior's Belt"
 },
 {
 "id": "warriors_strength_warriors_oberegus_artifact",
-"label": "Оберег воителя"
+"label": "Оберег воителя",
+"en": "Warrior's Strength: Warrior's Oberegus"
 },
 {
 "id": "keepers_fortitude_keepers_ring_artifact",
-"label": "Кольцо хранителя"
+"label": "Кольцо хранителя",
+"en": "Keeper's Fortitude: Keeper's Ring"
 },
 {
 "id": "keepers_fortitude_keepers_oberegus_artifact",
-"label": "Оберег хранителя"
+"label": "Оберег хранителя",
+"en": "Keeper's Fortitude: Keeper's Oberegus"
 },
 {
 "id": "wizards_might_wizards_cloak_artifact",
-"label": "Мантия волшебника"
+"label": "Мантия волшебника",
+"en": "Wizard's Might: Wizard's Cloak"
 },
 {
 "id": "wizards_might_wizards_oberegus_artifact",
-"label": "Оберег волшебника"
+"label": "Оберег волшебника",
+"en": "Wizard's Might: Wizard's Oberegus"
 },
 {
 "id": "scholars_wisdom_scholars_tiara_artifact",
-"label": "Диадема учёного"
+"label": "Диадема учёного",
+"en": "Scholar's Wisdom: Scholar's Tiara"
 },
 {
 "id": "scholars_wisdom_scholars_oberegus_artifact",
-"label": "Оберег учёного"
+"label": "Оберег учёного",
+"en": "Scholar's Wisdom: Scholar's Oberegus"
 }
 ],
 "units": [
 {
 "id": "esquire",
 "label": "Оруженосец",
-"group": "Храм"
+"group": "Храм",
+"en": "Esquire"
 },
 {
 "id": "esquire_upg",
 "label": "Оруженосец (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Esquire (upgraded)"
 },
 {
 "id": "esquire_upg_alt",
 "label": "Оруженосец (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Esquire (alt. upgrade)"
 },
 {
 "id": "crossbowman",
 "label": "Арбалетчик",
-"group": "Храм"
+"group": "Храм",
+"en": "Crossbowman"
 },
 {
 "id": "crossbowman_upg",
 "label": "Арбалетчик (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Crossbowman (upgraded)"
 },
 {
 "id": "crossbowman_upg_alt",
 "label": "Арбалетчик (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Crossbowman (alt. upgrade)"
 },
 {
 "id": "griffin",
 "label": "Грифон",
-"group": "Храм"
+"group": "Храм",
+"en": "Griffin"
 },
 {
 "id": "griffin_upg",
 "label": "Грифон (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Griffin (upgraded)"
 },
 {
 "id": "griffin_upg_alt",
 "label": "Грифон (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Griffin (alt. upgrade)"
 },
 {
 "id": "lightweaver",
 "label": "Светоткач",
-"group": "Храм"
+"group": "Храм",
+"en": "Lightweaver"
 },
 {
 "id": "lightweaver_upg",
 "label": "Светоткач (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Lightweaver (upgraded)"
 },
 {
 "id": "lightweaver_upg_alt",
 "label": "Светоткач (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Lightweaver (alt. upgrade)"
 },
 {
 "id": "sunlight_cavalry",
 "label": "Солнечная кавалерия",
-"group": "Храм"
+"group": "Храм",
+"en": "Sunlight Cavalry"
 },
 {
 "id": "sunlight_cavalry_upg",
 "label": "Солнечная кавалерия (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Sunlight Cavalry (upgraded)"
 },
 {
 "id": "sunlight_cavalry_upg_alt",
 "label": "Солнечная кавалерия (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Sunlight Cavalry (alt. upgrade)"
 },
 {
 "id": "inquisitor",
 "label": "Инквизитор",
-"group": "Храм"
+"group": "Храм",
+"en": "Inquisitor"
 },
 {
 "id": "inquisitor_upg",
 "label": "Инквизитор (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Inquisitor (upgraded)"
 },
 {
 "id": "inquisitor_upg_alt",
 "label": "Инквизитор (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Inquisitor (alt. upgrade)"
 },
 {
 "id": "angel",
 "label": "Ангел",
-"group": "Храм"
+"group": "Храм",
+"en": "Angel"
 },
 {
 "id": "angel_upg",
 "label": "Ангел (улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Angel (upgraded)"
 },
 {
 "id": "angel_upg_alt",
 "label": "Ангел (альт. улучшение)",
-"group": "Храм"
+"group": "Храм",
+"en": "Angel (alt. upgrade)"
 },
 {
 "id": "skeleton",
 "label": "Скелет",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Skeleton"
 },
 {
 "id": "skeleton_upg",
 "label": "Скелет (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Skeleton (upgraded)"
 },
 {
 "id": "skeleton_upg_alt",
 "label": "Скелет (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Skeleton (alt. upgrade)"
 },
 {
 "id": "flicker",
 "label": "Мерцающий",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Flicker"
 },
 {
 "id": "flicker_upg",
 "label": "Мерцающий (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Flicker (upgraded)"
 },
 {
 "id": "flicker_upg_alt",
 "label": "Мерцающий (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Flicker (alt. upgrade)"
 },
 {
 "id": "pet",
 "label": "Питомец",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Pet"
 },
 {
 "id": "pet_upg",
 "label": "Питомец (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Pet (upgraded)"
 },
 {
 "id": "pet_upg_alt",
 "label": "Питомец (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Pet (alt. upgrade)"
 },
 {
 "id": "graverobber",
 "label": "Расхититель могил",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Graverobber"
 },
 {
 "id": "graverobber_upg",
 "label": "Расхититель могил (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Graverobber (upgraded)"
 },
 {
 "id": "graverobber_upg_alt",
 "label": "Расхититель могил (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Graverobber (alt. upgrade)"
 },
 {
 "id": "lich",
 "label": "Лич",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Lich"
 },
 {
 "id": "lich_upg",
 "label": "Лич (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Lich (upgraded)"
 },
 {
 "id": "lich_upg_alt",
 "label": "Лич (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Lich (alt. upgrade)"
 },
 {
 "id": "avatar_of_war",
 "label": "Аватар войны",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Avatar Of War"
 },
 {
 "id": "avatar_of_war_upg",
 "label": "Аватар войны (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Avatar Of War (upgraded)"
 },
 {
 "id": "avatar_of_war_upg_alt",
 "label": "Аватар войны (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Avatar Of War (alt. upgrade)"
 },
 {
 "id": "vampire",
 "label": "Вампир",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Vampire"
 },
 {
 "id": "vampire_upg",
 "label": "Вампир (улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Vampire (upgraded)"
 },
 {
 "id": "vampire_upg_alt",
 "label": "Вампир (альт. улучшение)",
-"group": "Некрополь"
+"group": "Некрополь",
+"en": "Vampire (alt. upgrade)"
 },
 {
 "id": "trogl",
 "label": "Троглодит",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Trogl"
 },
 {
 "id": "trogl_upg",
 "label": "Троглодит (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Trogl (upgraded)"
 },
 {
 "id": "trogl_upg_alt",
 "label": "Троглодит (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Trogl (alt. upgrade)"
 },
 {
 "id": "assassin",
 "label": "Убийца",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Assassin"
 },
 {
 "id": "assassin_upg",
 "label": "Убийца (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Assassin (upgraded)"
 },
 {
 "id": "assassin_upg_alt",
 "label": "Убийца (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Assassin (alt. upgrade)"
 },
 {
 "id": "blade_dancer",
 "label": "Танцующий с клинками",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Blade Dancer"
 },
 {
 "id": "blade_dancer_upg",
 "label": "Танцующий с клинками (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Blade Dancer (upgraded)"
 },
 {
 "id": "blade_dancer_upg_alt",
 "label": "Танцующий с клинками (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Blade Dancer (alt. upgrade)"
 },
 {
 "id": "minos",
 "label": "Минотавр",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Minos"
 },
 {
 "id": "minos_upg",
 "label": "Минотавр (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Minos (upgraded)"
 },
 {
 "id": "minos_upg_alt",
 "label": "Минотавр (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Minos (alt. upgrade)"
 },
 {
 "id": "medusa",
 "label": "Медуза",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Medusa"
 },
 {
 "id": "medusa_upg",
 "label": "Медуза (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Medusa (upgraded)"
 },
 {
 "id": "medusa_upg_alt",
 "label": "Медуза (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Medusa (alt. upgrade)"
 },
 {
 "id": "hydra",
 "label": "Гидра",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Hydra"
 },
 {
 "id": "hydra_upg",
 "label": "Гидра (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Hydra (upgraded)"
 },
 {
 "id": "hydra_upg_alt",
 "label": "Гидра (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Hydra (alt. upgrade)"
 },
 {
 "id": "black_dragon",
 "label": "Чёрный дракон",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Black Dragon"
 },
 {
 "id": "black_dragon_upg",
 "label": "Чёрный дракон (улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Black Dragon (upgraded)"
 },
 {
 "id": "black_dragon_upg_alt",
 "label": "Чёрный дракон (альт. улучшение)",
-"group": "Подземелье"
+"group": "Подземелье",
+"en": "Black Dragon (alt. upgrade)"
 },
 {
 "id": "lesser_eldritch",
 "label": "Малый древний",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Lesser Eldritch"
 },
 {
 "id": "lesser_eldritch_upg",
 "label": "Малый древний (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Lesser Eldritch (upgraded)"
 },
 {
 "id": "lesser_eldritch_upg_alt",
 "label": "Малый древний (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Lesser Eldritch (alt. upgrade)"
 },
 {
 "id": "unfrozen_cultist",
 "label": "Культист",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Unfrozen Cultist"
 },
 {
 "id": "unfrozen_cultist_upg",
 "label": "Культист (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Unfrozen Cultist (upgraded)"
 },
 {
 "id": "unfrozen_cultist_upg_alt",
 "label": "Культист (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Unfrozen Cultist (alt. upgrade)"
 },
 {
 "id": "frostworm_rider",
 "label": "Наездник ледяного червя",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Frostworm Rider"
 },
 {
 "id": "frostworm_rider_upg",
 "label": "Наездник ледяного червя (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Frostworm Rider (upgraded)"
 },
 {
 "id": "frostworm_rider_upg_alt",
 "label": "Наездник ледяного червя (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Frostworm Rider (alt. upgrade)"
 },
 {
 "id": "eldritch_flyer",
 "label": "Древний летун",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Eldritch Flyer"
 },
 {
 "id": "eldritch_flyer_upg",
 "label": "Древний летун (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Eldritch Flyer (upgraded)"
 },
 {
 "id": "eldritch_flyer_upg_alt",
 "label": "Древний летун (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Eldritch Flyer (alt. upgrade)"
 },
 {
 "id": "succubus",
 "label": "Суккуб",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Succubus"
 },
 {
 "id": "succubus_upg",
 "label": "Суккуб (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Succubus (upgraded)"
 },
 {
 "id": "succubus_upg_alt",
 "label": "Суккуб (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Succubus (alt. upgrade)"
 },
 {
 "id": "arbitrator",
 "label": "Арбитр",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Arbitrator"
 },
 {
 "id": "arbitrator_upg",
 "label": "Арбитр (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Arbitrator (upgraded)"
 },
 {
 "id": "arbitrator_upg_alt",
 "label": "Арбитр (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Arbitrator (alt. upgrade)"
 },
 {
 "id": "unspeakable",
 "label": "Неназываемый",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Unspeakable"
 },
 {
 "id": "unspeakable_upg",
 "label": "Неназываемый (улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Unspeakable (upgraded)"
 },
 {
 "id": "unspeakable_upg_alt",
 "label": "Неназываемый (альт. улучшение)",
-"group": "Раскол"
+"group": "Раскол",
+"en": "Unspeakable (alt. upgrade)"
 },
 {
 "id": "trick_demon",
 "label": "Бес-обманщик",
-"group": "Улей"
+"group": "Улей",
+"en": "Trick Demon"
 },
 {
 "id": "trick_demon_upg",
 "label": "Бес-обманщик (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Trick Demon (upgraded)"
 },
 {
 "id": "trick_demon_upg_alt",
 "label": "Бес-обманщик (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Trick Demon (alt. upgrade)"
 },
 {
 "id": "locust",
 "label": "Саранча",
-"group": "Улей"
+"group": "Улей",
+"en": "Locust"
 },
 {
 "id": "locust_upg",
 "label": "Саранча (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Locust (upgraded)"
 },
 {
 "id": "locust_upg_alt",
 "label": "Саранча (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Locust (alt. upgrade)"
 },
 {
 "id": "wasp",
 "label": "Оса",
-"group": "Улей"
+"group": "Улей",
+"en": "Wasp"
 },
 {
 "id": "wasp_upg",
 "label": "Оса (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Wasp (upgraded)"
 },
 {
 "id": "wasp_upg_alt",
 "label": "Оса (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Wasp (alt. upgrade)"
 },
 {
 "id": "jaw",
 "label": "Пасть",
-"group": "Улей"
+"group": "Улей",
+"en": "Jaw"
 },
 {
 "id": "jaw_upg",
 "label": "Пасть (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Jaw (upgraded)"
 },
 {
 "id": "jaw_upg_alt",
 "label": "Пасть (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Jaw (alt. upgrade)"
 },
 {
 "id": "godslayer",
 "label": "Богоубийца",
-"group": "Улей"
+"group": "Улей",
+"en": "Godslayer"
 },
 {
 "id": "godslayer_upg",
 "label": "Богоубийца (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Godslayer (upgraded)"
 },
 {
 "id": "godslayer_upg_alt",
 "label": "Богоубийца (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Godslayer (alt. upgrade)"
 },
 {
 "id": "olgoi",
 "label": "Олгой",
-"group": "Улей"
+"group": "Улей",
+"en": "Olgoi"
 },
 {
 "id": "olgoi_upg",
 "label": "Олгой (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Olgoi (upgraded)"
 },
 {
 "id": "olgoi_upg_alt",
 "label": "Олгой (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Olgoi (alt. upgrade)"
 },
 {
 "id": "hive_queen",
 "label": "Королева улья",
-"group": "Улей"
+"group": "Улей",
+"en": "Hive Queen"
 },
 {
 "id": "hive_queen_upg",
 "label": "Королева улья (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Hive Queen (upgraded)"
 },
 {
 "id": "hive_queen_upg_alt",
 "label": "Королева улья (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Hive Queen (alt. upgrade)"
 },
 {
 "id": "lava_larva",
 "label": "Лавовая личинка",
-"group": "Улей"
+"group": "Улей",
+"en": "Lava Larva"
 },
 {
 "id": "lava_larva_upg",
 "label": "Лавовая личинка (улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Lava Larva (upgraded)"
 },
 {
 "id": "lava_larva_upg_alt",
 "label": "Лавовая личинка (альт. улучшение)",
-"group": "Улей"
+"group": "Улей",
+"en": "Lava Larva (alt. upgrade)"
 },
 {
 "id": "elf_tracker",
 "label": "Эльф-следопыт",
-"group": "Роща"
+"group": "Роща",
+"en": "Elf Tracker"
 },
 {
 "id": "elf_tracker_upg",
 "label": "Эльф-следопыт (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Elf Tracker (upgraded)"
 },
 {
 "id": "elf_tracker_upg_alt",
 "label": "Эльф-следопыт (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Elf Tracker (alt. upgrade)"
 },
 {
 "id": "twinkle",
 "label": "Мерцалка",
-"group": "Роща"
+"group": "Роща",
+"en": "Twinkle"
 },
 {
 "id": "twinkle_upg",
 "label": "Мерцалка (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Twinkle (upgraded)"
 },
 {
 "id": "twinkle_upg_alt",
 "label": "Мерцалка (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Twinkle (alt. upgrade)"
 },
 {
 "id": "ent",
 "label": "Энт",
-"group": "Роща"
+"group": "Роща",
+"en": "Ent"
 },
 {
 "id": "ent_upg",
 "label": "Энт (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Ent (upgraded)"
 },
 {
 "id": "ent_upg_alt",
 "label": "Энт (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Ent (alt. upgrade)"
 },
 {
 "id": "aqualotl",
 "label": "Аквалотль",
-"group": "Роща"
+"group": "Роща",
+"en": "Aqualotl"
 },
 {
 "id": "aqualotl_upg",
 "label": "Аквалотль (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Aqualotl (upgraded)"
 },
 {
 "id": "aqualotl_upg_alt",
 "label": "Аквалотль (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Aqualotl (alt. upgrade)"
 },
 {
 "id": "druid",
 "label": "Друид",
-"group": "Роща"
+"group": "Роща",
+"en": "Druid"
 },
 {
 "id": "druid_upg",
 "label": "Друид (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Druid (upgraded)"
 },
 {
 "id": "druid_upg_alt",
 "label": "Друид (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Druid (alt. upgrade)"
 },
 {
 "id": "qilin",
 "label": "Цилинь",
-"group": "Роща"
+"group": "Роща",
+"en": "Qilin"
 },
 {
 "id": "qilin_upg",
 "label": "Цилинь (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Qilin (upgraded)"
 },
 {
 "id": "qilin_upg_alt",
 "label": "Цилинь (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Qilin (alt. upgrade)"
 },
 {
 "id": "phoenix",
 "label": "Феникс",
-"group": "Роща"
+"group": "Роща",
+"en": "Phoenix"
 },
 {
 "id": "phoenix_upg",
 "label": "Феникс (улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Phoenix (upgraded)"
 },
 {
 "id": "phoenix_upg_alt",
 "label": "Феникс (альт. улучшение)",
-"group": "Роща"
+"group": "Роща",
+"en": "Phoenix (alt. upgrade)"
 },
 {
 "id": "peasant",
 "label": "Крестьянин",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Peasant"
 },
 {
 "id": "peasant_upg",
 "label": "Крестьянин (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Peasant (upgraded)"
 },
 {
 "id": "peasant_upg_alt",
 "label": "Крестьянин (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Peasant (alt. upgrade)"
 },
 {
 "id": "halfling",
 "label": "Полурослик",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Halfling"
 },
 {
 "id": "halfling_upg",
 "label": "Полурослик (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Halfling (upgraded)"
 },
 {
 "id": "halfling_upg_alt",
 "label": "Полурослик (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Halfling (alt. upgrade)"
 },
 {
 "id": "pixie",
 "label": "Пикси",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Pixie"
 },
 {
 "id": "pixie_upg",
 "label": "Пикси (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Pixie (upgraded)"
 },
 {
 "id": "pixie_upg_alt",
 "label": "Пикси (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Pixie (alt. upgrade)"
 },
 {
 "id": "gorilla",
 "label": "Горилла",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Gorilla"
 },
 {
 "id": "gorilla_upg",
 "label": "Горилла (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Gorilla (upgraded)"
 },
 {
 "id": "gorilla_upg_alt",
 "label": "Горилла (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Gorilla (alt. upgrade)"
 },
 {
 "id": "animated_armor",
 "label": "Ожившие доспехи",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Animated Armor"
 },
 {
 "id": "animated_armor_upg",
 "label": "Ожившие доспехи (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Animated Armor (upgraded)"
 },
 {
 "id": "animated_armor_upg_alt",
 "label": "Ожившие доспехи (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Animated Armor (alt. upgrade)"
 },
 {
 "id": "kitten_horn",
 "label": "Котёнок-рогач",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Kitten Horn"
 },
 {
 "id": "kitten_horn_upg",
 "label": "Котёнок-рогач (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Kitten Horn (upgraded)"
 },
 {
 "id": "kitten_horn_upg_alt",
 "label": "Котёнок-рогач (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Kitten Horn (alt. upgrade)"
 },
 {
 "id": "star_child",
 "label": "Дитя звёзд",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Star Child"
 },
 {
 "id": "star_child_upg",
 "label": "Дитя звёзд (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Star Child (upgraded)"
 },
 {
 "id": "star_child_upg_alt",
 "label": "Дитя звёзд (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Star Child (alt. upgrade)"
 },
 {
 "id": "primal_remnant",
 "label": "Первородный осколок",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Primal Remnant"
 },
 {
 "id": "primal_remnant_upg",
 "label": "Первородный осколок (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Primal Remnant (upgraded)"
 },
 {
 "id": "primal_remnant_upg_alt",
 "label": "Первородный осколок (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Primal Remnant (alt. upgrade)"
 },
 {
 "id": "mummy",
 "label": "Мумия",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Mummy"
 },
 {
 "id": "mummy_upg",
 "label": "Мумия (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Mummy (upgraded)"
 },
 {
 "id": "mummy_upg_alt",
 "label": "Мумия (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Mummy (alt. upgrade)"
 },
 {
 "id": "coatl",
 "label": "Коатль",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Coatl"
 },
 {
 "id": "coatl_upg",
 "label": "Коатль (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Coatl (upgraded)"
 },
 {
 "id": "coatl_upg_alt",
 "label": "Коатль (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Coatl (alt. upgrade)"
 },
 {
 "id": "fairy_dragon",
 "label": "Сказочный дракон",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Fairy Dragon"
 },
 {
 "id": "fairy_dragon_upg",
 "label": "Сказочный дракон (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Fairy Dragon (upgraded)"
 },
 {
 "id": "fairy_dragon_upg_alt",
 "label": "Сказочный дракон (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Fairy Dragon (alt. upgrade)"
 },
 {
 "id": "dragon_hunter",
 "label": "Охотник на драконов",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Dragon Hunter"
 },
 {
 "id": "dragon_hunter_upg",
 "label": "Охотник на драконов (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Dragon Hunter (upgraded)"
 },
 {
 "id": "dragon_hunter_upg_alt",
 "label": "Охотник на драконов (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Dragon Hunter (alt. upgrade)"
 },
 {
 "id": "giant_frog",
 "label": "Гигантская жаба",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Giant Frog"
 },
 {
 "id": "giant_frog_upg",
 "label": "Гигантская жаба (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Giant Frog (upgraded)"
 },
 {
 "id": "giant_frog_upg_alt",
 "label": "Гигантская жаба (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Giant Frog (alt. upgrade)"
 },
 {
 "id": "unicorn",
 "label": "Единорог",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Unicorn"
 },
 {
 "id": "unicorn_upg",
 "label": "Единорог (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Unicorn (upgraded)"
 },
 {
 "id": "unicorn_upg_alt",
 "label": "Единорог (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Unicorn (alt. upgrade)"
 },
 {
 "id": "mech_guard",
 "label": "Механический страж",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Mech Guard"
 },
 {
 "id": "mech_guard_upg",
 "label": "Механический страж (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Mech Guard (upgraded)"
 },
 {
 "id": "mech_guard_upg_alt",
 "label": "Механический страж (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Mech Guard (alt. upgrade)"
 },
 {
 "id": "sentinel",
 "label": "Часовой",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Sentinel"
 },
 {
 "id": "sentinel_upg",
 "label": "Часовой (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Sentinel (upgraded)"
 },
 {
 "id": "sentinel_upg_alt",
 "label": "Часовой (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Sentinel (alt. upgrade)"
 },
 {
 "id": "trickster",
 "label": "Трикстер",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Trickster"
 },
 {
 "id": "trickster_upg",
 "label": "Трикстер (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Trickster (upgraded)"
 },
 {
 "id": "trickster_upg_alt",
 "label": "Трикстер (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Trickster (alt. upgrade)"
 },
 {
 "id": "lich_dragon",
 "label": "Костяной дракон-лич",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Lich Dragon"
 },
 {
 "id": "lich_dragon_upg",
 "label": "Костяной дракон-лич (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Lich Dragon (upgraded)"
 },
 {
 "id": "lich_dragon_upg_alt",
 "label": "Костяной дракон-лич (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Lich Dragon (alt. upgrade)"
 },
 {
 "id": "undead_peasant",
 "label": "Крестьянин-нежить",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Undead Peasant"
 },
 {
 "id": "undead_peasant_upg",
 "label": "Крестьянин-нежить (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Undead Peasant (upgraded)"
 },
 {
 "id": "undead_peasant_upg_alt",
 "label": "Крестьянин-нежить (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Undead Peasant (alt. upgrade)"
 },
 {
 "id": "gnat",
 "label": "Мошка",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Gnat"
 },
 {
 "id": "gnat_upg",
 "label": "Мошка (улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Gnat (upgraded)"
 },
 {
 "id": "gnat_upg_alt",
 "label": "Мошка (альт. улучшение)",
-"group": "Нейтральные"
+"group": "Нейтральные",
+"en": "Gnat (alt. upgrade)"
 }
 ]
 }

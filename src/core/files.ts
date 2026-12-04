@@ -4,6 +4,7 @@ import { parseTemplateText, serializeTemplate } from './format'
 import type { Template } from './types'
 import { duplicateKeys } from './diff'
 import { useEditor } from './store'
+import { tr } from '../i18n'
 
 const builtinTexts = import.meta.glob('../../reference/builtin-templates/*.rmg.json', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>
 const builtinPreviews = import.meta.glob('../../reference/builtin-templates/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -17,7 +18,7 @@ export function builtinPreviewUrl(file: string): string | undefined {
 
 export async function loadBuiltin(file: string): Promise<Template> {
   const key = Object.keys(builtinTexts).find(k => k.endsWith('/' + file))
-  if (!key) throw new Error('Встроенный шаблон не найден: ' + file)
+  if (!key) throw new Error(tr("Встроенный шаблон не найден: {0}", [file]))
   return validateShape(parseTemplateText(await builtinTexts[key]()))
 }
 
@@ -25,14 +26,14 @@ export async function loadBuiltin(file: string): Promise<Template> {
 function parseFile(text: string): Template {
   const doc = validateShape(parseTemplateText(text))
   const d = duplicateKeys(text)
-  if (d.length) setTimeout(() => useEditor.getState().notify(`В файле повторяются ключи (взято последнее значение): ${d.slice(0, 4).join(', ')}${d.length > 4 ? '…' : ''}`, 'error'), 50)
+  if (d.length) setTimeout(() => useEditor.getState().notify(tr("В файле повторяются ключи (взято последнее значение): {0}{1}", [d.slice(0, 4).join(', '), d.length > 4 ? '…' : '']), 'error'), 50)
   return doc
 }
 
 export function validateShape(j: unknown): Template {
-  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('Файл не похож на шаблон: ожидался JSON-объект')
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error(tr("Файл не похож на шаблон: ожидался JSON-объект"))
   const t = j as Template
-  if (!Array.isArray(t.variants)) throw new Error('В файле нет массива "variants": это не шаблон генератора карт (.rmg.json)')
+  if (!Array.isArray(t.variants)) throw new Error(tr("В файле нет массива \"variants\": это не шаблон генератора карт (.rmg.json)"))
   // Fill containers the editor relies on, without touching anything else.
   t.zoneLayouts ??= []
   t.mandatoryContent ??= []
@@ -52,7 +53,7 @@ export function validateShape(j: unknown): Template {
 type FileHandle = { name: string; createWritable(): Promise<{ write(d: string): Promise<void>; close(): Promise<void> }>; getFile(): Promise<File> }
 let currentHandle: FileHandle | null = null
 
-const pickerTypes = [{ description: 'Шаблон карты Olden Era', accept: { 'application/json': ['.json'] } }]
+const pickerTypes = [{ description: tr("Шаблон карты Olden Era"), accept: { 'application/json': ['.json'] } }]
 
 export async function openFromDisk(): Promise<{ doc: Template; fileName: string } | null> {
   const w = window as unknown as { showOpenFilePicker?: (o: unknown) => Promise<FileHandle[]> }
@@ -153,7 +154,7 @@ export function loadScheme(): Promise<string | null> {
       if (!f) return resolve(null)
       try {
         const j = JSON.parse(await f.text())
-        if (j?.format !== 'olden-era-template-editor/scheme') throw new Error('Это не файл схемы редактора (.editor.json)')
+        if (j?.format !== 'olden-era-template-editor/scheme') throw new Error(tr("Это не файл схемы редактора (.editor.json)"))
         const st = useEditor.getState()
         for (const [vi, p] of Object.entries(j.positions ?? {})) st.setPositions(Number(vi), p as Record<string, { x: number; y: number }>, true, true)
         for (const [vi, caps] of Object.entries(j.captions ?? {})) for (const [z, c] of Object.entries(caps as Record<string, string>)) st.setCaption(Number(vi), z, c)

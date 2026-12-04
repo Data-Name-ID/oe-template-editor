@@ -5,6 +5,7 @@ import { savePreview } from '../core/preview'
 import { MapCanvas, type Overlay } from './MapCanvas'
 import { addZone, relayout } from '../core/ops'
 import { useEditor } from '../core/store'
+import { tr, trn } from '../i18n'
 
 export function MapView() {
   const [sym, setSym] = useState(false)
@@ -29,29 +30,27 @@ export function MapView() {
     <>
       <MapCanvas overlay={overlay} />
       <div className="canvas-tools">
-        <button className="btn small" onClick={() => { const n = addZone(); if (n) useEditor.getState().select({ kind: 'zone', name: n }) }} title="Новая зона (N или двойной щелчок по пустому месту)"><Plus aria-hidden />Зона</button>
-        <button className="btn small" onClick={() => relayout()} title="Расставить зоны автоматически (L)"><LayoutGrid aria-hidden />Расставить</button>
-        <button className="btn small icon" onClick={() => window.dispatchEvent(new Event('oe:fit'))} title="Показать всё (F)"><Maximize aria-label="Показать всё" /></button>
-        <button className="btn small" title="Сохранить картинку-превью 700×700 для списка шаблонов в игре (Имя.png рядом с файлом шаблона)" onClick={async () => {
+        <button className="btn small" onClick={() => { const n = addZone(); if (n) useEditor.getState().select({ kind: 'zone', name: n }) }} title={tr("Новая зона (N или двойной щелчок по пустому месту)")}><Plus aria-hidden />{tr("Зона")}</button>
+        <button className="btn small" onClick={() => relayout()} title={tr("Расставить зоны автоматически (L)")}><LayoutGrid aria-hidden />{tr("Расставить")}</button>
+        <button className="btn small icon" onClick={() => window.dispatchEvent(new Event('oe:fit'))} title={tr("Показать всё (F)")}><Maximize aria-label={tr("Показать всё")} /></button>
+        <button className="btn small" title={tr("Сохранить картинку-превью 700×700 для списка шаблонов в игре (Имя.png рядом с файлом шаблона)")} onClick={async () => {
           const st = useEditor.getState()
           const v = st.doc?.variants[st.variant]
           if (!v || !st.doc) return
-          try { const n = await savePreview(v, st.positions[st.variant] ?? {}, st.doc.name, st.captions[st.variant] ?? {}); if (n) st.notify('Картинка сохранена: ' + n) } catch (e) { st.notify('Не удалось сохранить картинку: ' + (e as Error).message, 'error') }
-        }}><Image aria-hidden />Превью .png</button>
-        <button className="btn small" title="Сравнить парные зоны игроков (A ↔ B)" onClick={() => setSym(true)}><FlipHorizontal2 aria-hidden />Симметрия</button>
-        <select className="select" value={overlay} onChange={e => setOverlay(e.target.value as Overlay)} aria-label="Подсветка зон" title="Чем раскрасить зоны">
-          <option value="none">Подсветка: роль зоны</option>
-          <option value="guarded">Ценность охраняемого</option>
-          <option value="resources">Ценность ресурсов</option>
-          <option value="guard">Множитель охраны</option>
-          <option value="biome">Биом</option>
-          <option value="split">Части для одновременных ходов</option>
+          try { const n = await savePreview(v, st.positions[st.variant] ?? {}, st.doc.name, st.captions[st.variant] ?? {}); if (n) st.notify(tr("Картинка сохранена: {0}", [n])) } catch (e) { st.notify(tr("Не удалось сохранить картинку: {0}", [(e as Error).message]), 'error') }
+        }}><Image aria-hidden />{tr("Превью .png")}</button>
+        <button className="btn small" title={tr("Сравнить парные зоны игроков (A ↔ B)")} onClick={() => setSym(true)}><FlipHorizontal2 aria-hidden />{tr("Симметрия")}</button>
+        <select className="select" value={overlay} onChange={e => setOverlay(e.target.value as Overlay)} aria-label={tr("Подсветка зон")} title={tr("Чем раскрасить зоны")}>
+          <option value="none">{tr("Подсветка: роль зоны")}</option>
+          <option value="guarded">{tr("Ценность охраняемого")}</option>
+          <option value="resources">{tr("Ценность ресурсов")}</option>
+          <option value="guard">{tr("Множитель охраны")}</option>
+          <option value="biome">{tr("Биом")}</option>
+          <option value="split">{tr("Части для одновременных ходов")}</option>
         </select>
       </div>
       {sym && <SymmetryDialog onClose={() => setSym(false)} />}
-      <div className="canvas-hint">
-        Тянуть за край зоны — новая связь · <kbd>Shift</kbd>+рамка — выделение · колесо — масштаб · <kbd>Del</kbd> удалить · <kbd>D</kbd> копия зоны
-      </div>
+      <div className="canvas-hint">{trn("Тянуть за край зоны — новая связь · {0}+рамка — выделение · колесо — масштаб · {1} удалить · {2} копия зоны", [<kbd>Shift</kbd>, <kbd>Del</kbd>, <kbd>D</kbd>])}</div>
     </>
   )
 }

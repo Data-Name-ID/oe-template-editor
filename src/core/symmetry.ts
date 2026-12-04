@@ -2,6 +2,7 @@
 // letter/number (Spawn-A ↔ Spawn-B, Treasure-1 ↔ Treasure-2) and lists fields that differ.
 import type { Variant, Zone } from './types'
 import { asList } from './types'
+import { tr } from '../i18n'
 
 export interface PairReport { a: string; b: string; diffs: string[] }
 
@@ -19,14 +20,14 @@ export function mirrorName(name: string): string | null {
 const mirrorId = (s: string) => s.replace(/_([A-H])(?=$|_)/g, (_m, l: string) => '_' + LETTER_PAIRS[l])
 
 const FIELDS: [keyof Zone, string][] = [
-  ['size', 'размер'], ['layout', 'ландшафт'],
-  ['guardedContentValue', 'ценность под охраной'], ['guardedContentValuePerArea', 'под охраной на площадь'],
-  ['unguardedContentValue', 'ценность без охраны'], ['unguardedContentValuePerArea', 'без охраны на площадь'],
-  ['resourcesValue', 'ценность ресурсов'], ['resourcesValuePerArea', 'ресурсы на площадь'],
-  ['guardMultiplier', 'множитель охраны'], ['guardCutoffValue', 'порог охраны'], ['guardWeeklyIncrement', 'рост охраны'],
-  ['diplomacyModifier', 'дипломатия'], ['guardReactionDistribution', 'нрав охраны'],
-  ['guardedContentPool', 'пул под охраной'], ['unguardedContentPool', 'пул без охраны'], ['resourcesContentPool', 'пул ресурсов'],
-  ['randomHireInitialUnitIncrement', 'стартовый запас найма'], ['randomHireEnableWeeklyUnitIncrement', 'прирост найма'],
+  ['size', tr("размер")], ['layout', tr("ландшафт")],
+  ['guardedContentValue', tr("ценность под охраной")], ['guardedContentValuePerArea', tr("под охраной на площадь")],
+  ['unguardedContentValue', tr("ценность без охраны")], ['unguardedContentValuePerArea', tr("без охраны на площадь")],
+  ['resourcesValue', tr("ценность ресурсов")], ['resourcesValuePerArea', tr("ресурсы на площадь")],
+  ['guardMultiplier', tr("множитель охраны")], ['guardCutoffValue', tr("порог охраны")], ['guardWeeklyIncrement', tr("рост охраны")],
+  ['diplomacyModifier', tr("дипломатия")], ['guardReactionDistribution', tr("нрав охраны")],
+  ['guardedContentPool', tr("пул под охраной")], ['unguardedContentPool', tr("пул без охраны")], ['resourcesContentPool', tr("пул ресурсов")],
+  ['randomHireInitialUnitIncrement', tr("стартовый запас найма")], ['randomHireEnableWeeklyUnitIncrement', tr("прирост найма")],
 ]
 
 const show = (v: unknown) => (Array.isArray(v) ? v.join(', ') : String(v ?? '—'))
@@ -53,15 +54,15 @@ export function checkSymmetry(v: Variant): { pairs: PairReport[]; unpaired: stri
       if (a !== b) diffs.push(`${label}: ${show(z[k])} ≠ ${show(w[k])}`)
     }
     const setsA = asList(z.mandatoryContent).map(mirrorId).join(','), setsB = asList(w.mandatoryContent).join(',')
-    if (setsA !== setsB && asList(z.mandatoryContent).join(',') !== setsB) diffs.push(`обязательное наполнение: ${asList(z.mandatoryContent).join(', ')} ≠ ${setsB}`)
+    if (setsA !== setsB && asList(z.mandatoryContent).join(',') !== setsB) diffs.push(tr("обязательное наполнение: {0} ≠ {1}", [asList(z.mandatoryContent).join(', '), setsB]))
     const limA = asList(z.contentCountLimits).map(mirrorId).sort().join(','), limB = asList(w.contentCountLimits).sort().join(',')
-    if (limA !== limB && asList(z.contentCountLimits).sort().join(',') !== limB) diffs.push('лимиты объектов отличаются')
-    if (objectsSignature(z) !== objectsSignature(w)) diffs.push('главные объекты отличаются (тип, охрана или застройка)')
+    if (limA !== limB && asList(z.contentCountLimits).sort().join(',') !== limB) diffs.push(tr("лимиты объектов отличаются"))
+    if (objectsSignature(z) !== objectsSignature(w)) diffs.push(tr("главные объекты отличаются (тип, охрана или застройка)"))
     const links = (n: string) => v.connections.filter(c => (c.from === n || c.to === n) && c.connectionType !== 'Proximity')
     const la = links(z.name), lb = links(w.name)
-    if (la.length !== lb.length) diffs.push(`связей: ${la.length} ≠ ${lb.length}`)
+    if (la.length !== lb.length) diffs.push(tr("связей: {0} ≠ {1}", [la.length, lb.length]))
     const ga = la.map(c => c.guardValue ?? 0).sort((x, y) => x - y).join(','), gb = lb.map(c => c.guardValue ?? 0).sort((x, y) => x - y).join(',')
-    if (la.length === lb.length && ga !== gb) diffs.push(`охрана связей: ${ga} ≠ ${gb}`)
+    if (la.length === lb.length && ga !== gb) diffs.push(tr("охрана связей: {0} ≠ {1}", [ga, gb]))
     pairs.push({ a: z.name, b: w.name, diffs })
   }
   return { pairs, unpaired }

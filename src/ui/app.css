@@ -501,3 +501,13 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .canvas .node-name { font-family: 'IBM Plex Sans Condensed', var(--font-ui); font-weight: 700; }
 .sub-details { display: grid; gap: 6px; } .sub-details > summary { cursor: pointer; list-style: none; } .sub-details > summary::before { content: '▸ '; color: var(--text-dim); } .sub-details[open] > summary::before { content: '▾ '; }
 .sub-details[open] { gap: 6px; }
+
+.lang-select { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 6px; border-radius: 3px; color: var(--text-dim); }
+.lang-select:hover { background: var(--bg-3); color: var(--text-hi); }
+.lang-select svg { width: 15px; height: 15px; flex: none; }
+.lang-select select { appearance: none; background: none; border: 0; color: inherit; font: 12px var(--font-ui); cursor: pointer; padding: 0 2px; max-width: 120px; }
+.lang-select select:focus-visible { outline: 2px solid var(--azure); outline-offset: 1px; }
+.lang-select option { background: var(--bg-2); color: var(--text); }
+.lang-select.compact { position: relative; }
+.lang-select.compact .code { font: 600 11px var(--font-ui); letter-spacing: 0.03em; }
+.lang-select.compact select { position: absolute; inset: 0; opacity: 0; width: 100%; max-width: none; }

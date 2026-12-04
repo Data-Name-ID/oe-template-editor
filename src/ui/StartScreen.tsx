@@ -5,6 +5,8 @@ import { builtinPreviewUrl, loadBuiltin, forgetHandle, type BuiltinEntry } from 
 import { useEditor } from '../core/store'
 import { MOD } from './nav'
 import { readSession, clearSession } from '../core/session'
+import { tr, trn, locale } from '../i18n'
+import { LanguageSelect } from './LanguageSelect'
 
 const entries = index as BuiltinEntry[]
 
@@ -33,48 +35,41 @@ export function StartScreen(props: { onNew: () => void; onOpen: () => void; them
     <div className="start">
       <div className="start-inner">
         <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-          <h1 style={{ flex: 1 }}>
-            Редактор шаблонов Olden Era
-            <small>Шаблоны генератора случайных карт (*.rmg.json): зоны, связи, наполнение, правила победы.</small>
-          </h1>
-          <button className="btn icon" onClick={() => props.setTheme(props.theme === 'dark' ? 'parchment' : 'dark')} title="Сменить тему">
-            {props.theme === 'dark' ? <Sun aria-label="Светлая тема" /> : <Moon aria-label="Тёмная тема" />}
+          <h1 style={{ flex: 1 }}>{trn("Редактор шаблонов Olden Era{0}", [<small>{tr("Шаблоны генератора случайных карт (*.rmg.json): зоны, связи, наполнение, правила победы.")}</small>])}</h1>
+          <LanguageSelect />
+          <button className="btn icon" onClick={() => props.setTheme(props.theme === 'dark' ? 'parchment' : 'dark')} title={tr("Сменить тему")}>
+            {props.theme === 'dark' ? <Sun aria-label={tr("Светлая тема")} /> : <Moon aria-label={tr("Тёмная тема")} />}
           </button>
         </div>
         <div className="start-actions">
-          <button className="btn primary" onClick={props.onNew}><FilePlus2 aria-hidden />Новый шаблон</button>
-          <button className="btn secondary" onClick={props.onOpen}><FolderOpen aria-hidden />Открыть файл… <kbd>{MOD}O</kbd></button>
+          <button className="btn primary" onClick={props.onNew}><FilePlus2 aria-hidden />{tr("Новый шаблон")}</button>
+          <button className="btn secondary" onClick={props.onOpen}><FolderOpen aria-hidden />{trn("Открыть файл… {0}", [<kbd>{MOD}O</kbd>])}</button>
         </div>
         {session && (
           <div className="drop-hint" style={{ borderStyle: 'solid', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ flex: 1 }}>
-              Незакрытая работа: <b style={{ color: 'var(--text-hi)' }}>{session.doc.name}</b>
-              {session.fileName && <> · <code>{session.fileName}</code></>} · {new Date(session.at).toLocaleString('ru-RU')}
-              {session.dirty && <span className="warn-text"> · есть несохранённые изменения</span>}
+            <span style={{ flex: 1 }}>{trn("Незакрытая работа: {0}", [<b style={{ color: 'var(--text-hi)' }}>{session.doc.name}</b>])}{session.fileName && <> · <code>{session.fileName}</code></>} · {new Date(session.at).toLocaleString(locale())}
+              {session.dirty && <span className="warn-text">{" "}{tr("· есть несохранённые изменения")}</span>}
             </span>
-            <button className="btn primary" onClick={() => { useEditor.getState().load(session.doc, session.fileName); if (session.dirty) useEditor.setState({ dirty: true }) }}>Продолжить</button>
-            <button className="btn" onClick={() => { clearSession(); setSession(null) }}>Забыть</button>
+            <button className="btn primary" onClick={() => { useEditor.getState().load(session.doc, session.fileName); if (session.dirty) useEditor.setState({ dirty: true }) }}>{tr("Продолжить")}</button>
+            <button className="btn" onClick={() => { clearSession(); setSession(null) }}>{tr("Забыть")}</button>
           </div>
         )}
-        <p className="drop-hint">
-          Файл можно перетащить в окно. Шаблоны игры лежат в папке <code>HeroesOldenEra_Data\StreamingAssets\map_templates</code>;
-          свой шаблон положите туда вместе с картинкой <code>.png</code> того же имени и перезапустите игру.
-        </p>
+        <p className="drop-hint">{trn("Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.", [<code>HeroesOldenEra_Data\StreamingAssets\map_templates</code>, <code>.png</code>])}</p>
 
-        <h2>Шаблоны игры <span className="muted" style={{ font: '12px var(--font-ui)' }}>— откройте любой как основу</span></h2>
+        <h2>{trn("Шаблоны игры {0}", [<span className="muted" style={{ font: '12px var(--font-ui)' }}>{tr("— откройте любой как основу")}</span>])}</h2>
         <div className="start-filters">
-          <input className="text" placeholder="Поиск по названию" value={q} onChange={e => setQ(e.target.value)} />
-          <div className="seg" role="group" aria-label="Игроков">
+          <input className="text" placeholder={tr("Поиск по названию")} value={q} onChange={e => setQ(e.target.value)} />
+          <div className="seg" role="group" aria-label={tr("Игроков")}>
             {[0, 2, 3, 4, 5].map(n => (
-              <button key={n} className={players === n ? 'on' : ''} onClick={() => setPlayers(n)}>{n === 0 ? 'Все' : n === 5 ? '5–8' : n}</button>
+              <button key={n} className={players === n ? 'on' : ''} onClick={() => setPlayers(n)}>{n === 0 ? tr("Все") : n === 5 ? '5–8' : n}</button>
             ))}
           </div>
-          <div className="seg" role="group" aria-label="Режим">
-            {([['', 'Любой режим'], ['Classic', 'Классика'], ['SingleHero', 'Один герой']] as const).map(([v, l]) => (
+          <div className="seg" role="group" aria-label={tr("Режим")}>
+            {([['', tr("Любой режим")], ['Classic', tr("Классика")], ['SingleHero', tr("Один герой")]] as const).map(([v, l]) => (
               <button key={v} className={mode === v ? 'on' : ''} onClick={() => setMode(v)}>{l}</button>
             ))}
           </div>
-          <span className="muted">{list.length} из {entries.length}</span>
+          <span className="muted">{tr("{0} из {1}", [list.length, entries.length])}</span>
         </div>
         <div className="tpl-grid">
           {list.map(e => {
@@ -83,14 +78,12 @@ export function StartScreen(props: { onNew: () => void; onOpen: () => void; them
               <button key={e.file} className="tpl" onClick={() => open(e)}>
                 <div className="tpl-img">{url && <img src={url} alt="" loading="lazy" />}</div>
                 <div className="tpl-name">{e.name}</div>
-                <div className="tpl-meta">{e.players} игр. · {e.sizeX}×{e.sizeZ} · {e.gameMode === 'SingleHero' ? 'один герой' : 'классика'}</div>
+                <div className="tpl-meta">{tr("{0} игр. · {1}×{2} · {3}", [e.players, e.sizeX, e.sizeZ, e.gameMode === 'SingleHero' ? tr("один герой") : tr("классика")])}</div>
               </button>
             )
           })}
         </div>
-        <p className="muted" style={{ marginTop: 30, fontSize: 12 }}>
-          Неофициальный инструмент сообщества. Heroes of Might and Magic: Olden Era — товарный знак Ubisoft; разработчик игры — Unfrozen.
-        </p>
+        <p className="muted" style={{ marginTop: 30, fontSize: 12 }}>{tr("Неофициальный инструмент сообщества. Heroes of Might and Magic: Olden Era — товарный знак Ubisoft; разработчик игры — Unfrozen.")}</p>
       </div>
     </div>
   )

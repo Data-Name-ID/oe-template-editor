@@ -1,15 +1,16 @@
 // Derived game-rule facts: win-condition label, tournament dates, and the lobby info card (descBlocks).
 import type { Template } from './types'
+import { tr } from '../i18n'
 
 export const WIN_CONDITIONS = [
-  { value: 'win_condition_1', label: 'Классика' },
-  { value: 'win_condition_2', label: 'Захват столицы (команды)' },
-  { value: 'win_condition_3', label: 'Удержание столицы' },
-  { value: 'win_condition_4', label: 'Финальная битва' },
-  { value: 'win_condition_5', label: 'Удержание города' },
-  { value: 'win_condition_6', label: 'Турнир' },
-  { value: 'win_condition_7', label: 'win_condition_7 (не используется)' },
-  { value: 'win_condition_8', label: 'Гибель хранителя' },
+  { value: 'win_condition_1', label: tr("Классика") },
+  { value: 'win_condition_2', label: tr("Захват столицы (команды)") },
+  { value: 'win_condition_3', label: tr("Удержание столицы") },
+  { value: 'win_condition_4', label: tr("Финальная битва") },
+  { value: 'win_condition_5', label: tr("Удержание города") },
+  { value: 'win_condition_6', label: tr("Турнир") },
+  { value: 'win_condition_7', label: tr("win_condition_7 (не используется)") },
+  { value: 'win_condition_8', label: tr("Гибель хранителя") },
 ]
 
 /** Precedence reproducing the built-in labels (63 of 66 files). */
@@ -34,7 +35,7 @@ export function battleDates(announce: number[], days: number[]) {
   return announce.map((a, i) => {
     const day = a + (days[i] ?? 0)
     const c = mwd(day)
-    return { day, code: c, label: `месяц ${c[0]}, неделя ${c[1]}, день ${c[2]}` }
+    return { day, code: c, label: tr("месяц {0}, неделя {1}, день {2}", [c[0], c[1], c[2]]) }
   })
 }
 
@@ -114,19 +115,19 @@ export function autoTags(t: Template): string {
 export function descDrift(t: Template, blocks: { type: string; p?: string[] }[]): string[] {
   const out: string[] = []
   const size = blocks.find(b => b.type === 'size')
-  if (size && (size.p?.[2] !== String(t.sizeX) || size.p?.[3] !== String(t.sizeZ))) out.push(`Размер в карточке ${size.p?.[2]}×${size.p?.[3]}, а на самом деле ${t.sizeX}×${t.sizeZ}`)
+  if (size && (size.p?.[2] !== String(t.sizeX) || size.p?.[3] !== String(t.sizeZ))) out.push(tr("Размер в карточке {0}×{1}, а на самом деле {2}×{3}", [size.p?.[2], size.p?.[3], t.sizeX, t.sizeZ]))
   const pl = blocks.find(b => b.type === 'players' && b.p?.[0]?.startsWith('playersAndCommands'))
-  if (pl && pl.p?.[2] !== String(t.spawnInfos.length)) out.push(`Игроков в карточке ${pl.p?.[2]}, а в шаблоне ${t.spawnInfos.length}`)
+  if (pl && pl.p?.[2] !== String(t.spawnInfos.length)) out.push(tr("Игроков в карточке {0}, а в шаблоне {1}", [pl.p?.[2], t.spawnInfos.length]))
   const w = (t.gameRules.winConditions ?? {}) as Record<string, unknown>
   const dates = blocks.find(b => b.type === 'dates')
   if (w.tournament) {
     const calc = battleDates((w.tournamentAnnounceDays as number[]) ?? [], (w.tournamentDays as number[]) ?? []).map(d => d.code).join(',')
-    if (dates && dates.p?.[2] !== calc) out.push(`Даты турнира в карточке ${dates.p?.[2]}, по правилам ${calc}`)
-    if (!dates) out.push('Включён турнир, но в карточке нет дат')
+    if (dates && dates.p?.[2] !== calc) out.push(tr("Даты турнира в карточке {0}, по правилам {1}", [dates.p?.[2], calc]))
+    if (!dates) out.push(tr("Включён турнир, но в карточке нет дат"))
   }
   const hm = blocks.find(b => b.p?.[1] === 'template_map_desc_hero_max')
-  if (hm && hm.p?.[2] !== String(t.gameRules.heroCountMax)) out.push(`Макс. героев в карточке ${hm.p?.[2]}, в правилах ${t.gameRules.heroCountMax}`)
-  if (blocks[0]?.p?.[0] && blocks[0].p[0] !== t.description) out.push('Первый текст карточки не совпадает с ключом описания шаблона')
+  if (hm && hm.p?.[2] !== String(t.gameRules.heroCountMax)) out.push(tr("Макс. героев в карточке {0}, в правилах {1}", [hm.p?.[2], t.gameRules.heroCountMax]))
+  if (blocks[0]?.p?.[0] && blocks[0].p[0] !== t.description) out.push(tr("Первый текст карточки не совпадает с ключом описания шаблона"))
   return out
 }
 

@@ -5,6 +5,7 @@ import type { Connection, Variant, Zone } from '../core/types'
 import { addConnection, addZone, deleteSelection } from '../core/ops'
 import { zoneRole, playerIndex, connectionStyle, BIOMES } from '../core/model'
 import { issuesFor } from '../core/validate'
+import { tr } from '../i18n'
 
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; vx: number; vy: number }
@@ -258,7 +259,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
         onPointerLeave={() => setHover(null)}
         onDoubleClick={onDouble}
         role="application"
-        aria-label="Граф зон и связей"
+        aria-label={tr("Граф зон и связей")}
       >
         <defs>
           <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
@@ -478,14 +479,14 @@ function overlayValues(v: Variant | undefined, overlay: Overlay) {
       n++
     }
     const colors = ['#2f5d8a', '#8a3a2f', '#3f7a45', '#8a6d2f', '#5d3f8a', '#2f7a7a']
-    for (const z of v.zones) { const k = comp.get(z.name)!; vals.set(z.name, { t: 0, text: n > 1 ? `часть ${k + 1}` : '', color: colors[k % colors.length] }) }
+    for (const z of v.zones) { const k = comp.get(z.name)!; vals.set(z.name, { t: 0, text: n > 1 ? tr("часть {0}", [k + 1]) : '', color: colors[k % colors.length] }) }
     return vals
   }
   if (overlay === 'biome') {
     for (const z of v.zones) {
       const b = z.zoneBiome
       const lits = b?.args.filter(a => !a.startsWith('differentFrom')) ?? []
-      const text = !b ? '—' : b.type === 'FromList' ? (lits.length ? lits.map(a => BIOMES.find(x => x.value.toLowerCase() === a.toLowerCase())?.label ?? a).join(', ') : 'любой') : b.type === 'MatchZone' ? 'как у ' + (b.args[0] ?? '') : 'как у города'
+      const text = !b ? '—' : b.type === 'FromList' ? (lits.length ? lits.map(a => BIOMES.find(x => x.value.toLowerCase() === a.toLowerCase())?.label ?? a).join(', ') : tr("любой")) : b.type === 'MatchZone' ? tr("как у {0}", [(b.args[0] ?? '')]) : tr("как у города")
       const first = b?.type === 'FromList' && b.args.length === 1 ? b.args[0] : ''
       vals.set(z.name, { t: 0, text, color: first ? `var(--biome-${first.toLowerCase()}, var(--heat-lo))` : 'var(--heat-lo)' })
     }
@@ -502,11 +503,11 @@ function overlayValues(v: Variant | undefined, overlay: Overlay) {
 }
 
 function Legend({ overlay, metric }: { overlay: Overlay; metric: Map<string, { t: number; text: string }> }) {
-  const title = { guarded: 'Ценность охраняемого наполнения', resources: 'Ценность ресурсов', guard: 'Множитель охраны', biome: 'Биом зоны', split: 'Части карты без «соседства»', none: '' }[overlay]
+  const title = { guarded: tr("Ценность охраняемого наполнения"), resources: tr("Ценность ресурсов"), guard: tr("Множитель охраны"), biome: tr("Биом зоны"), split: tr("Части карты без «соседства»"), none: '' }[overlay]
   if (overlay === 'biome') return <div className="legend"><b>{title}</b></div>
   if (overlay === 'split') {
     const parts = new Set([...metric.values()].map(m => m.text)).size
-    return <div className="legend"><b>{title}</b><span className="muted">{parts > 1 ? `${parts} части: игроки из разных частей встречаются только в турнире или на арене` : 'карта связна — все игроки могут встретиться'}</span></div>
+    return <div className="legend"><b>{title}</b><span className="muted">{parts > 1 ? tr("{0} части: игроки из разных частей встречаются только в турнире или на арене", [parts]) : tr("карта связна — все игроки могут встретиться")}</span></div>
   }
   const texts = [...metric.values()].sort((a, b) => a.t - b.t)
   return (

@@ -3,6 +3,7 @@
 // parchment ground, numbered player discs, town markers, connection lines. No game assets.
 import type { Variant } from './types'
 import type { Point } from './store'
+import { tr } from '../i18n'
 
 const SIZE = 700
 
@@ -109,7 +110,7 @@ export async function savePreview(v: Variant, pos: Record<string, Point>, name: 
   const w = window as unknown as { showSaveFilePicker?: (o: unknown) => Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }> }
   if (w.showSaveFilePicker) {
     try {
-      const h = await w.showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'Картинка шаблона', accept: { 'image/png': ['.png'] } }] })
+      const h = await w.showSaveFilePicker({ suggestedName: fileName, types: [{ description: tr("Картинка шаблона"), accept: { 'image/png': ['.png'] } }] })
       const wr = await h.createWritable(); await wr.write(blob); await wr.close()
       return fileName
     } catch (e) {

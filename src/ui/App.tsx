@@ -23,15 +23,17 @@ import { NewTemplateDialog } from './NewTemplateDialog'
 import { MOD, jumpToIssue } from './nav'
 import { HelpDialog } from './HelpDialog'
 import { startAutosave, goHome } from '../core/session'
+import { tr, trn } from '../i18n'
+import { LanguageSelect } from './LanguageSelect'
 
 const SECTIONS: { id: Section; label: string; icon: typeof MapIcon; key: string }[] = [
-  { id: 'map', label: 'Карта зон', icon: MapIcon, key: '1' },
-  { id: 'rules', label: 'Правила и игроки', icon: Scale, key: '2' },
-  { id: 'bans', label: 'Запреты', icon: Ban, key: '3' },
-  { id: 'content', label: 'Наполнение', icon: Package, key: '4' },
-  { id: 'layouts', label: 'Ландшафт зон', icon: Mountain, key: '5' },
-  { id: 'overrides', label: 'Охрана объектов', icon: Coins, key: '6' },
-  { id: 'description', label: 'Карточка в игре', icon: ScrollText, key: '7' },
+  { id: 'map', label: tr("Карта зон"), icon: MapIcon, key: '1' },
+  { id: 'rules', label: tr("Правила и игроки"), icon: Scale, key: '2' },
+  { id: 'bans', label: tr("Запреты"), icon: Ban, key: '3' },
+  { id: 'content', label: tr("Наполнение"), icon: Package, key: '4' },
+  { id: 'layouts', label: tr("Ландшафт зон"), icon: Mountain, key: '5' },
+  { id: 'overrides', label: tr("Охрана объектов"), icon: Coins, key: '6' },
+  { id: 'description', label: tr("Карточка в игре"), icon: ScrollText, key: '7' },
   { id: 'json', label: 'JSON', icon: Braces, key: '8' },
 ]
 
@@ -72,9 +74,9 @@ export function App() {
     if (errors.length && !force) { setConfirmSave(errors); return }
     try {
       const name = await saveToDisk(doc, fileName, saveAs)
-      if (name) { useEditor.getState().markSaved(name); useEditor.getState().notify(`Сохранено: ${name}`) }
+      if (name) { useEditor.getState().markSaved(name); useEditor.getState().notify(tr("Сохранено: {0}", [name])) }
     } catch (e) {
-      useEditor.getState().notify('Не удалось сохранить: ' + (e as Error).message, 'error')
+      useEditor.getState().notify(tr("Не удалось сохранить: {0}", [(e as Error).message]), 'error')
     }
   }
 
@@ -105,12 +107,12 @@ export function App() {
     setDragOver(false)
     const f = e.dataTransfer.files?.[0]
     if (!f) return
-    if (useEditor.getState().dirty && !confirm('Есть несохранённые изменения. Открыть другой файл?')) return
+    if (useEditor.getState().dirty && !confirm(tr("Есть несохранённые изменения. Открыть другой файл?"))) return
     try {
       const r = await openFromFile(f)
       useEditor.getState().load(r.doc, r.fileName)
     } catch (err) {
-      useEditor.getState().notify('Не удалось открыть: ' + (err as Error).message, 'error')
+      useEditor.getState().notify(tr("Не удалось открыть: {0}", [(err as Error).message]), 'error')
     }
   }
 
@@ -145,10 +147,10 @@ export function App() {
         setTheme={setTheme}
         setMinimal={setMinimal}
       />
-      <aside className="left" aria-label="Разделы шаблона">
+      <aside className="left" aria-label={tr("Разделы шаблона")}>
         <nav className="nav">
           {SECTIONS.map(s => (
-            <button key={s.id} className={section === s.id ? 'on' : ''} onClick={() => useEditor.getState().setSection(s.id)} title={`Клавиша ${s.key}`}>
+            <button key={s.id} className={section === s.id ? 'on' : ''} onClick={() => useEditor.getState().setSection(s.id)} title={tr("Клавиша {0}", [s.key])}>
               <s.icon aria-hidden />
               {s.label}
               <SectionCount id={s.id} />
@@ -167,7 +169,7 @@ export function App() {
         {section === 'description' && <DescriptionPage />}
         {section === 'json' && <JsonPage />}
       </main>
-      {showRight && <aside className="right" aria-label="Свойства"><Inspector /></aside>}
+      {showRight && <aside className="right" aria-label={tr("Свойства")}><Inspector /></aside>}
       {problemsOpen && <ProblemsPanel onClose={() => setProblemsOpen(false)} />}
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}
       {newDlg && <NewTemplateDialog onClose={() => setNewDlg(false)} />}
@@ -175,15 +177,15 @@ export function App() {
       {confirmSave && (
         <div className="overlay" onMouseDown={() => setConfirmSave(null)}>
           <div className="dialog" role="alertdialog" aria-labelledby="cs-title" onMouseDown={e => e.stopPropagation()}>
-            <h2 id="cs-title">В шаблоне есть ошибки</h2>
-            <p className="muted">Игра, скорее всего, не сможет сгенерировать карту по этому шаблону:</p>
+            <h2 id="cs-title">{tr("В шаблоне есть ошибки")}</h2>
+            <p className="muted">{tr("Игра, скорее всего, не сможет сгенерировать карту по этому шаблону:")}</p>
             <ul className="problems" style={{ maxHeight: 220 }}>
               {confirmSave.slice(0, 12).map((i, k) => <li key={k}><span className="lvl error">!</span>{i.text}</li>)}
-              {confirmSave.length > 12 && <li className="muted">…и ещё {confirmSave.length - 12}</li>}
+              {confirmSave.length > 12 && <li className="muted">{tr("…и ещё {0}", [confirmSave.length - 12])}</li>}
             </ul>
             <div className="actions">
-              <button className="btn secondary" onClick={() => { setConfirmSave(null); setProblemsOpen(true) }}>Показать проблемы</button>
-              <button className="btn primary" onClick={() => { setConfirmSave(null); requestSave(false, true) }}>Всё равно сохранить</button>
+              <button className="btn secondary" onClick={() => { setConfirmSave(null); setProblemsOpen(true) }}>{tr("Показать проблемы")}</button>
+              <button className="btn primary" onClick={() => { setConfirmSave(null); requestSave(false, true) }}>{tr("Всё равно сохранить")}</button>
             </div>
           </div>
         </div>
@@ -222,45 +224,44 @@ function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => vo
   const warns = issues.filter(i => i.level === 'warning').length
   return (
     <header className="top">
-      <button className="brand" onClick={goHome} title="К списку шаблонов. Открытый шаблон сохранится, его можно будет продолжить"><ChevronLeft aria-hidden className="brand-back" />Olden Era <small>·</small> шаблоны</button>
-      <button className="btn icon" onClick={props.onNew} title="Новый шаблон"><FilePlus2 aria-label="Новый" /></button>
-      <button className="btn icon" onClick={props.onOpen} title={`Открыть (${MOD}O)`}><FolderOpen aria-label="Открыть" /></button>
-      <button className="btn" onClick={props.onSave} title={`Сохранить (${MOD}S), сохранить как — ${MOD}⇧S`}><Save aria-hidden />Сохранить</button>
+      <button className="brand" onClick={goHome} title={tr("К списку шаблонов. Открытый шаблон сохранится, его можно будет продолжить")}><ChevronLeft aria-hidden className="brand-back" />{trn("Olden Era {0} шаблоны", [<small>·</small>])}</button>
+      <button className="btn icon" onClick={props.onNew} title={tr("Новый шаблон")}><FilePlus2 aria-label={tr("Новый")} /></button>
+      <button className="btn icon" onClick={props.onOpen} title={tr("Открыть ({0}O)", [MOD])}><FolderOpen aria-label={tr("Открыть")} /></button>
+      <button className="btn" onClick={props.onSave} title={tr("Сохранить ({0}S), сохранить как — {1}⇧S", [MOD, MOD])}><Save aria-hidden />{tr("Сохранить")}</button>
       <span className="sep" />
-      <button className="btn icon" disabled={!past.length} onClick={() => useEditor.getState().undo()} title={past.length ? `Отменить: ${past[past.length - 1].label} (${MOD}Z)` : 'Нечего отменять'}><Undo2 aria-label="Отменить" /></button>
-      <button className="btn icon" disabled={!future.length} onClick={() => useEditor.getState().redo()} title={future.length ? `Повторить: ${future[0].label} (${MOD}⇧Z)` : 'Нечего повторять'}><Redo2 aria-label="Повторить" /></button>
+      <button className="btn icon" disabled={!past.length} onClick={() => useEditor.getState().undo()} title={past.length ? tr("Отменить: {0} ({1}Z)", [past[past.length - 1].label, MOD]) : tr("Нечего отменять")}><Undo2 aria-label={tr("Отменить")} /></button>
+      <button className="btn icon" disabled={!future.length} onClick={() => useEditor.getState().redo()} title={future.length ? tr("Повторить: {0} ({1}⇧Z)", [future[0].label, MOD]) : tr("Нечего повторять")}><Redo2 aria-label={tr("Повторить")} /></button>
       <span className="sep" />
-      <div className="docname" title={fileName || 'Файл ещё не сохранён'}>
-        {dirty && <span className="dirty-dot" title="Есть несохранённые изменения" />}
-        <b>{doc.name || 'Без имени'}</b>
-        <span>{doc.sizeX}×{doc.sizeZ} · {doc.spawnInfos.length} игр. · {doc.gameMode === 'SingleHero' ? 'один герой' : 'классика'}</span>
+      <div className="docname" title={fileName || tr("Файл ещё не сохранён")}>
+        {dirty && <span className="dirty-dot" title={tr("Есть несохранённые изменения")} />}
+        <b>{doc.name || tr("Без имени")}</b>
+        <span>{tr("{0}×{1} · {2} игр. · {3}", [doc.sizeX, doc.sizeZ, doc.spawnInfos.length, doc.gameMode === 'SingleHero' ? tr("один герой") : tr("классика")])}</span>
       </div>
       <span className="sep" />
-      <div className="variant-tabs" role="tablist" aria-label="Варианты карты">
+      <div className="variant-tabs" role="tablist" aria-label={tr("Варианты карты")}>
         {doc.variants.map((_, i) => (
           <button key={i} role="tab" aria-selected={i === variant} className={'btn' + (i === variant ? ' on' : '')}
-            onClick={() => useEditor.getState().setVariant(i)} title="Генератор выбирает один из вариантов случайно">
-            Вариант {i + 1}
-          </button>
+            onClick={() => useEditor.getState().setVariant(i)} title={tr("Генератор выбирает один из вариантов случайно")}>{tr("Вариант {0}", [i + 1])}</button>
         ))}
-        <button className="btn small" onClick={() => addVariant(variant)} title="Добавить вариант (копия текущего)">+</button>
+        <button className="btn small" onClick={() => addVariant(variant)} title={tr("Добавить вариант (копия текущего)")}>+</button>
         {doc.variants.length > 1 && (
-          <button className="btn small icon" title="Удалить текущий вариант" onClick={() => { if (confirm(`Удалить вариант ${variant + 1}? Это можно отменить.`)) deleteVariant(variant) }}><X aria-label="Удалить вариант" /></button>
+          <button className="btn small icon" title={tr("Удалить текущий вариант")} onClick={() => { if (confirm(tr("Удалить вариант {0}? Это можно отменить.", [variant + 1]))) deleteVariant(variant) }}><X aria-label={tr("Удалить вариант")} /></button>
         )}
       </div>
       <span className="spacer" />
-      <button className="btn problems-btn" onClick={props.onProblems} title="Проверка шаблона">
+      <button className="btn problems-btn" onClick={props.onProblems} title={tr("Проверка шаблона")}>
         {errors ? <><CircleAlert aria-hidden className="e" /><span className="e">{errors}</span></> : <Check aria-hidden className="ok" />}
-        {warns > 0 && <span className="w">{warns} предупр.</span>}
-        {!errors && !warns && <span className="ok">без ошибок</span>}
+        {warns > 0 && <span className="w">{tr("{0} предупр.", [warns])}</span>}
+        {!errors && !warns && <span className="ok">{tr("без ошибок")}</span>}
       </button>
       <button className={'btn' + (expertOn ? ' on' : '')} onClick={() => useEditor.getState().setExpert(!expertOn)} aria-pressed={expertOn}
-        title="Подробный режим: ключи JSON, редкие и служебные поля, поля движка">Подробно</button>
-      <button className="btn" onClick={props.onPalette} title="Все команды"><Search aria-hidden /><kbd>{MOD}K</kbd></button>
-      <button className="btn icon" onClick={props.onHelp} title="Справка (?)"><CircleHelp aria-label="Справка" /></button>
-      <button className="btn icon" onClick={() => props.setMinimal(m => !m)} title="Скрыть боковые панели ( \\ )"><PanelLeftClose aria-label="Скрыть панели" /></button>
-      <button className="btn icon" onClick={() => props.setTheme(props.theme === 'dark' ? 'parchment' : 'dark')} title={props.theme === 'dark' ? 'Светлая тема «Пергамент»' : 'Тёмная тема'}>
-        {props.theme === 'dark' ? <Sun aria-label="Светлая тема" /> : <Moon aria-label="Тёмная тема" />}
+        title={tr("Подробный режим: ключи JSON, редкие и служебные поля, поля движка")}>{tr("Подробно")}</button>
+      <button className="btn" onClick={props.onPalette} title={tr("Все команды")}><Search aria-hidden /><kbd>{MOD}K</kbd></button>
+      <button className="btn icon" onClick={props.onHelp} title={tr("Справка (?)")}><CircleHelp aria-label={tr("Справка")} /></button>
+      <button className="btn icon" onClick={() => props.setMinimal(m => !m)} title={tr("Скрыть боковые панели ( \\\\ )")}><PanelLeftClose aria-label={tr("Скрыть панели")} /></button>
+      <LanguageSelect compact />
+      <button className="btn icon" onClick={() => props.setTheme(props.theme === 'dark' ? 'parchment' : 'dark')} title={props.theme === 'dark' ? tr("Светлая тема «Пергамент»") : tr("Тёмная тема")}>
+        {props.theme === 'dark' ? <Sun aria-label={tr("Светлая тема")} /> : <Moon aria-label={tr("Тёмная тема")} />}
       </button>
     </header>
   )
@@ -272,25 +273,19 @@ function ProblemsPanel({ onClose }: { onClose: () => void }) {
   const [onlyErrors, setOnlyErrors] = useState(false)
   const list = onlyErrors ? issues.filter(i => i.level === 'error') : issues
   return (
-    <section className="bottom" aria-label="Проблемы">
-      <div className="bottom-head">
-        Проверка шаблона
-        <span className="muted" style={{ font: '12px var(--font-ui)' }}>
-          {issues.filter(i => i.level === 'error').length} ошибок, {issues.filter(i => i.level === 'warning').length} предупреждений, {issues.filter(i => i.level === 'info').length} замечаний
-        </span>
-        <span className="spacer" />
-        <label className="toggle" style={{ font: '12px var(--font-ui)' }}><input type="checkbox" checked={onlyErrors} onChange={e => setOnlyErrors(e.target.checked)} />только ошибки</label>
-        <button className="btn icon" onClick={onClose} title="Закрыть"><X aria-label="Закрыть" /></button>
+    <section className="bottom" aria-label={tr("Проблемы")}>
+      <div className="bottom-head">{trn("Проверка шаблона{0}{1}", [<span className="muted" style={{ font: '12px var(--font-ui)' }}>{tr("{0} ошибок, {1} предупреждений, {2} замечаний", [issues.filter(i => i.level === 'error').length, issues.filter(i => i.level === 'warning').length, issues.filter(i => i.level === 'info').length])}</span>, <span className="spacer" />])}<label className="toggle" style={{ font: '12px var(--font-ui)' }}><input type="checkbox" checked={onlyErrors} onChange={e => setOnlyErrors(e.target.checked)} />{tr("только ошибки")}</label>
+        <button className="btn icon" onClick={onClose} title={tr("Закрыть")}><X aria-label={tr("Закрыть")} /></button>
       </div>
       {list.length === 0 ? (
-        <p className="empty-note" style={{ padding: '8px 12px' }}>Проблем не найдено. Помните, что окончательно шаблон проверяет только игра.</p>
+        <p className="empty-note" style={{ padding: '8px 12px' }}>{tr("Проблем не найдено. Помните, что окончательно шаблон проверяет только игра.")}</p>
       ) : (
         <ul className="problems">
           {list.map((i, k) => (
             <li key={k} onClick={() => jumpToIssue(i)}>
               <span className={'lvl ' + i.level}>{i.level === 'error' ? '!' : i.level === 'warning' ? '•' : 'i'}</span>
               <span>{i.text}</span>
-              {i.variant !== undefined && doc.variants.length > 1 && <span className="where">вариант {i.variant + 1}</span>}
+              {i.variant !== undefined && doc.variants.length > 1 && <span className="where">{tr("вариант {0}", [i.variant + 1])}</span>}
             </li>
           ))}
         </ul>
@@ -310,32 +305,32 @@ function useCommands(o: {
   return useMemo(() => {
     const st = () => useEditor.getState()
     const open = async () => {
-      if (st().dirty && !confirm('Есть несохранённые изменения. Открыть другой файл?')) return
+      if (st().dirty && !confirm(tr("Есть несохранённые изменения. Открыть другой файл?"))) return
       try {
         const r = await openFromDisk()
         if (r) st().load(r.doc, r.fileName)
-      } catch (e) { st().notify('Не удалось открыть: ' + (e as Error).message, 'error') }
+      } catch (e) { st().notify(tr("Не удалось открыть: {0}", [(e as Error).message]), 'error') }
     }
     const list: Command[] = [
-      { id: 'new', group: 'Файл', label: 'Новый шаблон…', run: () => o.setNewDlg(true) },
-      { id: 'open', group: 'Файл', label: 'Открыть файл…', shortcut: `${MOD}O`, run: open },
-      { id: 'save', group: 'Файл', label: 'Сохранить', shortcut: `${MOD}S`, run: () => o.requestSave(false), needsDoc: true },
-      { id: 'saveas', group: 'Файл', label: 'Сохранить как…', shortcut: `${MOD}⇧S`, run: () => o.requestSave(true), needsDoc: true },
-      { id: 'close', group: 'Файл', label: 'К списку шаблонов (работа сохранится)', run: goHome, needsDoc: true },
-      { id: 'undo', group: 'Правка', label: 'Отменить', shortcut: `${MOD}Z`, run: () => st().undo(), needsDoc: true },
-      { id: 'redo', group: 'Правка', label: 'Повторить', shortcut: `${MOD}⇧Z`, run: () => st().redo(), needsDoc: true },
-      { id: 'problems', group: 'Вид', label: 'Показать проверку шаблона', run: () => o.setProblemsOpen(() => true), needsDoc: true },
-      { id: 'theme', group: 'Вид', label: 'Переключить тему (тёмная / пергамент)', run: () => o.setTheme(t => (t === 'dark' ? 'parchment' : 'dark')) },
-      { id: 'expert', group: 'Вид', label: 'Подробный режим (ключи JSON, редкие поля)', run: () => st().setExpert(!st().expert) },
-      { id: 'minimal', group: 'Вид', label: 'Скрыть/показать боковые панели', shortcut: '\\', run: () => o.setMinimal(m => !m), needsDoc: true },
-      { id: 'fit', group: 'Карта', label: 'Показать всю карту', shortcut: 'F', run: () => { st().setSection('map'); setTimeout(() => window.dispatchEvent(new Event('oe:fit'))) }, needsDoc: true },
-      { id: 'relayout', group: 'Карта', label: 'Расставить зоны автоматически', shortcut: 'L', run: () => relayout(), needsDoc: true },
-      { id: 'addzone', group: 'Карта', label: 'Добавить зону', shortcut: 'N', run: () => { const n = addZone(); if (n) { st().setSection('map'); st().select({ kind: 'zone', name: n }) } }, needsDoc: true },
-      { id: 'scheme-save', group: 'Карта', label: 'Сохранить схему (положения и подписи зон) в .editor.json', run: () => { saveScheme().then(n => n && st().notify('Схема сохранена: ' + n)) }, needsDoc: true },
-      { id: 'scheme-load', group: 'Карта', label: 'Загрузить схему из .editor.json', run: () => { loadScheme().then(n => n && st().notify('Схема загружена: ' + n)).catch(e => st().notify((e as Error).message, 'error')) }, needsDoc: true },
-      { id: 'addvariant', group: 'Карта', label: 'Добавить вариант карты (копия текущего)', run: () => addVariant(st().variant), needsDoc: true },
+      { id: 'new', group: tr("Файл"), label: tr("Новый шаблон…"), run: () => o.setNewDlg(true) },
+      { id: 'open', group: tr("Файл"), label: tr("Открыть файл…"), shortcut: `${MOD}O`, run: open },
+      { id: 'save', group: tr("Файл"), label: tr("Сохранить"), shortcut: `${MOD}S`, run: () => o.requestSave(false), needsDoc: true },
+      { id: 'saveas', group: tr("Файл"), label: tr("Сохранить как…"), shortcut: `${MOD}⇧S`, run: () => o.requestSave(true), needsDoc: true },
+      { id: 'close', group: tr("Файл"), label: tr("К списку шаблонов (работа сохранится)"), run: goHome, needsDoc: true },
+      { id: 'undo', group: tr("Правка"), label: tr("Отменить"), shortcut: `${MOD}Z`, run: () => st().undo(), needsDoc: true },
+      { id: 'redo', group: tr("Правка"), label: tr("Повторить"), shortcut: `${MOD}⇧Z`, run: () => st().redo(), needsDoc: true },
+      { id: 'problems', group: tr("Вид"), label: tr("Показать проверку шаблона"), run: () => o.setProblemsOpen(() => true), needsDoc: true },
+      { id: 'theme', group: tr("Вид"), label: tr("Переключить тему (тёмная / пергамент)"), run: () => o.setTheme(t => (t === 'dark' ? 'parchment' : 'dark')) },
+      { id: 'expert', group: tr("Вид"), label: tr("Подробный режим (ключи JSON, редкие поля)"), run: () => st().setExpert(!st().expert) },
+      { id: 'minimal', group: tr("Вид"), label: tr("Скрыть/показать боковые панели"), shortcut: '\\', run: () => o.setMinimal(m => !m), needsDoc: true },
+      { id: 'fit', group: tr("Карта"), label: tr("Показать всю карту"), shortcut: 'F', run: () => { st().setSection('map'); setTimeout(() => window.dispatchEvent(new Event('oe:fit'))) }, needsDoc: true },
+      { id: 'relayout', group: tr("Карта"), label: tr("Расставить зоны автоматически"), shortcut: 'L', run: () => relayout(), needsDoc: true },
+      { id: 'addzone', group: tr("Карта"), label: tr("Добавить зону"), shortcut: 'N', run: () => { const n = addZone(); if (n) { st().setSection('map'); st().select({ kind: 'zone', name: n }) } }, needsDoc: true },
+      { id: 'scheme-save', group: tr("Карта"), label: tr("Сохранить схему (положения и подписи зон) в .editor.json"), run: () => { saveScheme().then(n => n && st().notify(tr("Схема сохранена: {0}", [n]))) }, needsDoc: true },
+      { id: 'scheme-load', group: tr("Карта"), label: tr("Загрузить схему из .editor.json"), run: () => { loadScheme().then(n => n && st().notify(tr("Схема загружена: {0}", [n]))).catch(e => st().notify((e as Error).message, 'error')) }, needsDoc: true },
+      { id: 'addvariant', group: tr("Карта"), label: tr("Добавить вариант карты (копия текущего)"), run: () => addVariant(st().variant), needsDoc: true },
     ]
-    for (const s of SECTIONS) list.push({ id: 'go-' + s.id, group: 'Разделы', label: s.label, shortcut: s.key, run: () => st().setSection(s.id), needsDoc: true })
+    for (const s of SECTIONS) list.push({ id: 'go-' + s.id, group: tr("Разделы"), label: s.label, shortcut: s.key, run: () => st().setSection(s.id), needsDoc: true })
     return list
   }, [o])
 }
