@@ -219,8 +219,9 @@ function candidateGroups(v: Variant, names: string[], g: ZoneGraph, hop: number[
     add([{ p: s, m: FLIP }, { p: t, m: HALF }], 'klein')
     add([{ p: s, m: HALF }, { p: t, m: FLIP }], 'klein')
   }
-  // Templates that are only nearly symmetric: mirror pairs taken from the names (A-… ↔ B-…).
-  {
+  // Templates that are only nearly symmetric: mirror pairs taken from the names (A-… ↔ B-…). Only
+  // without an exact symmetry: zones without a pair in their name would be left free and drift.
+  if (out.length === 1) {
     const pm = namePairs(names, g.nb)
     if (pm.size >= Math.max(4, n * 0.5)) {
       const p = names.map((_, i) => pm.get(i) ?? i)
@@ -695,7 +696,7 @@ export function autoLayout(v: Variant, keep: Record<string, Point> = {}): Record
     // Pushing apart can break the symmetry where zones met head-on; restore it and push once more.
     project(c.G, c.x, c.y)
     removeOverlaps(v, names, c.x, c.y, pinned, false)
-    const s = shownScore(c.x, c.y, edges, r) - 2.5 * Math.log2(c.G.els.length)
+    const s = shownScore(c.x, c.y, edges, r) - 4 * Math.log2(c.G.els.length)
     if (debugScores) debugScores.push('final ' + c.G.label + ':' + c.G.els.length + '=' + s.toFixed(2))
     if (s < bestS - 1e-9) { bestS = s; best = c }
   }
@@ -764,7 +765,7 @@ function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64
       ratios.push((r[a] + r[b] + 100) / d)
     }
     ratios.sort((p, q) => p - q)
-    const k = ratios.length ? Math.min(3, Math.max(1, ratios[Math.floor((ratios.length - 1) * 0.9)])) : 1
+    const k = ratios.length ? Math.min(3, Math.max(1, ratios[Math.floor((ratios.length - 1) * 0.97)])) : 1
     let cx = 0, cy = 0
     for (let i = 0; i < n; i++) { cx += x[i]; cy += y[i] }
     cx /= n; cy /= n
