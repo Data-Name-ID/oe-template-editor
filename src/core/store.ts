@@ -162,7 +162,7 @@ function fixSelection() {
 
 const POS_KEY = 'oe-template-editor:positions:'
 /** Bumped when the automatic layout (layout.ts) changes, so saved automatic layouts are drawn again. */
-const LAYOUT_VERSION = 5
+const LAYOUT_VERSION = 6
 const CAP_KEY = 'oe-template-editor:captions:'
 
 function loadCaptions(name: string): Record<number, Record<string, string>> {

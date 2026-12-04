@@ -58,9 +58,9 @@ export function DescriptionPage() {
             {timeIdx >= 0 && (
               <Field label={tr("Время партии, мин")}>
                 <div className="row">
-                  <NumInput value={Number(blocks[timeIdx].p?.[2])} int min={0} step={15} onChange={(n, c) => { const p = [...(blocks[timeIdx].p ?? [])]; p[2] = String(n ?? 0); upd(timeIdx, { type: 'time', p }, tr("Время"), c) }} />
+                  <NumInput value={Number(blocks[timeIdx].p?.[2])} int min={0} step={15} width={72} onChange={(n, c) => { const p = [...(blocks[timeIdx].p ?? [])]; p[2] = String(n ?? 0); upd(timeIdx, { type: 'time', p }, tr("Время"), c) }} />
                   <span className="muted">–</span>
-                  <NumInput value={Number(blocks[timeIdx].p?.[3])} int min={0} step={15} onChange={(n, c) => { const p = [...(blocks[timeIdx].p ?? [])]; p[3] = String(n ?? 0); upd(timeIdx, { type: 'time', p }, tr("Время"), c) }} />
+                  <NumInput value={Number(blocks[timeIdx].p?.[3])} int min={0} step={15} width={72} onChange={(n, c) => { const p = [...(blocks[timeIdx].p ?? [])]; p[3] = String(n ?? 0); upd(timeIdx, { type: 'time', p }, tr("Время"), c) }} />
                 </div>
               </Field>
             )}

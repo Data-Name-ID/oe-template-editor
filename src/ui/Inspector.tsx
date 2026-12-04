@@ -469,7 +469,7 @@ function ConnectionInspector({ c, index, v }: { c: Connection; index: number; v:
             if (t !== 'Portal') { delete d.portalPlacementRulesFrom; delete d.portalPlacementRulesTo }
           })} />
         </Field>
-        <Help>{type?.hint}{c.connectionType === 'Direct' || c.connectionType === 'Default' ? tr(" Если зоны не удастся сделать соседними, игра молча заменит проход порталом — частая жалоба игроков. Держите связанные зоны рядом и не перегружайте зону связями.") : ''}</Help>
+        <Help>{type?.hint}{c.connectionType === 'Direct' || c.connectionType === 'Default' ? (/[.!?。]$/.test(type?.hint ?? '') ? '' : '.') + tr(" Если зоны не удастся сделать соседними, игра молча заменит проход порталом — частая жалоба игроков. Держите связанные зоны рядом и не перегружайте зону связями.") : ''}</Help>
         {(isProx || c.length !== undefined) && (
           <Field label={tr("Дистанция")} k="length" hint={tr("Желаемое расстояние между зонами при раскладке (в «размерах зоны»; 0 — вплотную)")}>
             <NumInput value={c.length} step={0.25} min={0} optional onChange={(n, co) => setK('length', n, tr("Дистанция"), co)} />

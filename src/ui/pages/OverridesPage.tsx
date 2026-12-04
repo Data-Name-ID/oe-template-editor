@@ -36,7 +36,7 @@ export function OverridesPage() {
                 <tr key={i} className={dup.has(key(o)) ? 'err-text' : ''}>
                   <td>
                     <div className="row"><span style={{ flex: 1 }}><Combo value={o.sid} options={V.contentSid()} onChange={v => edit(tr("Объект"), d => { d.valueOverrides[i].sid = v })} /></span>
-                      {nameOf(o.sid) && <span className="muted" style={{ fontSize: 11.5, whiteSpace: 'nowrap' }}>{nameOf(o.sid)}</span>}</div>
+                      <span className="muted" title={nameOf(o.sid) || undefined} style={{ fontSize: 11.5, whiteSpace: 'nowrap', width: 170, flex: 'none', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nameOf(o.sid)}</span></div>
                   </td>
                   <td><NumInput value={o.variant} int min={-1} optional placeholder={tr("все")} onChange={n => edit(tr("Вариант"), d => { const x = d.valueOverrides[i]; if (n === undefined) delete x.variant; else x.variant = n })} /></td>
                   <td><NumInput value={o.guardValue} int min={0} step={1000} onChange={(n, c) => edit(tr("Сила охраны"), d => { d.valueOverrides[i].guardValue = n ?? 0 }, c)} /></td>

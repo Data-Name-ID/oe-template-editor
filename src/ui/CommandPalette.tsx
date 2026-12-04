@@ -31,7 +31,7 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
 
   return (
     <div className="overlay" onMouseDown={onClose}>
-      <div className="palette" role="dialog" aria-label={tr("Команды")} onMouseDown={e => e.stopPropagation()}>
+      <div className="palette" role="dialog" aria-label={tr("Все команды")} onMouseDown={e => e.stopPropagation()}>
         <input
           autoFocus
           placeholder={tr("Команда, зона или связь…")}

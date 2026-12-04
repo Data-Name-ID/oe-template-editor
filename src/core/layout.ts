@@ -703,10 +703,51 @@ export function autoLayout(v: Variant, keep: Record<string, Point> = {}): Record
   const bx = best.x, by = best.y
   lastLayoutChoice = best.G.label + ':' + best.G.els.length
   orientToScreen(v, bx, by, best.G)
+  // Rows and columns survive only quarter turns: a three- or five-fold drawing stays as it is.
+  if (best.G.els.every(e => e.m[0] * e.m[3] - e.m[1] * e.m[2] < 0 || Math.abs(Math.sin(2 * Math.atan2(e.m[2], e.m[0]))) < 1e-6)) straighten(bx, by, edges, r)
   let cx = 0, cy = 0
   for (let i = 0; i < n; i++) { cx += bx[i]; cy += by[i] }
   cx /= n; cy /= n
   return Object.fromEntries(names.map((nm, i) => [nm, { x: Math.round(bx[i] - cx + CANVAS / 2), y: Math.round(by[i] - cy + CANVAS / 2) }]))
+}
+
+/**
+ * Lines zones up that almost share a row or a column, so nearly straight links come out exactly
+ * level or upright instead of slightly askew. Each axis is snapped only when that does not add
+ * crossings, links through discs or discs pressed together. The drawing is already square on
+ * screen, so a mirror or a quarter turn maps rows to rows and the snap keeps the symmetry.
+ */
+function straighten(x: Float64Array, y: Float64Array, edges: Edge[], r: number[]) {
+  const n = x.length
+  const L = edges.filter(e => e.w === 1).map(e => Math.hypot(x[e.a] - x[e.b], y[e.a] - y[e.b])).sort((a, b) => a - b)
+  if (!L.length) return
+  const tol = 0.09 * L[Math.floor(L.length / 2)]
+  const R = r.map(v => v * 1.6)
+  const flaws = () => {
+    let bad = crossings(x, y, edges) * 100
+    for (const E of edges) for (let c = 0; c < n; c++) {
+      if (c !== E.a && c !== E.b && segDist(x[c], y[c], x[E.a], y[E.a], x[E.b], y[E.b]) < R[c]) bad += 10
+    }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (Math.hypot(x[i] - x[j], y[i] - y[j]) < R[i] + R[j]) bad++
+    return bad
+  }
+  for (const c of [x, y]) {
+    const before = flaws(), old = Float64Array.from(c)
+    const order = [...c.keys()].sort((a, b) => c[a] - c[b])
+    for (let s = 0; s < n;) {
+      let e = s + 1
+      // A run of close values, at most 2·tol wide, so long chains of small gaps are not merged.
+      while (e < n && c[order[e]] - c[order[e - 1]] < tol && c[order[e]] - c[order[s]] < 2 * tol) e++
+      if (e - s > 1) {
+        let m = 0
+        for (let k = s; k < e; k++) m += old[order[k]]
+        m /= e - s
+        for (let k = s; k < e; k++) c[order[k]] = m
+      }
+      s = e
+    }
+    if (flaws() > before) c.set(old)
+  }
 }
 
 /**
