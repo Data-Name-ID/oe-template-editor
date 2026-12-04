@@ -472,7 +472,7 @@ Modelled on Fair'n Square, Ikarus and Kerberos: a ring of shared buffers around 
 - Each player reaches each neighbour in 2 hops (shared border) and the opposite player in 4 hops. Every player has the same pattern.
 - Rules: Classic, heroes 3/8/1 or 5/10/1. Capital Hold is a choice, not a requirement: for it set `lostStartCity: true` and `lostStartCityDay: 3`; leave it `false` for a plain elimination game.
 
-### 5.3 2v2 team map (Classic, 144×144, 15 zones)
+### 5.3 2v2 team map (Classic, 144×144, 13 zones)
 Modelled on Countdown, Syndicate and Mayhem. Teammates sit side by side, and the fronts face the other team.
 
 ```json
@@ -495,18 +495,20 @@ Modelled on Countdown, Syndicate and Mayhem. Teammates sit side by side, and the
 | Side-A1, A2, B1, B2 | own buffer | 0.75 | PvP-side | 200k / 25k / 20k | City poor |
 | Center | contested | 1.4 | PvP-side | 1.5M / 0 / 0; mult 1.6 | City rich |
 
-Fifteen zones in total, about 1,380 tiles per zone at 144.
+Thirteen zones in total (4 + 2 + 2 + 4 + 1), about 1,600 tiles per zone at 144.
 
 | Connection | Type | Guard | Note |
 |---|---|---|---|
 | Spawn-X → Side-X | Direct | 6,000 | |
-| Spawn-A1 ↔ Spawn-A2 (and B1 ↔ B2) | Proximity, or Direct −10k as in Mayhem | — | keeps teammates adjacent |
+| Spawn-A1 ↔ Spawn-A2 (and B1 ↔ B2) | Proximity (layout only), or Direct with guard 0 | — | keeps teammates adjacent; Mayhem uses −10k, which is unusual |
 | Spawn-A1, A2 → Back-A (B likewise) | Direct | 12,000 | shared team treasure |
 | Side-A1 → Front-1 ← Side-B1; Side-A2 → Front-2 ← Side-B2 | Direct | 30,000 | match groups per front |
 | Front-1, Front-2 → Center | Direct | 45,000 | |
-| Back-A → Center, Back-B → Center | Direct | 60,000 | |
+| Back-A → Center, Back-B → Center | Direct | 60,000 | **optional**: it opens a back door from the centre; leave it out if the back area must be safe |
 
 - Check per *team*: the editor's imbalance compares individual players, so also compare team sums by hand. Every player must face one enemy at equal hops.
+- Symmetry check with this naming: `Spawn-A1` is compared with `Spawn-B1` (the letter swaps), but teammates `A1`↔`A2` are not compared. Compare teammates' zones yourself, or break one value on purpose once to see which pairs the checker reports.
+- **Single Hero version:** `gameMode: "SingleHero"`, heroes 1/1/1, `heroHireBan: true`, `lostStartHero: true` (24 of 25 Single Hero built-ins). Mayhem — the only Single Hero map with fixed teams — has both flags off; whether losing your start hero eliminates you or your whole team is not verified, so tell the user which you chose. Start budgets and first-ring guards differ: see §3.8.
 
 ### 5.4 Three-player map (Classic, 144×144, 10 zones)
 Modelled on Shamrock and Pyramid. Use 3-fold rotational symmetry. Three cannot be mirrored A/B, so name the zones `-A/-B/-C` and compare the three by hand (the editor's pair check covers only A↔B).

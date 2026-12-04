@@ -81,7 +81,10 @@ function classify(item: ContentItem): { group: string; mine?: string; tier?: num
     if (/hire/.test(l)) votes.set('Жилища', (votes.get('Жилища') ?? 0) + 100)
   }
   const group = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Прочее'
-  return [{ group, mine: group === 'Шахты' ? '' : undefined, random: true }]
+  // Lists of one dwelling tier (basic_content_list_building_random_hires_tier_5) keep their tier.
+  const tiers = new Set(lists.map(l => /random_hires_tier_(\d)$/.exec(l)?.[1]))
+  const tier = group === 'Жилища' && tiers.size === 1 && [...tiers][0] ? Number([...tiers][0]) : undefined
+  return [{ group, mine: group === 'Шахты' ? '' : undefined, tier, random: true }]
 }
 
 /** BFS hop distances from one zone over passages and portals. */

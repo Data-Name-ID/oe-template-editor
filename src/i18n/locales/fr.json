@@ -1321,5 +1321,9 @@
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Placez le modèle dans l'un de ces dossiers avec l'image {0} du même nom, puis redémarrez le jeu. Votre propre dossier est préférable : les fichiers du jeu restent intacts. {1} est le dossier de votre compte Steam.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Les champs que l'éditeur ne connaît pas sont conservés tels quels.",
  "Отпустите файл, чтобы открыть шаблон": "Relâchez le fichier pour ouvrir le modèle",
- "Группа равенства «{0}»: у связей разная охрана ({1})": "Groupe d'égalité « {0} » : les liaisons ont des gardes différentes ({1})"
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Groupe d'égalité « {0} » : les liaisons ont des gardes différentes ({1})",
+ "Команды: задано команд {0}, а «Макс. команд» = {1}": "Équipes : {0} équipes définies, mais « Équipes max. » vaut {1}",
+ "Команды разного размера: {0}": "Équipes de tailles différentes : {0}",
+ "Целей удержания города {0}: как игра считает несколько целей, не проверено": "{0} cibles de tenue de ville : la façon dont le jeu compte plusieurs cibles n'est pas vérifiée",
+ "Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1": "Mode Héros unique, mais la limite de héros est {0}–{1} : les modèles du jeu utilisent toujours 1–1"
 }

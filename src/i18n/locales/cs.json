@@ -1321,5 +1321,9 @@
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Vložte šablonu do kterékoli z těchto složek spolu s obrázkem {0} stejného jména a restartujte hru. Lepší je vlastní složka: soubory hry zůstanou nedotčené. {1} je složka vašeho účtu Steam.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Pole, která editor nezná, zůstávají beze změny.",
  "Отпустите файл, чтобы открыть шаблон": "Pusťte soubor a otevře se šablona",
- "Группа равенства «{0}»: у связей разная охрана ({1})": "Skupina rovnosti „{0}“: spojení mají různou stráž ({1})"
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Skupina rovnosti „{0}“: spojení mají různou stráž ({1})",
+ "Команды: задано команд {0}, а «Макс. команд» = {1}": "Týmy: nastaveno {0} týmů, ale „Max. týmů“ je {1}",
+ "Команды разного размера: {0}": "Týmy různé velikosti: {0}",
+ "Целей удержания города {0}: как игра считает несколько целей, не проверено": "Cílů držení města: {0}; jak hra počítá více cílů, není ověřeno",
+ "Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1": "Režim Jeden hrdina, ale limit hrdinů je {0}–{1}: šablony hry vždy používají 1–1"
 }

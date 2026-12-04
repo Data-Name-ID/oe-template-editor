@@ -63,7 +63,7 @@ try {
         if (sym.pairs.length && sym.unpaired.length) out.symmetry.push({ text: `${tag}no mirror zone for ${sym.unpaired.join(', ')}` })
         const s = summarize(t, vi)
         out.variants.push({
-          variant: vi + 1, zones: s.zones, links: s.links, towns: s.towns, mines: s.mines.total, dwellings: s.dwellings.total,
+          variant: vi + 1, zones: s.zones, links: s.links, towns: s.towns, mines: s.mines.total, dwellings: s.dwellings.total, dwellingTiers: Object.fromEntries(s.dwellings.byTier.map(([t, n]) => ['T' + t, n])), dwellingsOtherOrRandom: s.dwellings.other,
           guards: { min: s.guards.min, median: s.guards.median, max: s.guards.max },
           imbalance: Math.round(s.imbalance * 100) / 100,
           players: s.players.map(p => ({ player: p.player, zone: p.zone, zones: p.zones, towns: p.towns, mines: p.mines, dwellings: p.dwellings, value: Math.round(p.value) })),
@@ -90,7 +90,7 @@ try {
       const same = out.variants.findIndex(w => JSON.stringify({ ...w, variant: 0 }) === JSON.stringify({ ...v, variant: 0 }))
       if (same < i) { console.log(`  Variant ${v.variant}: same numbers as variant ${same + 1}`); return }
       const k = n => (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n))
-      console.log(`  Variant ${v.variant}: ${v.zones} zones; links ${v.links.passage} passage / ${v.links.portal} portal / ${v.links.proximity} proximity / ${v.links.arena} arena; towns ${v.towns.spawn} start + ${v.towns.city} other; ${v.mines} mines; guards ${k(v.guards.min)}–${k(v.guards.max)} (median ${k(v.guards.median)})`)
+      console.log(`  Variant ${v.variant}: ${v.zones} zones; links ${v.links.passage} passage / ${v.links.portal} portal / ${v.links.proximity} proximity / ${v.links.arena} arena; towns ${v.towns.spawn} start + ${v.towns.city} other; ${v.mines} mines; ${v.dwellings} dwellings (${[...Object.entries(v.dwellingTiers).map(([t, n]) => `${t}×${n}`), v.dwellingsOtherOrRandom ? `random tier or other×${v.dwellingsOtherOrRandom}` : ''].filter(Boolean).join(', ') || '—'}); guards ${k(v.guards.min)}–${k(v.guards.max)} (median ${k(v.guards.median)})`)
       console.log(`    Players (imbalance ${v.imbalance}; 0 = equal):`)
       for (const p of v.players) console.log(`      ${p.player} (${p.zone}): ${p.zones} zones, ${p.towns} towns, ${p.mines} mines, ${p.dwellings} dwellings, value ${k(p.value)}`)
       console.log(`      shared: ${v.shared.zones} zones, ${v.shared.towns} towns, ${v.shared.mines} mines, value ${k(v.shared.value)}`)

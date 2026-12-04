@@ -1321,5 +1321,9 @@
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Şablonu aynı adlı {0} resmiyle birlikte bu klasörlerden birine koyun ve oyunu yeniden başlatın. Kendi klasörünüz daha iyidir: oyunun dosyalarına dokunulmaz. {1}, Steam hesabınızın klasörüdür.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Düzenleyicinin tanımadığı alanlar olduğu gibi korunur.",
  "Отпустите файл, чтобы открыть шаблон": "Şablonu açmak için dosyayı bırakın",
- "Группа равенства «{0}»: у связей разная охрана ({1})": "Eşitlik grubu “{0}”: bağlantıların muhafızları farklı ({1})"
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Eşitlik grubu “{0}”: bağlantıların muhafızları farklı ({1})",
+ "Команды: задано команд {0}, а «Макс. команд» = {1}": "Takımlar: {0} takım ayarlı, ancak “Azami takım” {1}",
+ "Команды разного размера: {0}": "Farklı boyutta takımlar: {0}",
+ "Целей удержания города {0}: как игра считает несколько целей, не проверено": "{0} şehir tutma hedefi: oyunun birden çok hedefi nasıl saydığı doğrulanmadı",
+ "Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1": "Tek Kahraman modu, ancak kahraman sınırı {0}–{1}: oyunun şablonları her zaman 1–1 kullanır"
 }

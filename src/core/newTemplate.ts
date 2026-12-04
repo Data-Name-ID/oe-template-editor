@@ -88,7 +88,9 @@ function mandatorySets(): MandatoryContentSet[] {
       { name: 'name_mine_gold', sid: 'mine_gold', isMine: true, isGuarded: true, rules: [near('0', 0.3, 0.5), road(0.0, 0.1)] },
       { name: 'name_mine_by_biome', includeLists: ['basic_content_list_rare_mines_by_biome'], isMine: true, rules: [near('0', 0.3, 0.6), road(0.0, 0.1)] },
       { sid: 'watchtower', isMine: false, isGuarded: false, rules: [near('0', 0.15, 0.3)] },
-      { includeLists: ['basic_content_list_building_random_hires'] },
+      // Two low-tier dwellings (tiers 1–4): a single any-tier roll could give one player a tier 7 at the start.
+      { includeLists: ['content_list_building_random_hires_low_tier'] },
+      { includeLists: ['content_list_building_random_hires_low_tier'] },
       { includeLists: ['basic_content_list_building_hero_buff_tier_1'] },
     ] },
     { name: 'mandatory_content_treasure', content: [

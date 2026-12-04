@@ -1321,5 +1321,9 @@
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Put a template in either folder together with a {0} image of the same name, and restart the game. Your own folder is better: the game's files stay untouched. {1} is the folder of your Steam account.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Fields the editor does not know are kept unchanged.",
  "Отпустите файл, чтобы открыть шаблон": "Drop the file to open the template",
- "Группа равенства «{0}»: у связей разная охрана ({1})": "Equality group “{0}”: the links have different guards ({1})"
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Equality group “{0}”: the links have different guards ({1})",
+ "Команды: задано команд {0}, а «Макс. команд» = {1}": "Teams: {0} teams are set, but “Max teams” is {1}",
+ "Команды разного размера: {0}": "Teams of different sizes: {0}",
+ "Целей удержания города {0}: как игра считает несколько целей, не проверено": "{0} city-hold targets: how the game counts several targets is not verified",
+ "Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1": "Single Hero mode, but the hero limit is {0}–{1}: the game's templates always use 1–1"
 }

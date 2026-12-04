@@ -1321,5 +1321,9 @@
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Umieść szablon w jednym z tych folderów razem z obrazkiem {0} o tej samej nazwie i uruchom grę ponownie. Lepszy jest własny folder: pliki gry pozostają nietknięte. {1} to folder Twojego konta Steam.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "Pola, których edytor nie zna, pozostają bez zmian.",
  "Отпустите файл, чтобы открыть шаблон": "Upuść plik, aby otworzyć szablon",
- "Группа равенства «{0}»: у связей разная охрана ({1})": "Grupa równości „{0}”: połączenia mają różną straż ({1})"
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "Grupa równości „{0}”: połączenia mają różną straż ({1})",
+ "Команды: задано команд {0}, а «Макс. команд» = {1}": "Drużyny: ustawiono {0} drużyn, a „Maks. drużyn” = {1}",
+ "Команды разного размера: {0}": "Drużyny różnej wielkości: {0}",
+ "Целей удержания города {0}: как игра считает несколько целей, не проверено": "Celów utrzymania miasta: {0}; nie sprawdzono, jak gra liczy kilka celów",
+ "Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1": "Tryb „Jeden bohater”, ale limit bohaterów to {0}–{1}: szablony gry zawsze używają 1–1"
 }

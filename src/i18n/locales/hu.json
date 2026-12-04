@@ -1321,5 +1321,9 @@
  "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Tegye a sablont bármelyik mappába az azonos nevű {0} képpel együtt, és indítsa újra a játékot. A saját mappa a jobb: így a játék fájljai érintetlenek maradnak. A(z) {1} a Steam-fiókja mappája.",
  "Поля, которые редактор не знает, сохраняются без изменений.": "A szerkesztő által nem ismert mezők változatlanok maradnak.",
  "Отпустите файл, чтобы открыть шаблон": "Engedje el a fájlt a sablon megnyitásához",
- "Группа равенства «{0}»: у связей разная охрана ({1})": "„{0}” egyenlőségi csoport: a kapcsolatok őrsége eltér ({1})"
+ "Группа равенства «{0}»: у связей разная охрана ({1})": "„{0}” egyenlőségi csoport: a kapcsolatok őrsége eltér ({1})",
+ "Команды: задано команд {0}, а «Макс. команд» = {1}": "Csapatok: {0} csapat van megadva, de a „Max. csapat” értéke {1}",
+ "Команды разного размера: {0}": "Eltérő méretű csapatok: {0}",
+ "Целей удержания города {0}: как игра считает несколько целей, не проверено": "{0} városmegtartási cél: nincs ellenőrizve, hogyan számolja a játék a több célt",
+ "Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1": "Egy hős mód, de a hőskorlát {0}–{1}: a játék sablonjai mindig 1–1-et használnak"
 }

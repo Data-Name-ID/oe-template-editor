@@ -240,7 +240,7 @@ Minimal top-level shape (values illustrative, `variants` and libraries elided):
 | Field | Values | Meaning |
 |---|---|---|
 | `spawn` | `Player1` … `Player8`, contiguous from Player1, ascending | Player slot id. Each variant must contain, for every slot, a zone main object `{ "type": "Spawn", "spawn": "PlayerN" }` (editor error otherwise); `owner` fields elsewhere must name a declared slot. |
-| `allianceIndex` | `-1` = no fixed team; `1..N` = fixed team (1-based) | Never mix `-1` and ≥ 1 in one file (editor error). |
+| `allianceIndex` | `-1` = no fixed team; `1..N` = fixed team (1-based) | Never mix `-1` and ≥ 1 in one file (editor error). `0` counts as "no team": teams numbered from 0 trigger "Teams: some players have a team set, others do not". |
 | `isAllianceLocked` | `false` in all 237 entries | Lock the team in the lobby **(unverified)**. Write `false`. |
 
 - Player counts in built-ins: 2×38, 3×5, 4×6, 5×2, 6×3, 7×2, 8×10. Editor allows 1–8; 1-player templates are experimental **(community report)**.
@@ -250,7 +250,7 @@ Minimal top-level shape (values illustrative, `variants` and libraries elided):
   - Fixed-team files: = number of distinct `allianceIndex` values (2, or 4 for Mayhem).
   - Also `2` on four 2-player FFA duels (Jebus Arena, Jebus Tournament, Mix, Sprint); effect there unknown.
   - Absent in the other 57 files. Meaning "maximum number of teams" **(unverified)**.
-  - Editor: setting fixed teams writes `maxAlliancesCount = max(allianceIndex)`; switching to free removes it.
+  - Editor: setting fixed teams writes `maxAlliancesCount = max(allianceIndex)`; switching to free removes it. The checker warns when it differs from the number of distinct teams, and notes teams of different sizes.
 
 ### 3.6 Hero limits and XP multipliers (`gameRules`)
 
@@ -323,7 +323,7 @@ Game calendar: 7-day weeks, 4-week (28-day) months; day 1 = month 1, week 1, day
 | `lostStartCityDay` | int | `3` | 3 (all active files); 1×5 dormant | Days to retake the capital. |
 | `cityHold` | bool | `false` | true×8 | Win by holding the target town for `cityHoldDays`. Target = a zone main object with `"holdCityWinCon": true`. |
 | `cityHoldDays` | int ≥ 1 | `3` | 3, 4 (Horns, Universe), 6 (Jebus Cross/Classic), 7 (Jebus Outcast), 14 (Countdown) | Days to hold. |
-| `isResetColdownCityHold` (sic) | bool | `false` | true: Jebus Cross, Universe | Countdown resets when the enemy recaptures (matches official Jebus Cross notes). |
+| `isResetColdownCityHold` (sic) | bool | `false` | true: Jebus Cross, Universe | `true`: the countdown starts again when the city changes hands (matches official Jebus Cross notes). What `false` does (pause, or keep counting) is **unverified**; use `true` for "hold it N days in a row". |
 | `championSelectRule` | `"StartHero"` \| `"Selected"` | `"StartHero"` | Selected×3 | Who fights tournament/arena battles. `Selected` = hero registered at the Hell Light Spire (`gladiator_spire` content object, 0.82.06); add that object to `mandatoryContent`. |
 | `gladiatorArena` | bool | `false` | true×4 | "Final Battle" at the Hell Light (gladiator) arena. |
 | `gladiatorArenaRegistrationStartWork` | bool | `false` | false×66 | **(unverified)** |
@@ -337,6 +337,14 @@ Game calendar: 7-day weeks, 4-week (28-day) months; day 1 = month 1, week 1, day
 | `tournamentAnnounceDays` | int[] | `[6,13,20]` | `[6,13,20]`×56, `[7,14,21]`×2, `[6,10,14]`×2, `[4,11,18,25,32]`, `[4,6,8,10,12]`, … | Absolute day each round is announced. |
 
 Stray: `holdCityWinCon` inside `winConditions` (Zookeeper) — don't write; the real flag lives on main objects.
+
+**City hold with teams.** Countdown (14 days, 2 targets) and Horns (4 days) combine `cityHold` with fixed
+teams; allies win together (patch 0.81.02), so a hold by one ally most likely counts for the team
+**(inferred)**. Several targets exist only in Countdown; how the game counts them is unverified (the
+checker notes it). Card icon: `winCondition_StartingCapital` (22 built-ins, e.g. Countdown, Jebus Cross) or
+`winCondition_StartingCity` (Arcade and Zookeeper with `cityHold`, Shamrock with `lostStartCity`). The
+editor's rebuild writes StartingCapital; StartingCity is plausible when the target is a neutral town
+**(inferred)**. Label: `win_condition_2` with fixed teams, `win_condition_5` without.
 
 **Tournament date arithmetic**
 

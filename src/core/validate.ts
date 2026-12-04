@@ -225,6 +225,12 @@ export function validate(t: Template): Issue[] {
   }
   const teams = t.spawnInfos.map(s => s.allianceIndex)
   if (teams.some(a => a >= 1) && teams.some(a => a < 1)) err(tr("Команды: у части игроков команда задана, у части нет"), { section: 'rules' })
+  if (teams.length && teams.every(a => a >= 1)) {
+    const sizes = new Map<number, number>()
+    for (const a of teams) sizes.set(a, (sizes.get(a) ?? 0) + 1)
+    if (t.maxAlliancesCount !== undefined && t.maxAlliancesCount !== sizes.size) warn(tr("Команды: задано команд {0}, а «Макс. команд» = {1}", [sizes.size, t.maxAlliancesCount]), { section: 'rules' })
+    if (new Set(sizes.values()).size > 1) info(tr("Команды разного размера: {0}", [[...sizes.values()].join(' × ')]), { section: 'rules' })
+  }
   const w = (t.gameRules.winConditions ?? {}) as Record<string, unknown>
   const td = (w.tournamentDays as number[] | undefined) ?? [], ta = (w.tournamentAnnounceDays as number[] | undefined) ?? []
   if (td.length !== ta.length) err(tr("Турнир: число дней объявления и дней ожидания не совпадает"), { section: 'rules' })
@@ -234,6 +240,8 @@ export function validate(t: Template): Issue[] {
   const arenaAny = t.variants.some(v => v.zones.some(z => z.mainObjects.some(o => o.type === 'GladiatorArena')) || v.connections.some(c => c.connectionType === 'GladiatorArena'))
   if (w.gladiatorArena && !arenaAny) err(tr("Финальная битва включена, но на карте нет арены гладиаторов"), { section: 'rules' })
   if (!w.gladiatorArena && arenaAny) warn(tr("На карте есть арена гладиаторов, но финальная битва выключена"), { section: 'rules' })
+  const holdTargets = Math.max(0, ...t.variants.map(v => v.zones.reduce((n, z) => n + z.mainObjects.filter(o => o.holdCityWinCon).length, 0)))
+  if (w.cityHold && holdTargets > 1) info(tr("Целей удержания города {0}: как игра считает несколько целей, не проверено", [holdTargets]), { section: 'rules' })
   if (w.cityHold && !t.variants.some(v => v.zones.some(z => z.mainObjects.some(o => o.holdCityWinCon)))) warn(tr("Удержание города включено, но ни один город не отмечен целью"), { section: 'rules' })
 
   // Community-tested limits and consistency hints.
@@ -285,6 +293,7 @@ export function validate(t: Template): Issue[] {
 
   const hmin = Number(t.gameRules.heroCountMin ?? 0), hmax = Number(t.gameRules.heroCountMax ?? 0)
   if (hmin > hmax) err(tr("Минимум героев больше максимума"), { section: 'rules' })
+  if (t.gameMode === 'SingleHero' && (hmin !== 1 || hmax !== 1)) warn(tr("Режим «Один герой», но лимит героев {0}–{1}: в шаблонах игры он всегда 1–1", [hmin, hmax]), { section: 'rules' })
 
   return out
 }

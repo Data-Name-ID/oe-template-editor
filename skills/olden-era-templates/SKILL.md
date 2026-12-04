@@ -73,15 +73,25 @@ It prints errors (the game will reject or mis-generate), warnings (likely mistak
 symmetry differences, and per variant: zones, links by type, towns, mines, guard range, each
 player's share (zones, towns, mines, dwellings, content value), the shared remainder,
 `imbalance` (0 = equal), and for each pair of players the moves, independent routes and weakest
-guard sum. Exit code 1 means errors. Node.js 22.12 or newer is needed.
+guard sum. Exit code 1 means errors; warnings and symmetry differences do not change it, so read
+them. Node.js 22.12 or newer is needed.
 
 What the check covers, and what it does not:
 - **Symmetry** pairs zones by player letter: names that differ only in a letter A↔B, C↔D, E↔F,
-  G↔H (or 1↔2 when there are no letters), e.g. `Spawn-A`↔`Spawn-B`, `Treasure-C-2`↔`Treasure-D-2`.
+  G↔H, e.g. `Spawn-A`↔`Spawn-B`, `Treasure-C-2`↔`Treasure-D-2`, `Spawn-A1`↔`Spawn-B1`. A name with no
+  player letter is paired by 1↔2 instead (`Front-1`↔`Front-2`); this is decided per name. Teammates
+  named `A1`/`A2` are not compared with each other.
   For each pair it compares size, layout, budgets, pools, zone guards, hire arrays, content and
   limit sets, main objects, and the guards on the zone's links. It does **not** compare A with
   C: on 4+ player maps also compare the per-player summary lines yourself.
 - **Guard groups** (`guardMatchGroup`) with different guard values are a warning.
+- **Rules:** Single Hero with a hero limit other than 1–1 (warning); fixed teams whose count differs
+  from `maxAlliancesCount` (warning) or whose sizes differ (note); several city-hold targets (note).
+  Not checked: `heroHireBan` and `lostStartHero` in Single Hero — set them yourself.
+- **Card:** compares size, number of players, tournament dates, maximum heroes and the first text
+  with the rules. It does not check capture days, the team players block, tags or the time range.
+- When the check is clean but you are unsure a rule is covered, break one value in a copy and
+  run the check again to see whether it is reported.
 - It cannot tell whether the generator will fit your zones on the map, whether a `Direct` link
   will fall back to a portal, or how the map plays. Only the game shows that.
 
@@ -176,6 +186,11 @@ When you start from an example with a different player count:
   in every name, including roads, faction rules (`differentFrom: 0 Spawn-X`) and guard groups.
 - Towns that must differ from every start: one `differentFrom` clause per spawn.
 - `orientation.zeroAngleZone` must name an existing zone (usually `Spawn-A`).
+- **Fixed teams:** `allianceIndex` 1, 1, 2, 2 … for every player (never 0, never mixed with −1),
+  `maxAlliancesCount` = the number of teams; teammates' starts next to each other
+  (`design.md` §5.3); `displayWinCondition` `win_condition_2` with city hold.
+- **Single Hero:** `gameMode: "SingleHero"`, heroes 1/1/1, `heroHireBan: true`, `lostStartHero: true`,
+  `displayWinCondition: "win_condition_8"` for 2 players; richer start zones (`design.md` §3.8).
 - Map size and zone count together (`design.md` §4.1), and recheck neighbours per zone.
 - Card: rebuild `descBlocks` (players, size, tags) and `displayWinCondition`.
 

@@ -449,6 +449,40 @@ Mine lists:
 - Stock is controlled by the zone arrays `randomHireInitialUnitIncrement` / `randomHireEnableWeeklyUnitIncrement` (7 entries = tiers 1–7). See the zones reference.
 - Related: `tavern`, `mercenary_guild`, `prison` (Hero Cage; variants 0, 1 and 3 are used).
 
+**Dwellings in start zones (first variant of each built-in, one start zone per template):**
+
+| Mandatory dwelling items in the start zone | Templates | Example |
+|---|---|---|
+| none — dwellings come only from the random pools (`…_hire` pools) | 33 | All Around |
+| 2× `content_list_building_random_hires` (weighted to low tiers) | 5 | Fair'n Square |
+| 2× `content_list_building_random_hires_low_tier` | 3 | Christmas Tree |
+| 2–9× `basic_content_list_building_random_hires` (any tier) | 5 | Exodus, Eye of the Storm |
+| fixed high tiers `random_hire_5..7`, with or without random ones | 7 | Jebus Arena, Jebus Outcast, OctoJebus |
+| low-tier lists plus one high-tier list | 2 | Kerberos, Overthrow |
+| other mixes (tier lists, 4× low tier, template pools) | 11 | Blitz, Mix, Harmony |
+
+No built-in start zone has a **single** any-tier random dwelling.
+
+**Fairness.** Each random item rolls on its own, in every zone. A list that spans tiers can give one
+player a tier-1 dwelling and the other a tier-7 one, even though the sets are identical. To make
+dwellings equal between players:
+- name the tier: `random_hire_N`, or a one-tier list `basic_content_list_building_random_hires_tier_N`
+  (the town's faction still varies, the tier does not);
+- and cap the random pools in the same zone's limit set, so they cannot add more:
+  `random_hire_N` = the number of mandatory dwellings of that tier, the other tiers = 0.
+  Setting the cap equal to the mandatory count is safe whether or not limits also count
+  mandatory items (that part is unknown).
+
+Example of the pattern (one tier-3 dwelling, nothing else from the pools):
+
+```json
+{ "includeLists": ["basic_content_list_building_random_hires_tier_3"],
+  "rules": [ { "type": "Connection", "args": ["Spawn-A-Quarry-A"], "targetMin": 0.05, "targetMax": 0.2, "weight": 2 },
+             { "type": "Road", "args": [], "targetMin": 0.0, "targetMax": 0.05, "weight": 1 } ] }
+```
+with, in that zone's limit set, `random_hire_1..7` = 0, 0, 1, 0, 0, 0, 0. A whole-list cap also
+works: `{ "includeLists": ["basic_content_list_building_random_hires"], "maxCount": 1 }`.
+
 ### 5.3 Resource banks (guarded, reward resources and treasure)
 
 | Tier list | Members |

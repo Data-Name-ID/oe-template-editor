@@ -1172,7 +1172,8 @@
 						{ "type": "MainObject", "args": [ "0" ], "targetMin": 0.15, "targetMax": 0.3, "weight": 1 }
 					]
 				},
-				{ "includeLists": [ "basic_content_list_building_random_hires" ] },
+				{ "includeLists": [ "content_list_building_random_hires_low_tier" ] },
+				{ "includeLists": [ "content_list_building_random_hires_low_tier" ] },
 				{ "includeLists": [ "basic_content_list_building_hero_buff_tier_1" ] }
 			]
 		},
