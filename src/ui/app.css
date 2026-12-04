@@ -228,11 +228,11 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .chip {
   display: inline-flex; align-items: center; gap: 3px; max-width: 100%;
-  height: 22px; padding: 0 2px 0 7px;
+  min-height: 22px; padding: 1px 2px 1px 7px; line-height: 1.3; overflow-wrap: anywhere;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 3px;
 }
 .chip code { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chip button { border: 0; background: none; color: var(--text-dim); cursor: pointer; width: 16px; height: 18px; padding: 0; border-radius: 2px; }
+.chip button { flex: none; align-self: center; border: 0; background: none; color: var(--text-dim); cursor: pointer; width: 16px; height: 18px; padding: 0; border-radius: 2px; }
 .chip button:hover { color: var(--danger); background: var(--bg-3); }
 .chip-bad { border-color: var(--danger); }
 .chip-add { height: 22px; border: 1px dashed var(--line-strong); background: none; color: var(--text-dim); border-radius: 3px; cursor: pointer; padding: 0 8px; font-size: 12px; }
