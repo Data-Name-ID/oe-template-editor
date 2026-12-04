@@ -59,7 +59,7 @@ export function Dropdown(props: {
   useEffect(() => {
     if (!open) return
     const down = (e: PointerEvent) => { if (!btn.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node)) setOpen(false) }
-    const away = (e: Event) => { if (!list.current?.contains(e.target as Node)) setOpen(false) }
+    const away = (e: Event) => { if (!(e.target instanceof Node) || !list.current?.contains(e.target)) setOpen(false) }
     document.addEventListener('pointerdown', down, true)
     window.addEventListener('scroll', away, true)
     window.addEventListener('resize', away)

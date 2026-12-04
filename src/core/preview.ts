@@ -1,111 +1,263 @@
 // Renders the 700×700 preview picture the game shows next to a template in the picker
-// (<name>.png in map_templates). Drawn from scratch in the spirit of the built-in previews:
-// parchment ground, numbered player discs, town markers, connection lines. No game assets.
+// (<name>.png in map_templates), in the manner of the built-in previews: mottled parchment,
+// maroon links, players as numbered maroon-and-gold medallions, towns as slate discs with a
+// house, treasure zones as gold discs, other zones as plain rings. Drawn from scratch, no game assets.
 import type { Variant } from './types'
 import type { Point } from './store'
+import { zoneRole } from './model'
 import { tr } from '../i18n'
 
-const SIZE = 700
+export const PREVIEW_SIZE = 700
+const SIZE = PREVIEW_SIZE
 
-export function renderPreview(v: Variant, pos: Record<string, Point>, captions: Record<string, string> = {}): HTMLCanvasElement {
+export interface PreviewOptions {
+  /** Text under the discs: none, the editor captions, or zone names. */
+  labels: 'none' | 'captions' | 'names'
+  /** Draw portal links (dotted). */
+  portals: boolean
+  /** Seed for the parchment stains (the template name keeps a picture stable). */
+  seed?: string
+}
+
+export const DEFAULT_PREVIEW: PreviewOptions = { labels: 'none', portals: true }
+
+const INK = '#3b1416'
+const INK_DARK = '#2a0d0f'
+
+function hashSeed(s: string): number {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return (h >>> 0) || 1
+}
+
+function rng(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Smooth value noise in [0, 1]: a random grid, bilinear with smoothstep. */
+function noiseField(cells: number, rand: () => number) {
+  const g = Array.from({ length: (cells + 1) * (cells + 1) }, rand)
+  return (x: number, y: number) => {
+    const fx = x * cells, fy = y * cells
+    const ix = Math.min(cells - 1, Math.floor(fx)), iy = Math.min(cells - 1, Math.floor(fy))
+    const tx = fx - ix, ty = fy - iy
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty)
+    const at = (i: number, j: number) => g[j * (cells + 1) + i]
+    const a = at(ix, iy) + (at(ix + 1, iy) - at(ix, iy)) * sx
+    const b = at(ix, iy + 1) + (at(ix + 1, iy + 1) - at(ix, iy + 1)) * sx
+    return a + (b - a) * sy
+  }
+}
+
+const parchmentCache = new Map<number, ImageData>()
+
+/** Mottled parchment: two tones, pale stains, fine grain, darker edges (cached per seed). */
+function parchment(g: CanvasRenderingContext2D, seed: number) {
+  const cached = parchmentCache.get(seed)
+  if (cached) { g.putImageData(cached, 0, 0); return }
+  const rand = rng(seed)
+  const big = noiseField(4, rand), mid = noiseField(11, rand), stain = noiseField(16, rand), fine = noiseField(48, rand), speck = noiseField(70, rand)
+  const img = g.createImageData(SIZE, SIZE)
+  const d = img.data
+  const dark = [118, 98, 70], light = [160, 141, 106], pale = [184, 170, 135]
+  for (let y = 0; y < SIZE; y++) {
+    const v = y / SIZE
+    for (let x = 0; x < SIZE; x++) {
+      const u = x / SIZE
+      const n = big(u, v) * 0.55 + mid(u, v) * 0.3 + fine(u, v) * 0.15
+      let r = dark[0] + (light[0] - dark[0]) * n, gg = dark[1] + (light[1] - dark[1]) * n, b = dark[2] + (light[2] - dark[2]) * n
+      // Pale water stains with soft edges.
+      const s = stain(u, v) * 0.6 + speck(u, v) * 0.4
+      const k = Math.max(0, Math.min(1, (s - 0.64) / 0.05)) * 0.3
+      r += (pale[0] - r) * k; gg += (pale[1] - gg) * k; b += (pale[2] - b) * k
+      // Grain and vignette.
+      const grain = (rand() - 0.5) * 9
+      const dx = u - 0.5, dy = v - 0.5
+      const vig = 1 - 0.42 * Math.pow(Math.min(1, (dx * dx + dy * dy) * 2.2), 1.6)
+      const i = (y * SIZE + x) * 4
+      d[i] = (r + grain) * vig; d[i + 1] = (gg + grain) * vig; d[i + 2] = (b + grain * 0.8) * vig; d[i + 3] = 255
+    }
+  }
+  g.putImageData(img, 0, 0)
+  if (parchmentCache.size > 8) parchmentCache.clear()
+  parchmentCache.set(seed, img)
+}
+
+function disc(g: CanvasRenderingContext2D, p: Point, r: number, fill: string | CanvasGradient) {
+  g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill()
+}
+
+function goldGradient(g: CanvasRenderingContext2D, p: Point, r: number) {
+  const gr = g.createLinearGradient(p.x, p.y - r, p.x, p.y + r)
+  gr.addColorStop(0, '#e2c886'); gr.addColorStop(0.5, '#c4a15f'); gr.addColorStop(1, '#8e7140')
+  return gr
+}
+
+/** Player medallion: maroon rim, gold ring, dark centre, cream numeral. */
+function spawnMedallion(g: CanvasRenderingContext2D, p: Point, r: number, label: string) {
+  g.save()
+  g.shadowColor = 'rgba(30, 10, 5, 0.45)'; g.shadowBlur = r * 0.35; g.shadowOffsetY = r * 0.06
+  disc(g, p, r, '#4a1a1d')
+  g.restore()
+  disc(g, p, r * 0.86, goldGradient(g, p, r))
+  disc(g, p, r * 0.73, INK_DARK)
+  const inner = g.createRadialGradient(p.x - r * 0.2, p.y - r * 0.25, r * 0.1, p.x, p.y, r * 0.7)
+  inner.addColorStop(0, '#55211f'); inner.addColorStop(1, '#341113')
+  disc(g, p, r * 0.69, inner)
+  g.font = `700 ${Math.round(r * 1.12)}px "Alegreya SC", Georgia, "Times New Roman", serif`
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  const tg = g.createLinearGradient(p.x, p.y - r * 0.5, p.x, p.y + r * 0.5)
+  tg.addColorStop(0, '#f6e7bb'); tg.addColorStop(1, '#cfae6c')
+  g.lineWidth = Math.max(2, r * 0.08); g.strokeStyle = INK_DARK; g.lineJoin = 'round'
+  g.strokeText(label, p.x, p.y + r * 0.05)
+  g.fillStyle = tg
+  g.fillText(label, p.x, p.y + r * 0.05)
+}
+
+function house(g: CanvasRenderingContext2D, p: Point, s: number) {
+  const path = (k: number) => {
+    g.beginPath()
+    g.moveTo(p.x - s * k, p.y + s * 0.75 * k)
+    g.lineTo(p.x - s * k, p.y - s * 0.15 * k)
+    g.lineTo(p.x, p.y - s * k)
+    g.lineTo(p.x + s * k, p.y - s * 0.15 * k)
+    g.lineTo(p.x + s * k, p.y + s * 0.75 * k)
+    g.closePath()
+  }
+  path(1); g.fillStyle = INK; g.fill()
+  path(0.55); g.fillStyle = '#8fa6a8'; g.fill()
+}
+
+/** Town: slate disc with a maroon rim and a house. */
+function townDisc(g: CanvasRenderingContext2D, p: Point, r: number) {
+  disc(g, p, r, INK)
+  const sl = g.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.1, p.x, p.y, r * 0.85)
+  sl.addColorStop(0, '#b4c8ca'); sl.addColorStop(1, '#6c8588')
+  disc(g, p, r * 0.8, sl)
+  house(g, p, r * 0.46)
+}
+
+function treasureDisc(g: CanvasRenderingContext2D, p: Point, r: number) {
+  disc(g, p, r, INK)
+  disc(g, p, r * 0.78, goldGradient(g, p, r))
+}
+
+function ring(g: CanvasRenderingContext2D, p: Point, r: number) {
+  g.beginPath(); g.arc(p.x, p.y, r * 0.86, 0, Math.PI * 2)
+  g.lineWidth = r * 0.28; g.strokeStyle = INK; g.stroke()
+}
+
+export function renderPreview(v: Variant, pos: Record<string, Point>, captions: Record<string, string> = {}, opts: PreviewOptions = DEFAULT_PREVIEW): HTMLCanvasElement {
   const cv = document.createElement('canvas')
   cv.width = SIZE
   cv.height = SIZE
   const g = cv.getContext('2d')!
+  parchment(g, hashSeed(opts.seed ?? 'olden-era'))
 
-  // Parchment: flat base, soft vignette, a little deterministic grain.
-  g.fillStyle = '#c8b48c'
-  g.fillRect(0, 0, SIZE, SIZE)
-  const vig = g.createRadialGradient(SIZE / 2, SIZE / 2, SIZE * 0.25, SIZE / 2, SIZE / 2, SIZE * 0.75)
-  vig.addColorStop(0, 'rgba(236, 222, 190, 0.55)')
-  vig.addColorStop(1, 'rgba(92, 66, 40, 0.55)')
-  g.fillStyle = vig
-  g.fillRect(0, 0, SIZE, SIZE)
-  let seed = 7
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  for (let i = 0; i < 2600; i++) {
-    g.fillStyle = `rgba(70, 48, 28, ${rnd() * 0.07})`
-    g.fillRect(rnd() * SIZE, rnd() * SIZE, 1 + rnd() * 2, 1 + rnd() * 2)
-  }
-
-  // Fit zone positions into the picture with a margin.
   const names = v.zones.map(z => z.name).filter(n => pos[n])
   if (!names.length) return cv
   const xs = names.map(n => pos[n].x), ys = names.map(n => pos[n].y)
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
-  const span = Math.max(maxX - minX, maxY - minY, 1)
-  const k = (SIZE - 160) / span
-  const ox = (SIZE - (maxX - minX) * k) / 2, oy = (SIZE - (maxY - minY) * k) / 2
-  const P = (n: string) => ({ x: ox + (pos[n].x - minX) * k, y: oy + (pos[n].y - minY) * k })
+  const margin = opts.labels === 'none' ? 78 : 92
+  // Fill the square: the shorter side may stretch up to 1.35× so wide schemes do not float in a band.
+  const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1)
+  const kx0 = (SIZE - 2 * margin) / w, ky0 = (SIZE - 2 * margin) / h
+  const base = Math.min(kx0, ky0)
+  const kx = Math.min(kx0, base * 1.35), ky = Math.min(ky0, base * 1.35)
+  const ox = (SIZE - w * kx) / 2, oy = (SIZE - h * ky) / 2
+  const P = (n: string) => ({ x: ox + (pos[n].x - minX) * kx, y: oy + (pos[n].y - minY) * ky })
 
-  // Connections (layout-only "proximity" links are not drawn).
-  const drawn = new Set<string>()
+  // Disc size follows the typical spacing of linked zones.
+  const gaps: number[] = []
   for (const c of v.connections) {
-    if (c.connectionType === 'Proximity' || !pos[c.from] || !pos[c.to]) continue
-    const key = [c.from, c.to].sort().join('|') + c.connectionType
-    if (drawn.has(key)) continue
-    drawn.add(key)
+    if (!pos[c.from] || !pos[c.to] || c.from === c.to || c.connectionType === 'Proximity') continue
     const a = P(c.from), b = P(c.to)
-    g.save()
-    g.strokeStyle = '#4a2a20'
-    g.lineWidth = 3
-    if (c.connectionType === 'Portal') g.setLineDash([3, 9])
-    g.lineCap = 'round'
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke()
-    g.restore()
+    gaps.push(Math.hypot(a.x - b.x, a.y - b.y))
+  }
+  gaps.sort((a, b) => a - b)
+  const typical = gaps.length ? gaps[Math.floor(gaps.length * 0.4)] : 200
+  const unit = Math.max(12, Math.min(32, typical * 0.3))
+  const line = Math.max(3, Math.min(6, unit * 0.22))
+  const kind = (zn: string) => {
+    const z = v.zones.find(q => q.name === zn)!
+    const role = zoneRole(z)
+    const spawn = z.mainObjects?.find(o => o?.type === 'Spawn')
+    const town = z.mainObjects?.some(o => o?.type === 'City' || o?.type === 'AbandonedOutpost')
+    if (spawn) return { k: 'spawn' as const, r: Math.max(26, Math.min(40, unit * 1.45)), label: /(\d+)/.exec(spawn.spawn ?? '')?.[1] ?? '?' }
+    if (town) return { k: 'town' as const, r: unit * (role === 'supertreasure' || role === 'center' ? 0.95 : 0.82) }
+    if (role === 'supertreasure') return { k: 'gold' as const, r: unit * 0.88 }
+    if (role === 'treasure') return { k: 'gold' as const, r: unit * 0.7 }
+    return { k: 'ring' as const, r: unit * 0.62 }
+  }
+  const look = new Map(v.zones.filter(z => pos[z.name]).map(z => [z.name, kind(z.name)]))
+
+  // Links: one stroke per linked pair; portals dotted, layout hints never drawn.
+  const seen = new Set<string>()
+  for (const portal of [false, true]) {
+    for (const c of v.connections) {
+      if (c.connectionType === 'Proximity' || !pos[c.from] || !pos[c.to] || c.from === c.to) continue
+      const isPortal = c.connectionType === 'Portal'
+      if (isPortal !== portal || (isPortal && !opts.portals)) continue
+      const key = [c.from, c.to].sort().join('|') + (isPortal ? 'p' : '')
+      if (seen.has(key)) continue
+      seen.add(key)
+      const a = P(c.from), b = P(c.to)
+      // Lines stop at the disc edges (rings are hollow in the game's pictures).
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
+      const ra = look.get(c.from)!.r * 0.9, rb = look.get(c.to)!.r * 0.9
+      if (len <= ra + rb) continue
+      const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
+      a.x += ux * ra; a.y += uy * ra; b.x -= ux * rb; b.y -= uy * rb
+      g.save()
+      g.lineCap = 'round'
+      g.strokeStyle = INK
+      g.lineWidth = isPortal ? line * 0.8 : line
+      if (isPortal) g.setLineDash([line * 0.2, line * 2.4])
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke()
+      g.restore()
+    }
   }
 
-  for (const z of v.zones) {
-    if (!pos[z.name]) continue
+  // Discs, players last so they sit on top.
+  const order = [...v.zones].filter(z => pos[z.name]).sort((a, b) => Number(look.get(a.name)!.k === 'spawn') - Number(look.get(b.name)!.k === 'spawn'))
+  for (const z of order) {
     const p = P(z.name)
-    const spawn = z.mainObjects?.find(o => o?.type === 'Spawn')
-    const towns = z.mainObjects?.filter(o => o?.type === 'City' || o?.type === 'AbandonedOutpost').length ?? 0
-    if (spawn) {
-      const n = /(\d+)/.exec(spawn.spawn ?? '')?.[1] ?? '?'
-      disc(g, p, 36, '#4e1b1f', '#c9a463', 5)
-      g.fillStyle = '#f0e2c0'
-      g.font = '700 38px Georgia, "Times New Roman", serif'
-      g.textAlign = 'center'; g.textBaseline = 'middle'
-      g.fillText(n, p.x, p.y + 2)
-    } else if (towns) {
-      disc(g, p, 24, '#4e1b1f', '#b8935a', 4)
-      house(g, p, 12, '#e7d3a6')
-    } else {
-      const big = /super|big/i.test(z.name)
-      disc(g, p, big ? 15 : 11, big ? '#d9c07d' : '#8c8478', '#4a2a20', 3)
-    }
-    const cap = captions[z.name]
-    if (cap) {
-      g.font = '600 13px Georgia, "Times New Roman", serif'
+    const L = look.get(z.name)!
+    const r = L.r
+    if (L.k === 'spawn') spawnMedallion(g, p, r, L.label ?? '?')
+    else if (L.k === 'town') townDisc(g, p, r)
+    else if (L.k === 'gold') treasureDisc(g, p, r)
+    else ring(g, p, r)
+
+    const text = opts.labels === 'names' ? z.name : opts.labels === 'captions' ? captions[z.name] : undefined
+    if (text) {
+      const fs = Math.max(11, Math.min(15, unit * 0.5))
+      g.font = `600 ${fs}px "Alegreya SC", Georgia, "Times New Roman", serif`
       g.textAlign = 'center'; g.textBaseline = 'top'
-      g.lineWidth = 4; g.strokeStyle = 'rgba(236,222,190,0.9)'; g.fillStyle = '#3a2418'
-      const yy = p.y + (spawn ? 46 : towns ? 32 : 18)
-      g.strokeText(cap, p.x, yy); g.fillText(cap, p.x, yy)
+      g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(214, 198, 160, 0.92)'; g.fillStyle = INK_DARK
+      const yy = p.y + r + 3
+      g.strokeText(text, p.x, yy); g.fillText(text, p.x, yy)
     }
   }
   return cv
 }
 
-function disc(g: CanvasRenderingContext2D, p: Point, r: number, fill: string, rim: string, w: number) {
-  g.beginPath(); g.arc(p.x, p.y, r + w, 0, Math.PI * 2); g.fillStyle = '#2b1712'; g.fill()
-  g.beginPath(); g.arc(p.x, p.y, r + w / 2, 0, Math.PI * 2); g.fillStyle = rim; g.fill()
-  g.beginPath(); g.arc(p.x, p.y, r - w / 2, 0, Math.PI * 2); g.fillStyle = fill; g.fill()
+/** PNG of the preview (fonts are waited for, so the numerals use the bundled serif). */
+export async function previewBlob(v: Variant, pos: Record<string, Point>, name: string, captions: Record<string, string> = {}, opts: PreviewOptions = DEFAULT_PREVIEW): Promise<Blob> {
+  await document.fonts?.ready
+  const cv = renderPreview(v, pos, captions, { ...opts, seed: opts.seed ?? name })
+  return new Promise(res => cv.toBlob(b => res(b!), 'image/png'))
 }
 
-function house(g: CanvasRenderingContext2D, p: Point, s: number, color: string) {
-  g.save()
-  g.translate(p.x, p.y)
-  g.strokeStyle = color; g.lineWidth = 2.5; g.lineJoin = 'round'
-  g.beginPath()
-  g.moveTo(-s, s * 0.8); g.lineTo(-s, -s * 0.1); g.lineTo(0, -s); g.lineTo(s, -s * 0.1); g.lineTo(s, s * 0.8); g.closePath()
-  g.moveTo(-s * 0.35, s * 0.8); g.lineTo(-s * 0.35, s * 0.15); g.lineTo(s * 0.35, s * 0.15); g.lineTo(s * 0.35, s * 0.8)
-  g.stroke()
-  g.restore()
-}
-
-export async function savePreview(v: Variant, pos: Record<string, Point>, name: string, captions: Record<string, string> = {}) {
-  const cv = renderPreview(v, pos, captions)
-  const blob: Blob = await new Promise(res => cv.toBlob(b => res(b!), 'image/png'))
+export async function savePreview(v: Variant, pos: Record<string, Point>, name: string, captions: Record<string, string> = {}, opts: PreviewOptions = DEFAULT_PREVIEW) {
+  const blob = await previewBlob(v, pos, name, captions, opts)
   const fileName = (name || 'template').replace(/[\\/:*?"<>|]+/g, '_') + '.png'
   const w = window as unknown as { showSaveFilePicker?: (o: unknown) => Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }> }
   if (w.showSaveFilePicker) {

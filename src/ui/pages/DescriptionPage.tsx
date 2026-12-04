@@ -1,10 +1,12 @@
 import type { Draft } from 'immer'
+import { useState } from 'react'
 import { RefreshCw, Trash2, ArrowUp, Plus } from 'lucide-react'
 import { useEditor } from '../../core/store'
 import type { Template } from '../../core/types'
 import { NumInput, Select, TextInput, TextArea, Toggle, Help, Field } from '../fields'
 import { buildDescBlocks, descDrift as drift, WIN_CONDITIONS } from '../../core/rules'
 import { tr, trn } from '../../i18n'
+import { PreviewDialog, usePreviewUrl } from '../PreviewDialog'
 
 const WIN_ICON: Record<string, string> = { Classic: tr("классика"), StartingCapital: tr("столица"), StartingCity: tr("стартовый город"), StartingHero: tr("стартовый герой"), FinalBattle: tr("финальная битва"), Tournament: tr("турнир") }
 
@@ -110,11 +112,15 @@ export function DescriptionPage() {
 
 /** Approximate rendering of the lobby card, so authors see what each block becomes. */
 function CardPreview({ blocks, name }: { blocks: Block[]; name: string }) {
+  const picture = usePreviewUrl()
+  const [open, setOpen] = useState(false)
   const line = (label: string, value: string) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '3px 0' }}><span className="muted">{label}</span><span style={{ color: 'var(--text-hi)', textAlign: 'right' }}>{value}</span></div>
   )
   return (
     <div style={{ position: 'sticky', top: 0, border: '1px solid var(--line-strong)', borderRadius: 3, padding: '12px 14px', background: 'var(--bg-1)' }} aria-label={tr("Предпросмотр карточки")}>
+      {picture && <button className="card-picture" onClick={() => setOpen(true)} title={tr("Картинка шаблона в списке игры — открыть предпросмотр")}><img src={picture} alt="" /></button>}
+      {open && <PreviewDialog onClose={() => setOpen(false)} />}
       <div style={{ font: '600 16px var(--font-head)', color: 'var(--text-hi)', letterSpacing: '0.02em', borderBottom: '1px solid color-mix(in oklab, var(--gilt) 45%, transparent)', paddingBottom: 6, marginBottom: 6 }}>{name}</div>
       {blocks.map((b, i) => {
         const p = b.p ?? []

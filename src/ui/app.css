@@ -629,3 +629,25 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .sum-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 12.5px; }
 .sum-dl dt { color: var(--text-dim); }
 .sum-dl dd { margin: 0; color: var(--text-hi); }
+
+/* ---- Preview dialog ---- */
+.dialog.preview-dialog { width: min(880px, calc(100vw - 40px)); max-width: none; padding: 0; overflow: hidden; }
+.preview-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px 18px; border-bottom: 1px solid var(--line); }
+.preview-head h2 { flex: 1; margin: 0; font: 600 15px/1.2 var(--font-head); letter-spacing: 0.03em; color: var(--text-hi); }
+.preview-body { display: grid; grid-template-columns: auto minmax(220px, 1fr); }
+.preview-stage { padding: 18px; background: var(--bg-0); display: grid; place-items: center; }
+.preview-stage img, .preview-wait { width: 520px; height: 520px; max-width: calc(100vw - 340px); max-height: calc(100vw - 340px); border-radius: 10px; box-shadow: 0 6px 22px rgb(0 0 0 / 0.35); display: block; }
+.preview-wait { background: var(--bg-2); }
+.preview-side { display: flex; flex-direction: column; gap: 12px; padding: 18px; min-width: 0; }
+.preview-group { display: grid; gap: 6px; }
+.preview-label { font-size: 12px; color: var(--text-dim); }
+.preview-side .seg button:disabled { color: var(--text-faint); cursor: default; }
+.preview-side .help { margin: 0; }
+.preview-game { margin: 0; display: grid; gap: 4px; justify-items: start; }
+.preview-game img { border-radius: 6px; opacity: 0.95; }
+.preview-game figcaption { font-size: 12px; color: var(--text-dim); }
+.preview-actions { margin-top: auto; display: flex; align-items: center; gap: 10px; }
+@media (max-width: 860px) { .preview-body { grid-template-columns: 1fr; } }
+.card-picture { display: block; width: 100%; padding: 0; margin: 0 0 10px; border: 0; background: none; cursor: zoom-in; border-radius: 6px; }
+.card-picture img { display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; box-shadow: 0 3px 12px rgb(0 0 0 / 0.3); }
+.card-picture:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
