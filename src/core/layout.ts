@@ -773,7 +773,8 @@ function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64
   const linked = new Set<string>()
   for (const c of v.connections) {
     const a = idx.get(c.from), b = idx.get(c.to)
-    if (a !== undefined && b !== undefined && c.connectionType !== 'Proximity') linked.add(a < b ? a + ':' + b : b + ':' + a)
+    if (a === undefined || b === undefined || c.connectionType === 'Proximity') continue
+    linked.add(a < b ? a + ':' + b : b + ':' + a)
   }
   for (let it = 0; it < 300; it++) {
     let moved = false
@@ -790,6 +791,30 @@ function removeOverlaps(v: Variant, names: string[], x: Float64Array, y: Float64
         const wi = pinned[i] ? 0 : pinned[j] ? 2 : 1, wj = pinned[j] ? 0 : pinned[i] ? 2 : 1
         x[i] -= ux * push * wi; y[i] -= uy * push * wi
         x[j] += ux * push * wj; y[j] += uy * push * wj
+      }
+    }
+    // A link must pass clear of other discs, with room for its guard chip (Kerberos: the links
+    // between the three treasures skirted the super treasure in the middle). A disc lying right on
+    // the line stays put: the map bends that link round it (the portal across Jebus Cross).
+    for (const key of linked) {
+      const [a, b] = key.split(':').map(Number)
+      const vx = x[b] - x[a], vy = y[b] - y[a], L = vx * vx + vy * vy
+      if (L < 1) continue
+      for (let c = 0; c < n; c++) {
+        if (c === a || c === b) continue
+        const t = ((x[c] - x[a]) * vx + (y[c] - y[a]) * vy) / L
+        if (t <= 0.02 || t >= 0.98) continue
+        const px = x[a] + t * vx, py = y[a] + t * vy
+        let dx = x[c] - px, dy = y[c] - py
+        let d = Math.hypot(dx, dy)
+        const need = r[c] + 30
+        if (d >= need || d < need * 0.15) continue
+        moved = true
+        const push = (need - d) / 2, ux = dx / d, uy = dy / d
+        const wc = pinned[c] ? 0 : 1, wa = pinned[a] ? 0 : 1, wb = pinned[b] ? 0 : 1
+        x[c] += ux * push * wc; y[c] += uy * push * wc
+        x[a] -= ux * push * (1 - t) * wa; y[a] -= uy * push * (1 - t) * wa
+        x[b] -= ux * push * t * wb; y[b] -= uy * push * t * wb
       }
     }
     if (!moved) break

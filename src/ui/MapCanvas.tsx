@@ -196,7 +196,9 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
 
   const bundles = useMemo(() => bundleConnections(v?.connections ?? []), [v])
   // Draw layout-only links underneath passages, and bend straight links that would cross a third zone.
-  const routed = useMemo(() => {
+  // Links that would pass through another disc bend round it, with room for the guard chip; sizes are
+  // the drawn ones (discs grow at overview zoom).
+  const route = (ns: number, ls: number) => {
     const rank = (t: string) => (t === 'Proximity' ? 0 : t === 'Portal' ? 1 : 2)
     const zr = new Map((v?.zones ?? []).map(z => [z.name, nodeRadius(z)]))
     return bundles.filter(b => pos[b.from] && pos[b.to]).sort((a, b) => rank(a.type) - rank(b.type)).map(b => {
@@ -209,16 +211,16 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
         if (t <= 0.08 || t >= 0.92) continue
         const cx = a.x + t * dx, cy = a.y + t * dy
         const d = Math.hypot(p.x - cx, p.y - cy)
-        const need = (zr.get(name) ?? 30) + 16
+        const need = (zr.get(name) ?? 30) * ns + 12 * ls + 6
         if (d < need) {
           const side = ((p.x - a.x) * dy - (p.y - a.y) * dx) > 0 ? 1 : -1
-          const amount = (need - d + 20) * side
+          const amount = (need - d + 8) * side
           if (Math.abs(amount) > Math.abs(push)) push = amount
         }
       }
       return push ? { ...b, offset: push + b.offset } : b
     })
-  }, [bundles, pos, v])
+  }
   const metric = useMemo(() => overlayValues(v, overlay), [v, overlay])
   const issues = issuesFor(doc)
   const zoneIssues = new Set(issues.filter(i => i.zone && i.variant === vi && i.level === 'error').map(i => i.zone!))
@@ -238,6 +240,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   const biomes = zoneBiomes(v)
   const zoneByName = new Map(v.zones.map(z => [z.name, z]))
   const discs = v.zones.filter(z => pos[z.name]).map(z => ({ x: pos[z.name].x, y: pos[z.name].y, r: nodeRadius(z) * nodeScale + 4 }))
+  const routed = route(nodeScale, labelScale)
   const chips = placeChips(routed, pos, zoneByName, discs, nodeScale, labelScale)
   const degree = new Map<string, number>()
   for (const c of v.connections) if (c.connectionType !== 'Proximity') { degree.set(c.from, (degree.get(c.from) ?? 0) + 1); degree.set(c.to, (degree.get(c.to) ?? 0) + 1) }
