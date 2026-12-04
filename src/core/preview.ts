@@ -115,7 +115,7 @@ function spawnMedallion(g: CanvasRenderingContext2D, p: Point, r: number, label:
   g.beginPath(); g.arc(p.x, p.y, r * 0.695, 0, Math.PI * 2)
   g.lineWidth = Math.max(0.8, r * 0.022); g.strokeStyle = 'rgba(205, 170, 98, 0.75)'; g.stroke()
   // Lining numeral, optically centred by its own ink box.
-  g.font = `700 ${Math.round(r * 1.5)}px ${NUMERAL_FONT}`
+  g.font = `700 ${Math.round(r * 1.3)}px ${NUMERAL_FONT}`
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'
   const m = g.measureText(label)
   const y = p.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
@@ -195,12 +195,12 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
   if (!names.length) return cv
   const xs = names.map(n => pos[n].x), ys = names.map(n => pos[n].y)
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
-  const margin = opts.labels === 'none' ? 78 : 92
-  // Fill the square: the shorter side may stretch up to 1.35× so wide schemes do not float in a band.
+  const margin = opts.labels === 'none' ? 60 : 76
+  // Fill the square: the shorter side may stretch up to 1.5× so wide schemes do not float in a band.
   const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1)
   const kx0 = (SIZE - 2 * margin) / w, ky0 = (SIZE - 2 * margin) / h
   const base = Math.min(kx0, ky0)
-  const kx = Math.min(kx0, base * 1.35), ky = Math.min(ky0, base * 1.35)
+  const kx = Math.min(kx0, base * 1.5), ky = Math.min(ky0, base * 1.5)
   const ox = (SIZE - w * kx) / 2, oy = (SIZE - h * ky) / 2
   const P = (n: string) => ({ x: ox + (pos[n].x - minX) * kx, y: oy + (pos[n].y - minY) * ky })
 
@@ -213,14 +213,15 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
   }
   gaps.sort((a, b) => a - b)
   const typical = gaps.length ? gaps[Math.floor(gaps.length * 0.4)] : 200
-  const unit = Math.max(12, Math.min(32, typical * 0.3))
+  // Discs take about a quarter of a typical link, so links stay visible and zones do not huddle.
+  const unit = Math.max(11, Math.min(30, typical * 0.26))
   const line = Math.max(2.2, Math.min(4.5, unit * 0.15))
   const kind = (zn: string) => {
     const z = v.zones.find(q => q.name === zn)!
     const role = zoneRole(z)
     const spawn = z.mainObjects?.find(o => o?.type === 'Spawn')
     const town = z.mainObjects?.some(o => o?.type === 'City' || o?.type === 'AbandonedOutpost')
-    if (spawn) return { k: 'spawn' as const, r: Math.max(26, Math.min(40, unit * 1.45)), label: /(\d+)/.exec(spawn.spawn ?? '')?.[1] ?? '?' }
+    if (spawn) return { k: 'spawn' as const, r: Math.max(24, Math.min(36, unit * 1.45)), label: /(\d+)/.exec(spawn.spawn ?? '')?.[1] ?? '?' }
     if (town) return { k: 'town' as const, r: unit * (role === 'supertreasure' || role === 'center' ? 0.95 : 0.82) }
     if (role === 'supertreasure') return { k: 'gold' as const, r: unit * 0.76 }
     if (role === 'treasure') return { k: 'gold' as const, r: unit * 0.62 }
@@ -230,7 +231,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
 
   // Links: one stroke per linked pair; layout hints never drawn. Passages first, portals over them.
   const seen = new Set<string>()
-  const portals: { a: Point; b: Point; c: Point; paired: boolean }[] = []
+  const portals: { a: Point; b: Point; c: Point; paired: boolean; short: boolean }[] = []
   for (const c of v.connections) {
     if (c.connectionType === 'Proximity' || !pos[c.from] || !pos[c.to] || c.from === c.to) continue
     const isPortal = c.connectionType === 'Portal'
@@ -261,7 +262,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
         const cx = mx + nx * f * len, cy = my + ny * f * len
         if (clear(cx, cy)) { ctrl = { x: cx, y: cy }; break }
       }
-      portals.push({ a, b, c: ctrl ?? { x: mx, y: my }, paired: !ctrl })
+      portals.push({ a, b, c: ctrl ?? { x: mx, y: my }, paired: !ctrl, short: !!ctrl && len - ra - rb < unit * 2.6 })
       continue
     }
     const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
@@ -285,7 +286,8 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
       g.beginPath(); g.moveTo(pt.a.x, pt.a.y); g.quadraticCurveTo(pt.c.x, pt.c.y, pt.b.x, pt.b.y); g.stroke()
       g.restore()
     }
-    // The gate sits where the arc (or the straight way) leaves the disc.
+    // A short portal gets one gate in the middle; otherwise a gate sits where the arc leaves each disc.
+    if (pt.short) { gates.push({ p: at(0.5) }); continue }
     for (const [end, from, to] of [[pt.a, 0, 0.5], [pt.b, 1, 0.5]] as [Point, number, number][]) {
       const zr = [...look.entries()].find(([nm]) => { const q = P(nm); return Math.abs(q.x - end.x) < 0.01 && Math.abs(q.y - end.y) < 0.01 })?.[1].r ?? unit
       let t: number = from
