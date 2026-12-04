@@ -29,7 +29,7 @@ const TERMS: [string, string][] = [
 
 export function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
-    <div className="overlay" onMouseDown={onClose}>
+    <div className="overlay" onMouseDown={onClose} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}>
       <div className="dialog" role="dialog" aria-labelledby="help-title" style={{ width: 'min(760px, 94vw)' }} onMouseDown={e => e.stopPropagation()}>
         <h2 id="help-title">{tr("Справка")}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 24 }}>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor } from '../core/store'
 import { tr } from '../i18n'
+import { Dropdown, type DropOpt } from './Dropdown'
 
 let coalesceSeq = 0
 /** A fresh coalesce key per focus session, so one typing session = one undo step. */
@@ -136,13 +137,11 @@ export interface Opt { value: string; label?: string; hint?: string }
 export function Select(props: { value: string | undefined; options: (Opt | string)[]; onChange: (v: string) => void; allowCustom?: boolean; placeholder?: string }) {
   const opts = props.options.map(o => (typeof o === 'string' ? { value: o } : o))
   const known = props.value === undefined || opts.some(o => o.value === props.value)
-  return (
-    <select className="select" value={props.value ?? ''} onChange={e => props.onChange(e.target.value)}>
-      {props.value === undefined && <option value="" disabled>{props.placeholder ?? '—'}</option>}
-      {!known && <option value={props.value}>{tr("{0} (неизвестно)", [props.value])}</option>}
-      {opts.map(o => <option key={o.value} value={o.value} title={o.hint}>{o.label ?? o.value}</option>)}
-    </select>
-  )
+  const list: DropOpt[] = [
+    ...(!known ? [{ value: props.value!, label: tr("{0} (неизвестно)", [props.value]) }] : []),
+    ...opts.map(o => ({ value: o.value, label: o.label ?? o.value, hint: o.hint })),
+  ]
+  return <Dropdown value={props.value ?? ''} options={list} onChange={props.onChange} placeholder={props.placeholder ?? '—'} />
 }
 
 /** Free-text input with a filtered suggestion list. */

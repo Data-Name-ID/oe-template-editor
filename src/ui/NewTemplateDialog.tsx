@@ -27,7 +27,7 @@ export function NewTemplateDialog({ onClose }: { onClose: () => void }) {
     setTimeout(() => window.dispatchEvent(new Event('oe:fit')), 50)
   }
   return (
-    <div className="overlay" onMouseDown={onClose}>
+    <div className="overlay" onMouseDown={onClose} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}>
       <form className="dialog" role="dialog" aria-labelledby="nt-title" onMouseDown={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); create() }} style={{ display: 'grid', gap: 8 }}>
         <h2 id="nt-title">{tr("Новый шаблон")}</h2>
         <Field label={tr("Название")}><TextInput value={o.name} onChange={v => setO({ ...o, name: v })} /></Field>

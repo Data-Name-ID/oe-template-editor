@@ -6,6 +6,7 @@ import { MapCanvas, type Overlay } from './MapCanvas'
 import { addZone, relayout } from '../core/ops'
 import { useEditor } from '../core/store'
 import { tr, trn } from '../i18n'
+import { Dropdown } from './Dropdown'
 
 export function MapView() {
   const [sym, setSym] = useState(false)
@@ -14,7 +15,7 @@ export function MapView() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable], .dd') || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.code === 'KeyN') { const n = addZone(); if (n) useEditor.getState().select({ kind: 'zone', name: n }) }
       if (e.code === 'KeyL') relayout()
       if (e.code === 'KeyD') {
@@ -40,14 +41,14 @@ export function MapView() {
           try { const n = await savePreview(v, st.positions[st.variant] ?? {}, st.doc.name, st.captions[st.variant] ?? {}); if (n) st.notify(tr("Картинка сохранена: {0}", [n])) } catch (e) { st.notify(tr("Не удалось сохранить картинку: {0}", [(e as Error).message]), 'error') }
         }}><Image aria-hidden />{tr("Превью .png")}</button>
         <button className="btn small" title={tr("Сравнить парные зоны игроков (A ↔ B)")} onClick={() => setSym(true)}><FlipHorizontal2 aria-hidden />{tr("Симметрия")}</button>
-        <select className="select" value={overlay} onChange={e => setOverlay(e.target.value as Overlay)} aria-label={tr("Подсветка зон")} title={tr("Чем раскрасить зоны")}>
-          <option value="none">{tr("Подсветка: роль зоны")}</option>
-          <option value="guarded">{tr("Ценность охраняемого")}</option>
-          <option value="resources">{tr("Ценность ресурсов")}</option>
-          <option value="guard">{tr("Множитель охраны")}</option>
-          <option value="biome">{tr("Биом")}</option>
-          <option value="split">{tr("Части для одновременных ходов")}</option>
-        </select>
+        <Dropdown className="small" value={overlay} onChange={v => setOverlay(v as Overlay)} ariaLabel={tr("Подсветка зон")} title={tr("Чем раскрасить зоны")} listWidth={220} options={[
+          { value: 'none', label: tr("Подсветка: роль зоны") },
+          { value: 'guarded', label: tr("Ценность охраняемого") },
+          { value: 'resources', label: tr("Ценность ресурсов") },
+          { value: 'guard', label: tr("Множитель охраны") },
+          { value: 'biome', label: tr("Биом") },
+          { value: 'split', label: tr("Части для одновременных ходов") },
+        ]} />
       </div>
       {sym && <SymmetryDialog onClose={() => setSym(false)} />}
       <div className="canvas-hint">{trn("Тянуть за край зоны — новая связь · {0}+рамка — выделение · колесо — масштаб · {1} удалить · {2} копия зоны", [<kbd>Shift</kbd>, <kbd>Del</kbd>, <kbd>D</kbd>])}</div>

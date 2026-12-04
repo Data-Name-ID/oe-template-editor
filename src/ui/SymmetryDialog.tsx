@@ -11,7 +11,7 @@ export function SymmetryDialog({ onClose }: { onClose: () => void }) {
   const bad = r.pairs.filter(p => p.diffs.length)
   const go = (name: string) => { useEditor.getState().select({ kind: 'zone', name }); onClose() }
   return (
-    <div className="overlay" onMouseDown={onClose}>
+    <div className="overlay" onMouseDown={onClose} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}>
       <div className="dialog" role="dialog" aria-labelledby="sym-title" style={{ width: 'min(720px, 94vw)', maxHeight: '76vh', overflow: 'auto' }} onMouseDown={e => e.stopPropagation()}>
         <h2 id="sym-title">{tr("Симметрия зон")}</h2>
         <p className="muted" style={{ marginTop: 0 }}>{tr("Пары найдены по именам (A ↔ B, C ↔ D, 1 ↔ 2). Сравниваются размер, ландшафт, бюджеты и пулы, охрана, наборы наполнения и лимитов, главные объекты и связи.")}</p>

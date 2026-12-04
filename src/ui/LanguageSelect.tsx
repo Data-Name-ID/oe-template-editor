@@ -1,5 +1,6 @@
 import { Languages } from 'lucide-react'
 import { LANGUAGES, language, setLanguage, tr } from '../i18n'
+import { Dropdown } from './Dropdown'
 
 /**
  * Interface language picker (the page reloads with the new language). Compact in the editor's top
@@ -8,12 +9,9 @@ import { LANGUAGES, language, setLanguage, tr } from '../i18n'
 export function LanguageSelect(props: { compact?: boolean }) {
   const cur = language()
   return (
-    <label className={'lang-select' + (props.compact ? ' compact' : '')} title={tr("Язык интерфейса") + ' · ' + cur.name}>
-      <Languages aria-hidden />
-      {props.compact && <span className="code" aria-hidden>{cur.code.split('-')[0].toUpperCase()}</span>}
-      <select value={cur.code} aria-label={tr("Язык интерфейса")} onChange={e => setLanguage(e.target.value)}>
-        {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
-      </select>
-    </label>
+    <Dropdown className={'lang-select' + (props.compact ? ' compact' : '')} value={cur.code} onChange={setLanguage}
+      ariaLabel={tr("Язык интерфейса")} title={tr("Язык интерфейса") + ' · ' + cur.name} listWidth={190}
+      display={<><Languages aria-hidden className="lang-icon" />{props.compact ? cur.code.split('-')[0].toUpperCase() : cur.name}</>}
+      options={LANGUAGES.map(l => ({ value: l.code, label: l.name }))} />
   )
 }

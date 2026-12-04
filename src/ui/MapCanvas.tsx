@@ -80,7 +80,7 @@ export function MapCanvas({ overlay }: { overlay: Overlay }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable]')) return
+      if (t.closest('input, textarea, select, [contenteditable], .dd')) return
       if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') fit()
       if ((e.key === 'Delete' || e.key === 'Backspace') && useEditor.getState().selection) { e.preventDefault(); deleteSelection() }
       if (e.key === 'Escape') useEditor.getState().select(null)

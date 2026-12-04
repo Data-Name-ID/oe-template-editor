@@ -84,7 +84,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey
-      const inField = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')
+      const inField = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable], .dd')
       const st = useEditor.getState()
       if (mod && e.code === 'KeyK') { e.preventDefault(); setPalette(p => !p); return }
       if (mod && e.code === 'KeyO') { e.preventDefault(); commands.find(c => c.id === 'open')?.run(); return }
@@ -175,7 +175,7 @@ export function App() {
       {newDlg && <NewTemplateDialog onClose={() => setNewDlg(false)} />}
       {help && <HelpDialog onClose={() => setHelp(false)} />}
       {confirmSave && (
-        <div className="overlay" onMouseDown={() => setConfirmSave(null)}>
+        <div className="overlay" onMouseDown={() => setConfirmSave(null)} onKeyDown={e => { if (e.key === 'Escape') setConfirmSave(null) }}>
           <div className="dialog" role="alertdialog" aria-labelledby="cs-title" onMouseDown={e => e.stopPropagation()}>
             <h2 id="cs-title">{tr("В шаблоне есть ошибки")}</h2>
             <p className="muted">{tr("Игра, скорее всего, не сможет сгенерировать карту по этому шаблону:")}</p>
