@@ -218,13 +218,13 @@ function ContentItemEditor(props: { item: ContentItem; i: number; count: number;
             <Toggle value={item.isMine} onChange={b => set('isMine', b ? true : undefined, tr("Шахта"))} label={tr("Шахта / производит ресурсы")} title={tr("Объект захватывается и приносит ресурсы")} />
             {(expert || item.designatedEncounter !== undefined) && <Toggle value={item.designatedEncounter} onChange={b => set('designatedEncounter', b ? true : undefined, tr("Ключевая охрана"))} label={tr("Ключевая охрана зоны")} title={tr("Отмечает главную охраняемую группу зоны")} />}
           </div>
-          <Field label={tr("Охрана")} k="isGuarded"><TriBool value={item.isGuarded} defaultLabel={tr("по правилам генератора")} onChange={b => set('isGuarded', b, tr("Охрана"))} /></Field>
+          <Field label={tr("Охрана")} k="isGuarded" hint={tr("«Да» — объект точно под охраной, «нет» — точно без неё. По умолчанию решает генератор")}><TriBool value={item.isGuarded} defaultLabel={tr("по правилам генератора")} onChange={b => set('isGuarded', b, tr("Охрана"))} /></Field>
           <Field label={tr("Отдельная охрана")} k="soloEncounter" hint={tr("Объект получает собственную охрану, а не общую группу")}><TriBool value={item.soloEncounter} defaultLabel={tr("нет")} onChange={b => set('soloEncounter', b, tr("Отдельная охрана"))} /></Field>
-          <Field label={tr("Сила охраны")} k="guardValue"><NumInput value={item.guardValue} int min={0} step={1000} optional placeholder={tr("по умолчанию")} onChange={(n, c) => set('guardValue', n, tr("Сила охраны"), c)} /></Field>
-          <Field label={tr("Владелец")} k="owner">
+          <Field label={tr("Сила охраны")} k="guardValue" hint={tr("Своя сила охраны этого объекта вместо рассчитанной по ценности")}><NumInput value={item.guardValue} int min={0} step={1000} optional placeholder={tr("по умолчанию")} onChange={(n, c) => set('guardValue', n, tr("Сила охраны"), c)} /></Field>
+          <Field label={tr("Владелец")} k="owner" hint={tr("Объект с начала игры принадлежит игроку, например шахта. Задавайте симметрично")}>
             <Select value={item.owner ?? ''} options={[{ value: '', label: tr("нейтральный") }, ...props.players.map(p => ({ value: p, label: PLAYER_LABEL(p) }))]} onChange={p => set('owner', p || undefined, tr("Владелец"))} />
           </Field>
-          <Field label={tr("Дорога к объекту")} k="road"><TriBool value={item.road} defaultLabel={tr("да")} onChange={b => set('road', b, tr("Дорога"))} /></Field>
+          <Field label={tr("Дорога к объекту")} k="road" hint={tr("«Нет» — генератор не ведёт к объекту дорогу")}><TriBool value={item.road} defaultLabel={tr("да")} onChange={b => set('road', b, tr("Дорога"))} /></Field>
           <div className="subhead">{tr("Правила размещения")}</div>
           <Help>{tr("Расстояния — в долях зоны: 0 — вплотную, 1 — как можно дальше. «Главный объект» — по номеру в зоне, где используется набор.")}</Help>
           <RulesEditor rules={asRuleList(item.rules)} connections={props.conns} contentNames={props.names} sids={[...props.names, ...V.contentSid().map(o => o.value)]}

@@ -96,8 +96,8 @@ export function LayoutsPage() {
                   onChange={(n, c) => upd(i, tr("Доля ресурсов"), l => { l.guardedEncounterResourceFractions = { countBounds: l.guardedEncounterResourceFractions?.countBounds ?? [], fractions: [n ?? 0.5, ...(l.guardedEncounterResourceFractions?.fractions?.slice(1) ?? [])] } }, c)} />
               ))}
               {row(tr("Находки: тяга к дорогам"), 'roadAttraction', tr(">0 — ближе к дорогам, <0 — в стороне"), i => apd(i, 'roadAttraction', 0.05))}
-              {expert && row(tr("Находки: тяга к препятствиям"), 'obstacleAttraction', '', i => apd(i, 'obstacleAttraction', 0.05))}
-              {expert && row(tr("Находки: случайность"), 'noise', '', i => apd(i, 'noise', 0.05))}
+              {expert && row(tr("Находки: тяга к препятствиям"), 'obstacleAttraction', tr(">0 — ближе к препятствиям, <0 — подальше от них"), i => apd(i, 'obstacleAttraction', 0.05))}
+              {expert && row(tr("Находки: случайность"), 'noise', tr("Случайный разброс положения находок"), i => apd(i, 'noise', 0.05))}
               {expert && row(tr("Находки: отталкивание"), 'repulsion', tr("Минимальный разнос между находками"), i => apd(i, 'repulsion', 0.1))}
               {expert && row(tr("Охрана → ресурсы: пороги и доли"), 'countBounds / fractions', tr("Пороги числа охраняемых групп и доли для каждого интервала (долей на одну больше, чем порогов)"), i => {
                 const f = L[i].guardedEncounterResourceFractions ?? { countBounds: [], fractions: [0.5] }

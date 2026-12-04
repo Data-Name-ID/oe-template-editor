@@ -50,13 +50,13 @@ export function DescriptionPage() {
           <div>
             <div className="subhead" style={{ marginBottom: 6 }}>{tr("Быстрые настройки")}</div>
             {diffIdx >= 0 && (
-              <Field label={tr("Сложность")}>
+              <Field label={tr("Сложность")} hint={tr("Звёзды сложности в карточке шаблона")}>
                 <Select value={blocks[diffIdx].p?.[0]?.replace('difficulty_', '')} options={['1', '2', '3', '4', '5'].map(v => ({ value: v, label: '★'.repeat(Number(v)) }))}
                   onChange={v => upd(diffIdx, { type: 'difficulty', p: [`difficulty_${v}`, `template_map_desc_diff_${Number(v) + 1}`] }, tr("Сложность"))} />
               </Field>
             )}
             {timeIdx >= 0 && (
-              <Field label={tr("Время партии, мин")}>
+              <Field label={tr("Время партии, мин")} hint={tr("Примерная длительность партии в карточке шаблона")}>
                 <div className="row">
                   <NumInput value={Number(blocks[timeIdx].p?.[2])} int min={0} step={15} width={72} onChange={(n, c) => { const p = [...(blocks[timeIdx].p ?? [])]; p[2] = String(n ?? 0); upd(timeIdx, { type: 'time', p }, tr("Время"), c) }} />
                   <span className="muted">–</span>

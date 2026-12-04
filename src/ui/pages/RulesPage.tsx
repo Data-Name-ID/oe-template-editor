@@ -41,7 +41,7 @@ export function RulesPage() {
           <Field label={tr("Описание")} k="description" hint={tr("Ключ локализации (templates_description_…) или обычный текст: для своего шаблона игра покажет строку как есть")}>
             <TextArea value={doc.description} mono={/^[a-z0-9_]+$/.test(doc.description ?? '')} onChange={(v, c) => edit(tr("Описание"), d => { d.description = v }, c)} />
           </Field>
-          <Field label={tr("Режим")} k="gameMode">
+          <Field label={tr("Режим")} k="gameMode" hint={tr("«Один герой»: лимит героев 1, найм в тавернах запрещён, гибель героя — поражение. Переключение выставит эти правила")}>
             <Seg value={doc.gameMode} options={[{ value: 'Classic', label: tr("Классика") }, { value: 'SingleHero', label: tr("Один герой") }]} onChange={m => edit(tr("Режим игры"), d => {
               d.gameMode = m
               const g = d.gameRules as Record<string, unknown>
@@ -89,14 +89,14 @@ export function RulesPage() {
                     <tr key={p.spawn}>
                       <td>{PLAYER_LABEL(p.spawn)}</td>
                       <td><NumInput value={p.allianceIndex} int min={1} max={8} width={70} onChange={n => edit(tr("Команда игрока"), d => { d.spawnInfos[i].allianceIndex = n ?? 1; d.maxAlliancesCount = Math.max(...d.spawnInfos.map(s => s.allianceIndex)) })} /></td>
-                      <td><Toggle value={p.isAllianceLocked} onChange={b => edit(tr("Закрепить команду"), d => { d.spawnInfos[i].isAllianceLocked = b })} /></td>
+                      <td><Toggle title={tr("Запретить смену команды в лобби. Во встроенных шаблонах всегда выключено")} value={p.isAllianceLocked} onChange={b => edit(tr("Закрепить команду"), d => { d.spawnInfos[i].isAllianceLocked = b })} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <Field label={tr("Макс. команд")} k="maxAlliancesCount">
+          <Field label={tr("Макс. команд")} k="maxAlliancesCount" hint={tr("Сколько разных команд задано. Для свободных команд не задают")}>
             <NumInput value={doc.maxAlliancesCount} int min={1} max={8} optional placeholder={tr("не задано")} onChange={n => edit(tr("Макс. команд"), d => { if (n === undefined) delete d.maxAlliancesCount; else d.maxAlliancesCount = n })} />
           </Field>
         </Section>
@@ -109,15 +109,15 @@ export function RulesPage() {
               <NumInput value={gr.heroCountMax as number} int min={0} width={64} onChange={(n, c) => setGR('heroCountMax', n ?? 0, tr("Макс. героев"), c)} />
             </div>
           </Field>
-          <Field label={tr("Прибавка")} k="heroCountIncrement">
+          <Field label={tr("Прибавка")} k="heroCountIncrement" hint={tr("На сколько героев каждый город поднимает лимит")}>
             <NumInput value={gr.heroCountIncrement as number} int min={0} onChange={(n, c) => setGR('heroCountIncrement', n ?? 0, tr("Прибавка героев"), c)} />
           </Field>
           <Help>{tr("Лимит = меньшее из {0} и {1} + {2} × города: с 1 городом — {3}, с 3 — {4}.", [String(gr.heroCountMax), String(gr.heroCountMin), String(gr.heroCountIncrement), Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + Number(gr.heroCountIncrement ?? 0)), Math.min(Number(gr.heroCountMax ?? 1), Number(gr.heroCountMin ?? 0) + 3 * Number(gr.heroCountIncrement ?? 0))])}</Help>
-          <Toggle value={gr.heroHireBan as boolean} onChange={b => setGR('heroHireBan', b, tr("Запрет найма героев"))} label={tr("Запрет найма героев в тавернах")} />
-          <Field label={tr("Опыт законов фракции")} k="factionLawsExpModifier">
+          <Toggle value={gr.heroHireBan as boolean} onChange={b => setGR('heroHireBan', b, tr("Запрет найма героев"))} label={tr("Запрет найма героев в тавернах")} title={tr("Новых героев нанять нельзя. Обычно включают в режиме «Один герой»")} />
+          <Field label={tr("Опыт законов фракции")} k="factionLawsExpModifier" hint={tr("Скорость развития законов фракции. 1 — обычная, в PvE-шаблонах 0.5")}>
             <NumInput value={gr.factionLawsExpModifier as number} step={0.05} min={0} suffix="×" onChange={(n, c) => setGR('factionLawsExpModifier', n ?? 1, tr("Опыт законов"), c)} />
           </Field>
-          <Field label={tr("Опыт астрологии")} k="astrologyExpModifier">
+          <Field label={tr("Опыт астрологии")} k="astrologyExpModifier" hint={tr("Скорость открытия заклинаний астрологии. 1 — обычная, в PvE-шаблонах 0.5")}>
             <NumInput value={gr.astrologyExpModifier as number} step={0.05} min={0} suffix="×" onChange={(n, c) => setGR('astrologyExpModifier', n ?? 1, tr("Опыт астрологии"), c)} />
           </Field>
           <Toggle value={gr.encounterHoles as boolean} onChange={b => setGR('encounterHoles', b, tr("Обходные проходы"))} label={tr("Обходные проходы к охраняемым объектам")} title={tr("Включает настройки «Проходы в обход охраны» в зонах")} />
@@ -135,19 +135,19 @@ export function RulesPage() {
           <div className="subhead">{tr("Всегда действуют")}</div>
           <Toggle value={wc.classic as boolean} onChange={b => setWC('classic', b, tr("Классическая победа"))} label={tr("Победа уничтожением всех противников")} />
           <div className="row">
-            <Toggle value={wc.desertion as boolean} onChange={b => setWC('desertion', b, tr("Дезертирство"))} label={tr("Дезертирство без городов через")} />
+            <Toggle value={wc.desertion as boolean} onChange={b => setWC('desertion', b, tr("Дезертирство"))} label={tr("Дезертирство без городов через")} title={tr("Правило для игрока, оставшегося без городов. Точное действие не проверено; во всех встроенных шаблонах — 3 дня и 3000")} />
             <NumInput value={wc.desertionDay as number} int min={0} width={56} onChange={(n, c) => setWC('desertionDay', n ?? 3, tr("Дни дезертирства"), c)} />
             <span className="muted">{tr("дн., если армия слабее")}</span>
             <NumInput value={wc.desertionValue as number} int min={0} step={500} width={80} onChange={(n, c) => setWC('desertionValue', n ?? 3000, tr("Порог дезертирства"), c)} />
           </div>
           <div className="row">
-            <Toggle value={wc.heroLighting as boolean} onChange={b => setWC('heroLighting', b, tr("Подсветка героев"))} label={tr("Показать героев игрока без городов через")} />
+            <Toggle value={wc.heroLighting as boolean} onChange={b => setWC('heroLighting', b, tr("Подсветка героев"))} label={tr("Показать героев игрока без городов через")} title={tr("Соперники видят героев игрока, оставшегося без городов. Во всех встроенных шаблонах — 1 день")} />
             <NumInput value={wc.heroLightingDay as number} int min={0} width={56} onChange={(n, c) => setWC('heroLightingDay', n ?? 1, tr("Дни подсветки"), c)} />
             <span className="muted">{tr("дн.")}</span>
           </div>
 
           <div className="subhead">{tr("Поражение")}</div>
-          <Toggle value={wc.lostStartHero as boolean} onChange={b => setWC('lostStartHero', b, tr("Гибель стартового героя"))} label={tr("Гибель стартового героя — поражение")} />
+          <Toggle value={wc.lostStartHero as boolean} onChange={b => setWC('lostStartHero', b, tr("Гибель стартового героя"))} label={tr("Гибель стартового героя — поражение")} title={tr("Обычно включают в режиме «Один герой»")} />
           <div className="row">
             <Toggle value={wc.lostStartCity as boolean} onChange={b => setWC('lostStartCity', b, tr("Потеря столицы"))} label={tr("Потеря стартового города — поражение, если не отбить за")} />
             <NumInput value={wc.lostStartCityDay as number} int min={0} width={56} onChange={(n, c) => setWC('lostStartCityDay', n ?? 3, tr("Дни на возврат"), c)} />
@@ -156,7 +156,7 @@ export function RulesPage() {
 
           <div className="subhead">{tr("Удержание города")}</div>
           <div className="row">
-            <Toggle value={wc.cityHold as boolean} onChange={b => setWC('cityHold', b, tr("Удержание города"))} label={tr("Победа удержанием города")} />
+            <Toggle value={wc.cityHold as boolean} onChange={b => setWC('cityHold', b, tr("Удержание города"))} label={tr("Победа удержанием города")} title={tr("Побеждает тот, кто продержит город с отметкой «Цель удержать город» указанное число дней")} />
             <NumInput value={wc.cityHoldDays as number} int min={1} width={56} onChange={(n, c) => setWC('cityHoldDays', n ?? 3, tr("Дни удержания"), c)} />
             <span className="muted">{tr("дн.")}</span>
           </div>
@@ -174,8 +174,8 @@ export function RulesPage() {
             <NumInput value={wc.gladiatorArenaCountDay as number} int min={1} width={56} onChange={(n, c) => setWC('gladiatorArenaCountDay', n ?? 8, tr("Срок арены"), c)} />
             <span className="muted">{tr("дн.")}</span>
           </div>
-          <Toggle value={wc.gladiatorArenaRegistrationStartWork as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartWork', b, tr("Регистрация"))} label={tr("Регистрация при открытии арены")} />
-          <Toggle value={wc.gladiatorArenaRegistrationStartFight as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartFight', b, tr("Регистрация"))} label={tr("Регистрация к началу битвы")} />
+          <Toggle value={wc.gladiatorArenaRegistrationStartWork as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartWork', b, tr("Регистрация"))} label={tr("Регистрация при открытии арены")} title={tr("Запись на битву сразу при открытии арены. Во встроенных шаблонах выключено")} />
+          <Toggle value={wc.gladiatorArenaRegistrationStartFight as boolean} onChange={b => setWC('gladiatorArenaRegistrationStartFight', b, tr("Регистрация"))} label={tr("Регистрация к началу битвы")} title={tr("Запись на битву к её началу. Во встроенных шаблонах почти всегда включено")} />
           </>)}
 
           <div className="subhead">{tr("Турнир")}</div>
@@ -185,7 +185,7 @@ export function RulesPage() {
             <span className="muted">{tr("нужно побед")}</span>
             <NumInput value={wc.tournamentPointsToWin as number} int min={1} width={56} onChange={(n, c) => setWC('tournamentPointsToWin', n ?? 2, tr("Очки турнира"), c)} />
             {(wc.tournamentPointsToWin as number) !== Math.ceil(tDays.length / 2) && <button className="btn small" onClick={() => setWC('tournamentPointsToWin', Math.ceil(tDays.length / 2), tr("Очки турнира"))}>{tr("до {0} из {1}", [Math.ceil(tDays.length / 2), tDays.length])}</button>}
-            <Toggle value={wc.tournamentSaveArmy as boolean} onChange={b => setWC('tournamentSaveArmy', b, tr("Сохранение армии"))} label={tr("армия не теряется")} />
+            <Toggle value={wc.tournamentSaveArmy as boolean} onChange={b => setWC('tournamentSaveArmy', b, tr("Сохранение армии"))} label={tr("армия не теряется")} title={tr("Армия героя сохраняется после битв турнира")} />
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
             <table className="tbl" style={{ maxWidth: 600 }}>
