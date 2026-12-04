@@ -168,9 +168,11 @@ function portalGate(g: CanvasRenderingContext2D, p: Point, r: number, n?: number
   sl.addColorStop(0, '#c2d4d6'); sl.addColorStop(1, '#6c8588')
   g.beginPath(); g.ellipse(p.x, p.y, r * 0.56, r * 0.76, 0, 0, Math.PI * 2); g.fillStyle = sl; g.fill()
   if (n !== undefined) {
-    g.font = `700 ${Math.round(r * 1.05)}px "Alegreya SC", Georgia, "Times New Roman", serif`
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK_DARK
-    g.fillText(String(n), p.x, p.y + r * 0.06)
+    g.font = `700 ${Math.round(r * 1.05)}px ${NUMERAL_FONT}`
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'
+    const m = g.measureText(String(n))
+    g.fillStyle = INK_DARK
+    g.fillText(String(n), p.x + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, p.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
   }
   g.restore()
 }
@@ -231,7 +233,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
 
   // Links: one stroke per linked pair; layout hints never drawn. Passages first, portals over them.
   const seen = new Set<string>()
-  const portals: { a: Point; b: Point; c: Point; paired: boolean; short: boolean }[] = []
+  const portals: { a: Point; b: Point; c: Point; paired: boolean; short: boolean; za: string; zb: string }[] = []
   for (const c of v.connections) {
     if (c.connectionType === 'Proximity' || !pos[c.from] || !pos[c.to] || c.from === c.to) continue
     const isPortal = c.connectionType === 'Portal'
@@ -262,7 +264,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
         const cx = mx + nx * f * len, cy = my + ny * f * len
         if (clear(cx, cy)) { ctrl = { x: cx, y: cy }; break }
       }
-      portals.push({ a, b, c: ctrl ?? { x: mx, y: my }, paired: !ctrl, short: !!ctrl && len - ra - rb < unit * 2.6 })
+      portals.push({ a, b, c: ctrl ?? { x: mx, y: my }, paired: !ctrl, short: !!ctrl && len - ra - rb < unit * 2.6, za: c.from, zb: c.to })
       continue
     }
     const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
@@ -288,6 +290,27 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
     }
     // A short portal gets one gate in the middle; otherwise a gate sits where the arc leaves each disc.
     if (pt.short) { gates.push({ p: at(0.5) }); continue }
+    if (pt.paired) {
+      // A numbered gate attached to each zone on its emptiest side, away from every link.
+      for (const zn of [pt.za, pt.zb]) {
+        const o = P(zn), zr = look.get(zn)!.r
+        const angles = v.connections.filter(c => c.connectionType !== 'Proximity' && (c.from === zn || c.to === zn) && c.from !== c.to && pos[c.from] && pos[c.to])
+          .filter(c => c.connectionType !== 'Portal' || !opts.portals || !((c.from === pt.za && c.to === pt.zb) || (c.from === pt.zb && c.to === pt.za)))
+          .map(c => { const q = P(c.from === zn ? c.to : c.from); return Math.atan2(q.y - o.y, q.x - o.x) }).sort((x, y) => x - y)
+        let dir = -Math.PI / 4
+        if (angles.length === 1) dir = angles[0] + Math.PI
+        else if (angles.length > 1) {
+          let best = -1
+          for (let i = 0; i < angles.length; i++) {
+            const a1 = angles[i], a2 = i + 1 < angles.length ? angles[i + 1] : angles[0] + Math.PI * 2
+            if (a2 - a1 > best) { best = a2 - a1; dir = (a1 + a2) / 2 }
+          }
+        }
+        const gr = Math.max(9, unit * 0.62)
+        gates.push({ p: { x: o.x + Math.cos(dir) * (zr + gr * 0.85), y: o.y + Math.sin(dir) * (zr + gr * 0.85) }, n })
+      }
+      continue
+    }
     for (const [end, from, to] of [[pt.a, 0, 0.5], [pt.b, 1, 0.5]] as [Point, number, number][]) {
       const zr = [...look.entries()].find(([nm]) => { const q = P(nm); return Math.abs(q.x - end.x) < 0.01 && Math.abs(q.y - end.y) < 0.01 })?.[1].r ?? unit
       let t: number = from
@@ -321,7 +344,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
       g.strokeText(text, p.x, yy); g.fillText(text, p.x, yy)
     }
   }
-  for (const q of gates) portalGate(g, q.p, unit * (q.n ? 0.5 : 0.36), q.n)
+  for (const q of gates) portalGate(g, q.p, q.n ? Math.max(9, unit * 0.62) : unit * 0.36, q.n)
   return cv
 }
 
