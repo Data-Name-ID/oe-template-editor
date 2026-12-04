@@ -196,13 +196,25 @@ Other browsers download the file instead.
 
 ## Putting a template into the game
 
-1. Save the template as `Name.rmg.json` and the preview picture as `Name.png`.
-2. Copy both into the game's template folder:
-   `…\steamapps\common\Heroes of Might and Magic Olden Era\HeroesOldenEra_Data\StreamingAssets\map_templates\`
-3. Restart the game. The template appears in the game's template list.
+The game reads templates from two folders. Put `Name.rmg.json` and its preview picture
+`Name.png` into either of them, then restart the game. The template appears in the game's
+template list.
 
-The game folder also holds the built-in templates. Open any of them in the editor to learn from
-it or use it as a base.
+| Folder | Path |
+| --- | --- |
+| **Your templates** (recommended) | `%USERPROFILE%\AppData\LocalLow\Unfrozen\HeroesOldenEra\users\Steam_<id>\my_map_templates\` |
+| **Game templates** | `…\steamapps\common\Heroes of Might and Magic Olden Era\HeroesOldenEra_Data\StreamingAssets\map_templates\` |
+
+- **Your templates** is the better place: the game's own files stay untouched. `Steam_<id>`
+  is the folder of your Steam account; if there are several, pick the one that has
+  `my_map_templates` inside. To get there, paste
+  `%USERPROFILE%\AppData\LocalLow\Unfrozen\HeroesOldenEra\users` into the File Explorer
+  address bar.
+- **Game templates** holds the built-in templates. Open any of them in the editor to learn from
+  it or use it as a base.
+
+The editor's start screen and Help show both paths; the copy button next to your folder copies
+the part up to `users`, ready for the address bar.
 
 Zone positions and captions on the map (say, “Witch's Bog” instead of `Treasure-C`) are not part
 of the template file. The editor keeps them itself. Use **Save layout scheme** in the variant

@@ -118,7 +118,7 @@ export function App() {
     }
   }
 
-  const dropProps = {
+  const dropProps = { 'data-drop': tr("Отпустите файл, чтобы открыть шаблон"),
     onDragOver: (e: React.DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragOver(true) } },
     onDragLeave: (e: React.DragEvent) => { if (e.currentTarget === e.target) setDragOver(false) },
     onDrop,

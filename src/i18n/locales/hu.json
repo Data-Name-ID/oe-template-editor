@@ -148,7 +148,6 @@
  "Города и стартовые замки. На них ссылаются по номеру дороги, биомы и фракции — при перестановке ссылки обновляются автоматически.": "Városok és kezdőkastélyok. Az utak, biomok és frakciók sorszámmal hivatkoznak rájuk – átrendezéskor a hivatkozások automatikusan frissülnek.",
  "Городские врата": "Városkapu",
  "Готовые наборы:": "Kész készletek:",
- "Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.": "A kész fájlt tegye a(z) {0} mappába az azonos nevű {1} képpel együtt, és indítsa újra a játékot. A szerkesztő által nem ismert mezők változatlanul megmaradnak.",
  "Граница одновременных ходов": "Az egyidejű lépések határa",
  "Граф зон и связей": "Zónák és kapcsolatok gráfja",
  "Грунтовая": "Földút",
@@ -935,7 +934,6 @@
  "Участок карты. Размер — доля площади относительно других зон.": "A térkép egy része. A méret a terület aránya a többi zónához képest.",
  "Файл": "Fájl",
  "Файл ещё не сохранён": "A fájl még nincs mentve",
- "Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.": "A fájl az ablakra húzható. A játék sablonjai a(z) {0} mappában vannak; a sajátot az azonos nevű {1} képpel együtt tegye oda, és indítsa újra a játékot.",
  "Файл не похож на шаблон: ожидался JSON-объект": "A fájl nem hasonlít sablonra: JSON-objektumot vártunk",
  "Фиксированные союзы. «Свободно» — команды можно собрать в лобби": "Rögzített szövetségek. A „Szabad” – a csapatok a lobbiban állíthatók össze",
  "Фильтр по объекту или списку": "Szűrés objektumra vagy listára",
@@ -1315,5 +1313,12 @@
  "Сейчас в игре": "Jelenleg a játékban",
  "Сохранить .png": ".png mentése",
  "Не удалось сохранить картинку: {0}": "Nem sikerült menteni a képet: {0}",
- "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "A rövid portál pontozott vonal kapukkal a két végén; a távoli egy azonos számú kapupár, vonal nélkül a térképen át."
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "A rövid portál pontozott vonal kapukkal a két végén; a távoli egy azonos számú kapupár, vonal nélkül a térképen át.",
+ "Файл можно перетащить в окно.": "A fájl az ablakra húzható.",
+ "Ваши шаблоны": "Saját sablonok",
+ "Шаблоны игры": "A játék sablonjai",
+ "Скопировать путь": "Útvonal másolása",
+ "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Tegye a sablont bármelyik mappába az azonos nevű {0} képpel együtt, és indítsa újra a játékot. A saját mappa a jobb: így a játék fájljai érintetlenek maradnak. A(z) {1} a Steam-fiókja mappája.",
+ "Поля, которые редактор не знает, сохраняются без изменений.": "A szerkesztő által nem ismert mezők változatlanok maradnak.",
+ "Отпустите файл, чтобы открыть шаблон": "Engedje el a fájlt a sablon megnyitásához"
 }

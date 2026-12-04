@@ -148,7 +148,6 @@
  "Города и стартовые замки. На них ссылаются по номеру дороги, биомы и фракции — при перестановке ссылки обновляются автоматически.": "Města a startovní hrady. Odkazuje se na ně číslem cesty, biomy a frakce – při přeskupení se odkazy aktualizují automaticky.",
  "Городские врата": "Městské brány",
  "Готовые наборы:": "Hotové sady:",
- "Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.": "Hotový soubor vložte do {0} spolu s obrázkem {1} stejného jména a restartujte hru. Pole, která editor nezná, se ukládají beze změn.",
  "Граница одновременных ходов": "Hranice simultánních tahů",
  "Граф зон и связей": "Graf zón a spojení",
  "Грунтовая": "Prašná",
@@ -935,7 +934,6 @@
  "Участок карты. Размер — доля площади относительно других зон.": "Část mapy. Velikost je podíl plochy vůči ostatním zónám.",
  "Файл": "Soubor",
  "Файл ещё не сохранён": "Soubor ještě nebyl uložen",
- "Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.": "Soubor lze přetáhnout do okna. Šablony hry jsou ve složce {0}; vlastní šablonu vložte tam spolu s obrázkem {1} stejného jména a restartujte hru.",
  "Файл не похож на шаблон: ожидался JSON-объект": "Soubor nevypadá jako šablona: očekává se objekt JSON",
  "Фиксированные союзы. «Свободно» — команды можно собрать в лобби": "Pevná spojenectví. „Volně“ – týmy lze sestavit v lobby",
  "Фильтр по объекту или списку": "Filtr podle objektu nebo seznamu",
@@ -1315,5 +1313,12 @@
  "Сейчас в игре": "Nyní ve hře",
  "Сохранить .png": "Uložit .png",
  "Не удалось сохранить картинку: {0}": "Nepodařilo se uložit obrázek: {0}",
- "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Krátký portál je tečkovaná čára s branami na obou koncích; vzdálený je dvojice bran se stejným číslem, bez čáry přes celou mapu."
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Krátký portál je tečkovaná čára s branami na obou koncích; vzdálený je dvojice bran se stejným číslem, bez čáry přes celou mapu.",
+ "Файл можно перетащить в окно.": "Soubor lze přetáhnout do okna.",
+ "Ваши шаблоны": "Vaše šablony",
+ "Шаблоны игры": "Šablony hry",
+ "Скопировать путь": "Kopírovat cestu",
+ "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Vložte šablonu do kterékoli z těchto složek spolu s obrázkem {0} stejného jména a restartujte hru. Lepší je vlastní složka: soubory hry zůstanou nedotčené. {1} je složka vašeho účtu Steam.",
+ "Поля, которые редактор не знает, сохраняются без изменений.": "Pole, která editor nezná, zůstávají beze změny.",
+ "Отпустите файл, чтобы открыть шаблон": "Pusťte soubor a otevře se šablona"
 }

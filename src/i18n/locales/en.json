@@ -148,7 +148,6 @@
  "Города и стартовые замки. На них ссылаются по номеру дороги, биомы и фракции — при перестановке ссылки обновляются автоматически.": "Towns and starting castles. Roads, biomes and factions refer to them by number; references are updated automatically when they are reordered.",
  "Городские врата": "Town Gate",
  "Готовые наборы:": "Presets:",
- "Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.": "Put the finished file into {0} together with a {1} image of the same name and restart the game. Fields the editor does not know are kept unchanged.",
  "Граница одновременных ходов": "Simultaneous turns boundary",
  "Граф зон и связей": "Zone and connection graph",
  "Грунтовая": "Dirt",
@@ -935,7 +934,6 @@
  "Участок карты. Размер — доля площади относительно других зон.": "A section of the map. Size is the share of area relative to other zones.",
  "Файл": "File",
  "Файл ещё не сохранён": "The file has not been saved yet",
- "Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.": "You can drag a file into the window. Game templates are in the {0} folder; put your own template there together with a {1} image of the same name and restart the game.",
  "Файл не похож на шаблон: ожидался JSON-объект": "The file does not look like a template: a JSON object was expected",
  "Фиксированные союзы. «Свободно» — команды можно собрать в лобби": "Fixed alliances. “Free” — teams can be formed in the lobby",
  "Фильтр по объекту или списку": "Filter by object or list",
@@ -1315,5 +1313,12 @@
  "Сейчас в игре": "Currently in the game",
  "Сохранить .png": "Save .png",
  "Не удалось сохранить картинку: {0}": "Could not save the image: {0}",
- "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "A short portal is a dotted line with gates at both ends; a distant one is a pair of gates with the same number, with no line across the map."
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "A short portal is a dotted line with gates at both ends; a distant one is a pair of gates with the same number, with no line across the map.",
+ "Файл можно перетащить в окно.": "You can drag a file into the window.",
+ "Ваши шаблоны": "Your templates",
+ "Шаблоны игры": "Game templates",
+ "Скопировать путь": "Copy path",
+ "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Put a template in either folder together with a {0} image of the same name, and restart the game. Your own folder is better: the game's files stay untouched. {1} is the folder of your Steam account.",
+ "Поля, которые редактор не знает, сохраняются без изменений.": "Fields the editor does not know are kept unchanged.",
+ "Отпустите файл, чтобы открыть шаблон": "Drop the file to open the template"
 }

@@ -6,6 +6,7 @@ import { MOD } from './nav'
 import { readSession, clearSession } from '../core/session'
 import { tr, trn, locale } from '../i18n'
 import { LanguageSelect } from './LanguageSelect'
+import { TemplateFolders } from './TemplateFolders'
 
 export function StartScreen(props: { onNew: () => void; onOpen: () => void; theme: string; setTheme: (t: 'dark' | 'parchment') => void }) {
   const [session, setSession] = useState(readSession)
@@ -54,7 +55,10 @@ export function StartScreen(props: { onNew: () => void; onOpen: () => void; them
             <button className="btn" onClick={() => { clearSession(); setSession(null) }}>{tr("Забыть")}</button>
           </div>
         )}
-        <p className="drop-hint">{trn("Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.", [<code>HeroesOldenEra_Data\StreamingAssets\map_templates</code>, <code>.png</code>])}</p>
+        <div className="drop-hint">
+          <p>{tr("Файл можно перетащить в окно.")}</p>
+          <TemplateFolders />
+        </div>
 
         {entries.length > 0 && (<>
         <h2>{trn("Шаблоны игры {0}", [<span className="muted" style={{ font: '12px var(--font-ui)' }}>{tr("— откройте любой как основу")}</span>])}</h2>

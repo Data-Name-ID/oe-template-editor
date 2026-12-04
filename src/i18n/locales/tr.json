@@ -148,7 +148,6 @@
  "Города и стартовые замки. На них ссылаются по номеру дороги, биомы и фракции — при перестановке ссылки обновляются автоматически.": "Şehirler ve başlangıç kaleleri. Yollar, biyomlar ve hizipler bunlara numarayla başvurur — yeniden sıralandığında bağlantılar otomatik güncellenir.",
  "Городские врата": "Şehir Kapıları",
  "Готовые наборы:": "Hazır setler:",
- "Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.": "Hazır dosyayı aynı adlı {1} resmiyle birlikte {0} klasörüne koyun ve oyunu yeniden başlatın. Düzenleyicinin tanımadığı alanlar değiştirilmeden saklanır.",
  "Граница одновременных ходов": "Eşzamanlı hamle sınırı",
  "Граф зон и связей": "Bölge ve bağlantı grafiği",
  "Грунтовая": "Toprak yol",
@@ -935,7 +934,6 @@
  "Участок карты. Размер — доля площади относительно других зон.": "Haritanın bir parçası. Boyut — diğer bölgelere göre alan payı.",
  "Файл": "Dosya",
  "Файл ещё не сохранён": "Dosya henüz kaydedilmedi",
- "Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.": "Dosya pencereye sürüklenebilir. Oyun şablonları {0} klasöründedir; kendi şablonunuzu aynı adlı {1} resmiyle birlikte oraya koyun ve oyunu yeniden başlatın.",
  "Файл не похож на шаблон: ожидался JSON-объект": "Dosya şablona benzemiyor: JSON nesnesi bekleniyordu",
  "Фиксированные союзы. «Свободно» — команды можно собрать в лобби": "Sabit ittifaklar. “Serbest” — takımlar lobide oluşturulabilir",
  "Фильтр по объекту или списку": "Nesne veya listeye göre filtre",
@@ -1315,5 +1313,12 @@
  "Сейчас в игре": "Şu an oyunda",
  "Сохранить .png": ".png kaydet",
  "Не удалось сохранить картинку: {0}": "Resim kaydedilemedi: {0}",
- "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Kısa bir portal, iki ucunda kapı olan noktalı bir çizgidir; uzak bir portal ise haritayı kesen çizgi olmadan aynı numaralı bir kapı çiftidir."
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Kısa bir portal, iki ucunda kapı olan noktalı bir çizgidir; uzak bir portal ise haritayı kesen çizgi olmadan aynı numaralı bir kapı çiftidir.",
+ "Файл можно перетащить в окно.": "Dosya pencereye sürüklenebilir.",
+ "Ваши шаблоны": "Şablonlarınız",
+ "Шаблоны игры": "Oyun şablonları",
+ "Скопировать путь": "Yolu kopyala",
+ "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Şablonu aynı adlı {0} resmiyle birlikte bu klasörlerden birine koyun ve oyunu yeniden başlatın. Kendi klasörünüz daha iyidir: oyunun dosyalarına dokunulmaz. {1}, Steam hesabınızın klasörüdür.",
+ "Поля, которые редактор не знает, сохраняются без изменений.": "Düzenleyicinin tanımadığı alanlar olduğu gibi korunur.",
+ "Отпустите файл, чтобы открыть шаблон": "Şablonu açmak için dosyayı bırakın"
 }

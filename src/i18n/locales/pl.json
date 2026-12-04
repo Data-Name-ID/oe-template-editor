@@ -148,7 +148,6 @@
  "Города и стартовые замки. На них ссылаются по номеру дороги, биомы и фракции — при перестановке ссылки обновляются автоматически.": "Miasta i zamki startowe. Odwołania do nich (drogi, biomy, frakcje) są po numerze — przy zmianie kolejności odnośniki aktualizują się automatycznie.",
  "Городские врата": "Bramy miasta",
  "Готовые наборы:": "Gotowe zestawy:",
- "Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.": "Gotowy plik umieść w {0} razem z obrazkiem {1} o tej samej nazwie i uruchom grę ponownie. Pola nieznane edytorowi zostają zapisane bez zmian.",
  "Граница одновременных ходов": "Granica ruchów jednoczesnych",
  "Граф зон и связей": "Graf stref i połączeń",
  "Грунтовая": "Droga gruntowa",
@@ -935,7 +934,6 @@
  "Участок карты. Размер — доля площади относительно других зон.": "Fragment mapy. Rozmiar — udział powierzchni względem innych stref.",
  "Файл": "Plik",
  "Файл ещё не сохранён": "Plik nie został jeszcze zapisany",
- "Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.": "Plik można przeciągnąć do okna. Szablony gry leżą w folderze {0}; własny szablon umieść tam razem z obrazkiem {1} o tej samej nazwie i uruchom grę ponownie.",
  "Файл не похож на шаблон: ожидался JSON-объект": "Plik nie wygląda na szablon: oczekiwano obiektu JSON",
  "Фиксированные союзы. «Свободно» — команды можно собрать в лобби": "Stałe sojusze. „Dowolnie” — drużyny można ułożyć w lobby",
  "Фильтр по объекту или списку": "Filtr według obiektu lub listy",
@@ -1315,5 +1313,12 @@
  "Сейчас в игре": "Obecnie w grze",
  "Сохранить .png": "Zapisz .png",
  "Не удалось сохранить картинку: {0}": "Nie udało się zapisać obrazka: {0}",
- "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Krótki portal to linia kropkowana z bramami na obu końcach; odległy to para bram z tym samym numerem, bez linii przez całą mapę."
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Krótki portal to linia kropkowana z bramami na obu końcach; odległy to para bram z tym samym numerem, bez linii przez całą mapę.",
+ "Файл можно перетащить в окно.": "Plik można przeciągnąć do okna.",
+ "Ваши шаблоны": "Twoje szablony",
+ "Шаблоны игры": "Szablony gry",
+ "Скопировать путь": "Kopiuj ścieżkę",
+ "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Umieść szablon w jednym z tych folderów razem z obrazkiem {0} o tej samej nazwie i uruchom grę ponownie. Lepszy jest własny folder: pliki gry pozostają nietknięte. {1} to folder Twojego konta Steam.",
+ "Поля, которые редактор не знает, сохраняются без изменений.": "Pola, których edytor nie zna, pozostają bez zmian.",
+ "Отпустите файл, чтобы открыть шаблон": "Upuść plik, aby otworzyć szablon"
 }

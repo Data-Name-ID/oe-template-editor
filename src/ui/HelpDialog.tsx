@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { MOD } from './nav'
-import { tr, trn } from '../i18n'
+import { tr } from '../i18n'
+import { TemplateFolders } from './TemplateFolders'
 
 const KEYS: [string, string][] = [
   [`${MOD}K`, tr("все команды, поиск зон и связей")],
@@ -50,7 +51,8 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
             <dl>{TERMS.map(([k, v]) => <Fragment key={k}><dt style={{ color: 'var(--text-hi)' }}>{k}</dt><dd>{v}</dd></Fragment>)}</dl>
           </div>
         </div>
-        <p className="help" style={{ marginTop: 14 }}>{trn("Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.", [<code>HeroesOldenEra_Data\StreamingAssets\map_templates</code>, <code>.png</code>])}</p>
+        <div className="help-folders"><TemplateFolders /></div>
+        <p className="help" style={{ marginTop: 6 }}>{tr("Поля, которые редактор не знает, сохраняются без изменений.")}</p>
         <div className="actions"><button className="btn primary" onClick={onClose} autoFocus>{tr("Понятно")}</button></div>
       </div>
     </div>

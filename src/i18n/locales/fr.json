@@ -148,7 +148,6 @@
  "Города и стартовые замки. На них ссылаются по номеру дороги, биомы и фракции — при перестановке ссылки обновляются автоматически.": "Villes et châteaux de départ. On y fait référence par numéro : routes, biomes et factions ; les références sont mises à jour automatiquement lors d'une réorganisation.",
  "Городские врата": "Porte de la ville",
  "Готовые наборы:": "Ensembles prêts :",
- "Готовый файл положите в {0} вместе с картинкой {1} того же имени и перезапустите игру. Поля, которые редактор не знает, сохраняются без изменений.": "Placez le fichier terminé dans {0}, avec l'image {1} du même nom, puis redémarrez le jeu. Les champs que l'éditeur ne connaît pas sont conservés tels quels.",
  "Граница одновременных ходов": "Seuil des tours simultanés",
  "Граф зон и связей": "Graphe des zones et liaisons",
  "Грунтовая": "Chemin de terre",
@@ -935,7 +934,6 @@
  "Участок карты. Размер — доля площади относительно других зон.": "Parcelle de la carte. La taille est une part de surface relative aux autres zones.",
  "Файл": "Fichier",
  "Файл ещё не сохранён": "Le fichier n'est pas encore enregistré",
- "Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.": "Vous pouvez glisser un fichier dans la fenêtre. Les modèles du jeu se trouvent dans le dossier {0} ; placez-y votre modèle avec l'image {1} du même nom et redémarrez le jeu.",
  "Файл не похож на шаблон: ожидался JSON-объект": "Le fichier ne ressemble pas à un modèle : un objet JSON était attendu",
  "Фиксированные союзы. «Свободно» — команды можно собрать в лобби": "Alliances fixes. « Libre » : les équipes peuvent être formées dans le lobby",
  "Фильтр по объекту или списку": "Filtre par objet ou liste",
@@ -1315,5 +1313,12 @@
  "Сейчас в игре": "Actuellement dans le jeu",
  "Сохранить .png": "Enregistrer en .png",
  "Не удалось сохранить картинку: {0}": "Impossible d'enregistrer l'image : {0}",
- "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Un portail court est une ligne pointillée avec une porte à chaque bout ; un portail lointain est une paire de portes au même numéro, sans ligne à travers la carte."
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Un portail court est une ligne pointillée avec une porte à chaque bout ; un portail lointain est une paire de portes au même numéro, sans ligne à travers la carte.",
+ "Файл можно перетащить в окно.": "Vous pouvez glisser un fichier dans la fenêtre.",
+ "Ваши шаблоны": "Vos modèles",
+ "Шаблоны игры": "Modèles du jeu",
+ "Скопировать путь": "Copier le chemin",
+ "Положите шаблон в любую из этих папок вместе с картинкой {0} того же имени и перезапустите игру. Лучше в свою папку: так файлы игры остаются нетронутыми. {1} — папка вашего аккаунта Steam.": "Placez le modèle dans l'un de ces dossiers avec l'image {0} du même nom, puis redémarrez le jeu. Votre propre dossier est préférable : les fichiers du jeu restent intacts. {1} est le dossier de votre compte Steam.",
+ "Поля, которые редактор не знает, сохраняются без изменений.": "Les champs que l'éditeur ne connaît pas sont conservés tels quels.",
+ "Отпустите файл, чтобы открыть шаблон": "Relâchez le fichier pour ouvrir le modèle"
 }

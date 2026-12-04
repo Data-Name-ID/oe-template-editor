@@ -403,7 +403,17 @@ textarea.text { height: auto; padding: 6px 7px; resize: vertical; line-height: 1
 .tpl-name { margin-top: 6px; font-weight: 600; color: var(--text-hi); }
 .tpl-meta { color: var(--text-dim); font-size: 11.5px; }
 .drop-hint { border: 1px dashed var(--line-strong); border-radius: 6px; padding: 10px 14px; color: var(--text-dim); margin-bottom: 26px; }
-.app-drop::after { content: 'Отпустите файл, чтобы открыть шаблон'; position: fixed; inset: 0; display: grid; place-content: center; font: 600 18px var(--font-head); color: var(--text-hi); background: color-mix(in oklab, var(--bg-0) 80%, transparent); border: 2px dashed var(--azure); z-index: 100; }
+.drop-hint > p { margin: 0 0 8px; }
+.folders dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0 0 10px; align-items: start; }
+.folders dt { color: var(--text); }
+.folders dd { margin: 0; display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.folders dt { padding-top: 2px; }
+.folders dd code { flex: 1; min-width: 0; overflow-wrap: normal; line-height: 1.55; user-select: all; }
+.folders dd .btn { flex: none; margin-top: -2px; }
+.folders p { margin: 0; line-height: 1.5; }
+.help-folders { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-dim); }
+.help-folders code { font-size: 11.5px; }
+.app-drop::after { content: attr(data-drop); position: fixed; inset: 0; display: grid; place-content: center; font: 600 18px var(--font-head); color: var(--text-hi); background: color-mix(in oklab, var(--bg-0) 80%, transparent); border: 2px dashed var(--azure); z-index: 100; }
 
 /* ------------------------------------------------------------------ toast, palette, dialogs */
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 14px; box-shadow: var(--shadow-float); z-index: 60; max-width: 70ch; }
