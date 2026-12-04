@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Map as MapIcon, Scale, Ban, Package, Mountain, Coins, ScrollText, Braces,
+  Map as MapIcon, ChartColumn, Scale, Ban, Package, Mountain, Coins, ScrollText, Braces,
   FolderOpen, Save, Undo2, Redo2, FilePlus2, Search, Sun, Moon, PanelLeftClose, CircleAlert, Check, X, CircleHelp, ChevronLeft,
 } from 'lucide-react'
 import { useEditor, type Section } from '../core/store'
@@ -18,6 +18,7 @@ import { LayoutsPage } from './pages/LayoutsPage'
 import { OverridesPage } from './pages/OverridesPage'
 import { DescriptionPage } from './pages/DescriptionPage'
 import { JsonPage } from './pages/JsonPage'
+import { SummaryPage } from './pages/SummaryPage'
 import { CommandPalette, type Command } from './CommandPalette'
 import { NewTemplateDialog } from './NewTemplateDialog'
 import { MOD, jumpToIssue } from './nav'
@@ -28,13 +29,14 @@ import { LanguageSelect } from './LanguageSelect'
 
 const SECTIONS: { id: Section; label: string; icon: typeof MapIcon; key: string }[] = [
   { id: 'map', label: tr("Карта зон"), icon: MapIcon, key: '1' },
-  { id: 'rules', label: tr("Правила и игроки"), icon: Scale, key: '2' },
-  { id: 'bans', label: tr("Запреты"), icon: Ban, key: '3' },
-  { id: 'content', label: tr("Наполнение"), icon: Package, key: '4' },
-  { id: 'layouts', label: tr("Ландшафт зон"), icon: Mountain, key: '5' },
-  { id: 'overrides', label: tr("Охрана объектов"), icon: Coins, key: '6' },
-  { id: 'description', label: tr("Карточка в игре"), icon: ScrollText, key: '7' },
-  { id: 'json', label: 'JSON', icon: Braces, key: '8' },
+  { id: 'summary', label: tr("Сводка"), icon: ChartColumn, key: '2' },
+  { id: 'rules', label: tr("Правила и игроки"), icon: Scale, key: '3' },
+  { id: 'bans', label: tr("Запреты"), icon: Ban, key: '4' },
+  { id: 'content', label: tr("Наполнение"), icon: Package, key: '5' },
+  { id: 'layouts', label: tr("Ландшафт зон"), icon: Mountain, key: '6' },
+  { id: 'overrides', label: tr("Охрана объектов"), icon: Coins, key: '7' },
+  { id: 'description', label: tr("Карточка в игре"), icon: ScrollText, key: '8' },
+  { id: 'json', label: 'JSON', icon: Braces, key: '9' },
 ]
 
 
@@ -161,6 +163,7 @@ export function App() {
       </aside>
       <main className="main">
         {section === 'map' && <MapView />}
+        {section === 'summary' && <SummaryPage />}
         {section === 'rules' && <RulesPage />}
         {section === 'bans' && <BansPage />}
         {section === 'content' && <ContentPage />}

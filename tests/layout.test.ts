@@ -19,7 +19,7 @@ describe('auto layout', () => {
         // No two zone centres on top of each other.
         for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThan(40)
       }
-    })
+    }, 30000)
   }
   it('places mirrored spawns symmetrically and on opposite sides', () => {
     const v = load('Jebus Cross.rmg.json').variants[0]

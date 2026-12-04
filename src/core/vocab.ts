@@ -37,6 +37,13 @@ function build(key: string, entries: CatEntry[], ids: string[]): Opt[] {
   return r
 }
 
+const GROUP: Record<string, string> = {}
+for (const e of catalog.objects) if (e.group) GROUP[e.id] = e.group
+/** Catalogue group of a map object (Russian source text, as in catalog.json), if known. */
+export function catalogGroup(sid: string): string | undefined {
+  return GROUP[sid]
+}
+
 const NAME: Record<string, string> = {}
 for (const list of Object.values(catalog)) for (const e of list) NAME[e.id] = gameName(e)
 /** Human-readable name of an id, if known. */

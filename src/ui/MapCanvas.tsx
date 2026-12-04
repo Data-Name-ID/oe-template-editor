@@ -3,7 +3,7 @@ import { useEditor, type Point } from '../core/store'
 import { autoLayout, CANVAS } from '../core/layout'
 import type { Connection, Variant, Zone } from '../core/types'
 import { addConnection, addZone, deleteSelection } from '../core/ops'
-import { zoneRole, playerIndex, connectionStyle, BIOMES } from '../core/model'
+import { zoneRole, playerIndex, connectionStyle, BIOMES, zoneBiomes } from '../core/model'
 import { issuesFor } from '../core/validate'
 import { tr } from '../i18n'
 
@@ -516,22 +516,6 @@ function Legend({ overlay, metric }: { overlay: Overlay; metric: Map<string, { t
       <span className="legend-scale"><span>{texts[0]?.text}</span><i /><span>{texts[texts.length - 1]?.text}</span></span>
     </div>
   )
-}
-
-/** Biome a zone will get when it is fixed by the template (single literal, or copied from such a zone). */
-function zoneBiomes(v: Variant): Map<string, string> {
-  const byName = new Map(v.zones.map(z => [z.name, z]))
-  const out = new Map<string, string>()
-  const resolve = (name: string, depth = 0): string | undefined => {
-    const z = byName.get(name)
-    const b = z?.zoneBiome
-    if (!b || depth > 6) return undefined
-    if (b.type === 'FromList') { const lit = b.args.filter(a => !a.startsWith('differentFrom')); return lit.length === 1 ? lit[0] : undefined }
-    if (b.type === 'MatchZone' && b.args[0]) return resolve(b.args[0], depth + 1)
-    return undefined
-  }
-  for (const z of v.zones) { const b = resolve(z.name); if (b) out.set(z.name, b) }
-  return out
 }
 
 /**

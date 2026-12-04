@@ -139,3 +139,19 @@ export const RULE_TYPES = [
 ] as const
 
 export const PLAYER_LABEL = (p: string) => p.replace(/^Player(\d+)$/, tr("Игрок $1"))
+
+/** Biome a zone will get when it is fixed by the template (single literal, or copied from such a zone). */
+export function zoneBiomes(v: Variant): Map<string, string> {
+  const byName = new Map(v.zones.map(z => [z.name, z]))
+  const out = new Map<string, string>()
+  const resolve = (name: string, depth = 0): string | undefined => {
+    const z = byName.get(name)
+    const b = z?.zoneBiome
+    if (!b || depth > 6) return undefined
+    if (b.type === 'FromList') { const lit = b.args.filter(a => !a.startsWith('differentFrom')); return lit.length === 1 ? lit[0] : undefined }
+    if (b.type === 'MatchZone' && b.args[0]) return resolve(b.args[0], depth + 1)
+    return undefined
+  }
+  for (const z of v.zones) { const b = resolve(z.name); if (b) out.set(z.name, b) }
+  return out
+}

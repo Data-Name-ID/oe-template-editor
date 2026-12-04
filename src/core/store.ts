@@ -8,7 +8,7 @@ export type Selection =
   | { kind: 'multi'; zones: string[] }
   | null
 
-export type Section = 'map' | 'rules' | 'bans' | 'content' | 'layouts' | 'overrides' | 'description' | 'json'
+export type Section = 'map' | 'summary' | 'rules' | 'bans' | 'content' | 'layouts' | 'overrides' | 'description' | 'json'
 
 export interface Point { x: number; y: number }
 
