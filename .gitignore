@@ -4,3 +4,5 @@ dist
 .local
 __pycache__/
 reference/
+tsconfig.tsbuildinfo
+.claude/

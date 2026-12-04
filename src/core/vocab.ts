@@ -1,6 +1,6 @@
 // Identifier dictionaries for autocomplete:
-//  - vocab.json: every string seen at a JSON path in the 66 built-in templates (scripts/gen-vocab.mjs)
-//  - catalog.json: ids with in-game names (community data-mined tables, see docs/research)
+//  - vocab.json: every string seen at a JSON path in the game's built-in templates
+//  - catalog.json: ids with in-game names (community data-mined tables)
 //  - gameLists.json: the generator's content lists (with members) and pools (community copy of game data)
 // Users can always type an identifier that is not in a list.
 import vocabJson from '../data/vocab.json'

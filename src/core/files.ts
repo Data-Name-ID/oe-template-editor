@@ -17,6 +17,19 @@ export function hasBuiltin(file: string): boolean {
 
 export interface BuiltinEntry { file: string; name: string; players: number; sizeX: number; sizeZ: number; gameMode: string; preview: boolean }
 
+/** The game templates present locally, described from the files themselves (none in a normal build). */
+export async function listBuiltins(): Promise<BuiltinEntry[]> {
+  const out: BuiltinEntry[] = []
+  for (const [key, load] of Object.entries(builtinTexts)) {
+    try {
+      const j = JSON.parse((await load()).replace(/^\uFEFF/, '')) as Partial<Template>
+      const file = key.split('/').pop()!
+      out.push({ file, name: j.name ?? file, players: j.spawnInfos?.length ?? 0, sizeX: j.sizeX ?? 0, sizeZ: j.sizeZ ?? 0, gameMode: j.gameMode ?? 'Classic', preview: !!builtinPreviewUrl(file) })
+    } catch { /* unreadable file: leave it out */ }
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name))
+}
+
 export function builtinPreviewUrl(file: string): string | undefined {
   const key = Object.keys(builtinPreviews).find(k => k.endsWith('/' + file.replace('.rmg.json', '.png')))
   return key ? builtinPreviews[key] : undefined

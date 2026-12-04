@@ -1,5 +1,5 @@
 // Creates a complete, valid starting template from a few choices. Values follow the
-// most common settings of the built-in templates (see docs/research/01-builtin-templates-spec.md).
+// most common settings of the built-in templates.
 import type { Connection, MainObject, MandatoryContentSet, Template, Variant, Zone } from './types'
 import { BASE_LIMITS, LAYOUT_PRESETS } from './presets'
 import { buildDescBlocks } from './rules'

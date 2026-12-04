@@ -1,25 +1,24 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FilePlus2, FolderOpen, Sun, Moon } from 'lucide-react'
-import index from '../data/builtinIndex.json'
-import { builtinPreviewUrl, loadBuiltin, forgetHandle, hasBuiltin, type BuiltinEntry } from '../core/files'
+import { builtinPreviewUrl, loadBuiltin, forgetHandle, listBuiltins, type BuiltinEntry } from '../core/files'
 import { useEditor } from '../core/store'
 import { MOD } from './nav'
 import { readSession, clearSession } from '../core/session'
 import { tr, trn, locale } from '../i18n'
 import { LanguageSelect } from './LanguageSelect'
 
-// Only the game templates that are actually present (they are not shipped with the editor).
-const entries = (index as BuiltinEntry[]).filter(e => hasBuiltin(e.file))
-
 export function StartScreen(props: { onNew: () => void; onOpen: () => void; theme: string; setTheme: (t: 'dark' | 'parchment') => void }) {
   const [session, setSession] = useState(readSession)
   const [q, setQ] = useState('')
   const [players, setPlayers] = useState<number | 0>(0)
   const [mode, setMode] = useState<'' | 'Classic' | 'SingleHero'>('')
+  // The game's own templates, only when a local copy is present (they are not shipped with the editor).
+  const [entries, setEntries] = useState<BuiltinEntry[]>([])
+  useEffect(() => { listBuiltins().then(setEntries) }, [])
   const list = useMemo(() => entries.filter(e =>
     (!q || e.name.toLowerCase().includes(q.toLowerCase())) &&
     (!players || (players === 5 ? e.players >= 5 : e.players === players)) &&
-    (!mode || e.gameMode === mode)), [q, players, mode])
+    (!mode || e.gameMode === mode)), [entries, q, players, mode])
 
   const open = async (e: BuiltinEntry) => {
     try {

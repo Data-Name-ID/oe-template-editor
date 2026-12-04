@@ -1,4 +1,4 @@
-// Presets distilled from the built-in templates (most common values; see docs/research).
+// Presets distilled from the built-in templates (most common values).
 import type { CountLimit, ZoneLayout } from './types'
 import { tr } from '../i18n'
 
