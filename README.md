@@ -7,6 +7,8 @@
 Draw the zones, link them, fill them with mines, towns and treasure, set the rules,
 and save a `.rmg.json` file the game will load. No hand-written JSON needed.
 
+**[Open the editor →](https://data-name-id.github.io/oe-template-editor/)**
+
 ![The zone map: a four-player template with the inspector open on a starting zone](docs/images/map.webp)
 
 </div>
