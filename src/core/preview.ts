@@ -63,7 +63,7 @@ function parchment(g: CanvasRenderingContext2D, seed: number) {
   const cached = parchmentCache.get(seed)
   if (cached) { g.putImageData(cached, 0, 0); return }
   const rand = rng(seed)
-  const big = noiseField(4, rand), mid = noiseField(11, rand), stain = noiseField(16, rand), fine = noiseField(48, rand), speck = noiseField(70, rand)
+  const big = noiseField(4, rand), mid = noiseField(11, rand), stain = noiseField(8, rand), fine = noiseField(48, rand), speck = noiseField(30, rand)
   const img = g.createImageData(SIZE, SIZE)
   const d = img.data
   const dark = [118, 98, 70], light = [160, 141, 106], pale = [184, 170, 135]
@@ -74,8 +74,8 @@ function parchment(g: CanvasRenderingContext2D, seed: number) {
       const n = big(u, v) * 0.55 + mid(u, v) * 0.3 + fine(u, v) * 0.15
       let r = dark[0] + (light[0] - dark[0]) * n, gg = dark[1] + (light[1] - dark[1]) * n, b = dark[2] + (light[2] - dark[2]) * n
       // Pale water stains with soft edges.
-      const s = stain(u, v) * 0.6 + speck(u, v) * 0.4
-      const k = Math.max(0, Math.min(1, (s - 0.64) / 0.05)) * 0.3
+      const s = stain(u, v) * 0.75 + speck(u, v) * 0.25
+      const k = Math.max(0, Math.min(1, (s - 0.58) / 0.16)) * 0.42
       r += (pale[0] - r) * k; gg += (pale[1] - gg) * k; b += (pale[2] - b) * k
       // Grain and vignette.
       const grain = (rand() - 0.5) * 9
@@ -94,31 +94,38 @@ function disc(g: CanvasRenderingContext2D, p: Point, r: number, fill: string | C
   g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill()
 }
 
-function goldGradient(g: CanvasRenderingContext2D, p: Point, r: number) {
-  const gr = g.createLinearGradient(p.x, p.y - r, p.x, p.y + r)
-  gr.addColorStop(0, '#e2c886'); gr.addColorStop(0.5, '#c4a15f'); gr.addColorStop(1, '#8e7140')
-  return gr
-}
 
-/** Player medallion: maroon rim, gold ring, dark centre, cream numeral. */
+const NUMERAL_FONT = '"Cinzel", "Alegreya SC", Georgia, serif'
+
+/** Player medallion as in the game: dark outline, maroon band, gold ring, dark line, maroon centre, cream numeral. */
 function spawnMedallion(g: CanvasRenderingContext2D, p: Point, r: number, label: string) {
   g.save()
-  g.shadowColor = 'rgba(30, 10, 5, 0.45)'; g.shadowBlur = r * 0.35; g.shadowOffsetY = r * 0.06
-  disc(g, p, r, '#4a1a1d')
+  g.shadowColor = 'rgba(25, 8, 4, 0.5)'; g.shadowBlur = r * 0.3; g.shadowOffsetY = r * 0.06
+  disc(g, p, r, INK_DARK)
   g.restore()
-  disc(g, p, r * 0.86, goldGradient(g, p, r))
-  disc(g, p, r * 0.73, INK_DARK)
-  const inner = g.createRadialGradient(p.x - r * 0.2, p.y - r * 0.25, r * 0.1, p.x, p.y, r * 0.7)
-  inner.addColorStop(0, '#55211f'); inner.addColorStop(1, '#341113')
-  disc(g, p, r * 0.69, inner)
-  g.font = `700 ${Math.round(r * 1.12)}px "Alegreya SC", Georgia, "Times New Roman", serif`
-  g.textAlign = 'center'; g.textBaseline = 'middle'
-  const tg = g.createLinearGradient(p.x, p.y - r * 0.5, p.x, p.y + r * 0.5)
-  tg.addColorStop(0, '#f6e7bb'); tg.addColorStop(1, '#cfae6c')
-  g.lineWidth = Math.max(2, r * 0.08); g.strokeStyle = INK_DARK; g.lineJoin = 'round'
-  g.strokeText(label, p.x, p.y + r * 0.05)
+  disc(g, p, r * 0.95, '#5b1c20')
+  const gold = g.createLinearGradient(p.x, p.y - r, p.x, p.y + r)
+  gold.addColorStop(0, '#ecd497'); gold.addColorStop(0.45, '#cdaa62'); gold.addColorStop(1, '#9a7a3e')
+  disc(g, p, r * 0.84, gold)
+  disc(g, p, r * 0.75, INK_DARK)
+  const inner = g.createRadialGradient(p.x - r * 0.18, p.y - r * 0.22, r * 0.05, p.x, p.y, r * 0.72)
+  inner.addColorStop(0, '#5a2224'); inner.addColorStop(1, '#371214')
+  disc(g, p, r * 0.72, inner)
+  // Thin gold hairline just inside the dark gap.
+  g.beginPath(); g.arc(p.x, p.y, r * 0.695, 0, Math.PI * 2)
+  g.lineWidth = Math.max(0.8, r * 0.022); g.strokeStyle = 'rgba(205, 170, 98, 0.75)'; g.stroke()
+  // Lining numeral, optically centred by its own ink box.
+  g.font = `700 ${Math.round(r * 1.5)}px ${NUMERAL_FONT}`
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'
+  const m = g.measureText(label)
+  const y = p.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+  const x = p.x + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2
+  const tg = g.createLinearGradient(p.x, p.y - r * 0.45, p.x, p.y + r * 0.45)
+  tg.addColorStop(0, '#fbefc8'); tg.addColorStop(1, '#d9bd84')
+  g.lineWidth = Math.max(1.5, r * 0.07); g.strokeStyle = INK_DARK; g.lineJoin = 'round'
+  g.strokeText(label, x, y)
   g.fillStyle = tg
-  g.fillText(label, p.x, p.y + r * 0.05)
+  g.fillText(label, x, y)
 }
 
 function house(g: CanvasRenderingContext2D, p: Point, s: number) {
@@ -132,21 +139,25 @@ function house(g: CanvasRenderingContext2D, p: Point, s: number) {
     g.closePath()
   }
   path(1); g.fillStyle = INK; g.fill()
-  path(0.55); g.fillStyle = '#8fa6a8'; g.fill()
+  g.save(); g.translate(0, s * 0.18)
+  path(0.42); g.fillStyle = '#8fa6a8'; g.fill()
+  g.restore()
 }
 
 /** Town: slate disc with a maroon rim and a house. */
 function townDisc(g: CanvasRenderingContext2D, p: Point, r: number) {
   disc(g, p, r, INK)
-  const sl = g.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.1, p.x, p.y, r * 0.85)
-  sl.addColorStop(0, '#b4c8ca'); sl.addColorStop(1, '#6c8588')
-  disc(g, p, r * 0.8, sl)
-  house(g, p, r * 0.46)
+  const sl = g.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.1, p.x, p.y, r * 0.9)
+  sl.addColorStop(0, '#9fb3b6'); sl.addColorStop(1, '#5f777c')
+  disc(g, p, r * 0.84, sl)
+  house(g, p, r * 0.5)
 }
 
 function treasureDisc(g: CanvasRenderingContext2D, p: Point, r: number) {
   disc(g, p, r, INK)
-  disc(g, p, r * 0.78, goldGradient(g, p, r))
+  const gold = g.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.1, p.x, p.y, r)
+  gold.addColorStop(0, '#d6be7c'); gold.addColorStop(1, '#9c8045')
+  disc(g, p, r * 0.86, gold)
 }
 
 /** Portal gate: an upright slate oval in a maroon frame. */
@@ -165,8 +176,8 @@ function portalGate(g: CanvasRenderingContext2D, p: Point, r: number, n?: number
 }
 
 function ring(g: CanvasRenderingContext2D, p: Point, r: number) {
-  g.beginPath(); g.arc(p.x, p.y, r * 0.86, 0, Math.PI * 2)
-  g.lineWidth = r * 0.28; g.strokeStyle = INK; g.stroke()
+  g.beginPath(); g.arc(p.x, p.y, r * 0.89, 0, Math.PI * 2)
+  g.lineWidth = r * 0.22; g.strokeStyle = INK; g.stroke()
 }
 
 export function renderPreview(v: Variant, pos: Record<string, Point>, captions: Record<string, string> = {}, opts: PreviewOptions = DEFAULT_PREVIEW): HTMLCanvasElement {
@@ -175,6 +186,10 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
   cv.height = SIZE
   const g = cv.getContext('2d')!
   parchment(g, hashSeed(opts.seed ?? 'olden-era'))
+  // A worn dark edge, as on the game's cards.
+  const edge = g.createRadialGradient(SIZE / 2, SIZE / 2, SIZE * 0.42, SIZE / 2, SIZE / 2, SIZE * 0.74)
+  edge.addColorStop(0, 'rgba(40, 24, 12, 0)'); edge.addColorStop(1, 'rgba(40, 24, 12, 0.38)')
+  g.fillStyle = edge; g.fillRect(0, 0, SIZE, SIZE)
 
   const names = v.zones.map(z => z.name).filter(n => pos[n])
   if (!names.length) return cv
@@ -199,7 +214,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
   gaps.sort((a, b) => a - b)
   const typical = gaps.length ? gaps[Math.floor(gaps.length * 0.4)] : 200
   const unit = Math.max(12, Math.min(32, typical * 0.3))
-  const line = Math.max(3, Math.min(6, unit * 0.22))
+  const line = Math.max(2.2, Math.min(4.5, unit * 0.15))
   const kind = (zn: string) => {
     const z = v.zones.find(q => q.name === zn)!
     const role = zoneRole(z)
@@ -207,8 +222,8 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
     const town = z.mainObjects?.some(o => o?.type === 'City' || o?.type === 'AbandonedOutpost')
     if (spawn) return { k: 'spawn' as const, r: Math.max(26, Math.min(40, unit * 1.45)), label: /(\d+)/.exec(spawn.spawn ?? '')?.[1] ?? '?' }
     if (town) return { k: 'town' as const, r: unit * (role === 'supertreasure' || role === 'center' ? 0.95 : 0.82) }
-    if (role === 'supertreasure') return { k: 'gold' as const, r: unit * 0.88 }
-    if (role === 'treasure') return { k: 'gold' as const, r: unit * 0.7 }
+    if (role === 'supertreasure') return { k: 'gold' as const, r: unit * 0.76 }
+    if (role === 'treasure') return { k: 'gold' as const, r: unit * 0.62 }
     return { k: 'ring' as const, r: unit * 0.62 }
   }
   const look = new Map(v.zones.filter(z => pos[z.name]).map(z => [z.name, kind(z.name)]))
@@ -309,8 +324,13 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
 }
 
 /** PNG of the preview (fonts are waited for, so the numerals use the bundled serif). */
+/** Loads the fonts the picture uses (a web font is fetched only when something asks for it). */
+export async function loadPreviewFonts() {
+  try { await Promise.all([document.fonts.load('700 40px "Cinzel"', '0123456789'), document.fonts.load('600 14px "Alegreya SC"')]) } catch { /* fall back to serif */ }
+}
+
 export async function previewBlob(v: Variant, pos: Record<string, Point>, name: string, captions: Record<string, string> = {}, opts: PreviewOptions = DEFAULT_PREVIEW): Promise<Blob> {
-  await document.fonts?.ready
+  await loadPreviewFonts()
   const cv = renderPreview(v, pos, captions, { ...opts, seed: opts.seed ?? name })
   return new Promise(res => cv.toBlob(b => res(b!), 'image/png'))
 }

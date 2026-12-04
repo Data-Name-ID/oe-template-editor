@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/alegreya-sc/500.css'
 import '@fontsource/alegreya-sc/700.css'
 import '@fontsource/ibm-plex-sans-condensed/700.css'
+import '@fontsource/cinzel/700.css' // numerals of the template preview picture only
 import './ui/theme.css'
 import './ui/app.css'
 import { loadLanguage, tr } from './i18n'
