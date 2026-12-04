@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
 import { FilePlus2, FolderOpen, Sun, Moon } from 'lucide-react'
 import index from '../data/builtinIndex.json'
-import { builtinPreviewUrl, loadBuiltin, forgetHandle, type BuiltinEntry } from '../core/files'
+import { builtinPreviewUrl, loadBuiltin, forgetHandle, hasBuiltin, type BuiltinEntry } from '../core/files'
 import { useEditor } from '../core/store'
 import { MOD } from './nav'
 import { readSession, clearSession } from '../core/session'
 import { tr, trn, locale } from '../i18n'
 import { LanguageSelect } from './LanguageSelect'
 
-const entries = index as BuiltinEntry[]
+// Only the game templates that are actually present (they are not shipped with the editor).
+const entries = (index as BuiltinEntry[]).filter(e => hasBuiltin(e.file))
 
 export function StartScreen(props: { onNew: () => void; onOpen: () => void; theme: string; setTheme: (t: 'dark' | 'parchment') => void }) {
   const [session, setSession] = useState(readSession)
@@ -56,6 +57,7 @@ export function StartScreen(props: { onNew: () => void; onOpen: () => void; them
         )}
         <p className="drop-hint">{trn("Файл можно перетащить в окно. Шаблоны игры лежат в папке {0}; свой шаблон положите туда вместе с картинкой {1} того же имени и перезапустите игру.", [<code>HeroesOldenEra_Data\StreamingAssets\map_templates</code>, <code>.png</code>])}</p>
 
+        {entries.length > 0 && (<>
         <h2>{trn("Шаблоны игры {0}", [<span className="muted" style={{ font: '12px var(--font-ui)' }}>{tr("— откройте любой как основу")}</span>])}</h2>
         <div className="start-filters">
           <input className="text" placeholder={tr("Поиск по названию")} value={q} onChange={e => setQ(e.target.value)} />
@@ -83,6 +85,7 @@ export function StartScreen(props: { onNew: () => void; onOpen: () => void; them
             )
           })}
         </div>
+        </>)}
         <p className="muted" style={{ marginTop: 30, fontSize: 12 }}>{tr("Неофициальный инструмент сообщества. Heroes of Might and Magic: Olden Era — товарный знак Ubisoft; разработчик игры — Unfrozen.")}</p>
       </div>
     </div>

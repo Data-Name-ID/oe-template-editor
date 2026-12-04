@@ -1,19 +1,20 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseTemplateText, serializeTemplate } from '../src/core/format'
+import { builtinFiles, itB } from './builtins'
 
 const dir = path.resolve(__dirname, '../reference/builtin-templates')
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.rmg.json')).sort()
+const files = builtinFiles().sort()
 
 /** Collapses whitespace so text comparison ignores layout but keeps number lexemes. */
 const squash = (s: string) =>
   s.replace(/\s+/g, '').replace(/(?<![\w"])(-?\d+)\.(\d+)/g, (_m, i: string, f: string) => `${i}.${f.replace(/0+$/, '') || '0'}`)
 
 describe('built-in templates round-trip', () => {
-  it('finds all 66 templates', () => expect(files.length).toBe(66))
+  itB('finds all 66 templates', () => expect(files.length).toBe(66))
   for (const f of files) {
-    it(f, () => {
+    itB(f, () => {
       const text = fs.readFileSync(path.join(dir, f), 'utf8')
       const parsed = parseTemplateText(text)
       // Canonical key order must not change the content.

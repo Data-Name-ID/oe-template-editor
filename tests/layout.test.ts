@@ -1,17 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseTemplateText } from '../src/core/format'
 import { validateShape } from '../src/core/files'
 import { autoLayout, lastLayoutChoice } from '../src/core/layout'
+import { builtinFiles, itB } from './builtins'
 
 ;(globalThis as Record<string, unknown>).localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 const dir = path.resolve(__dirname, '../reference/builtin-templates')
 const load = (f: string) => validateShape(parseTemplateText(fs.readFileSync(path.join(dir, f), 'utf8')))
 
 describe('auto layout', () => {
-  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.rmg.json'))) {
-    it(f, () => {
+  for (const f of builtinFiles()) {
+    itB(f, () => {
       for (const v of load(f).variants) {
         const p = autoLayout(v)
         const pts = v.zones.map(z => p[z.name])
@@ -21,7 +22,7 @@ describe('auto layout', () => {
       }
     }, 30000)
   }
-  it('places mirrored spawns symmetrically and on opposite sides', () => {
+  itB('places mirrored spawns symmetrically and on opposite sides', () => {
     const v = load('Jebus Cross.rmg.json').variants[0]
     const p = autoLayout(v)
     expect(p['Spawn-A'].x).toBeLessThan(p['Spawn-B'].x)
@@ -43,7 +44,7 @@ const crossings = (v: ReturnType<typeof load>['variants'][number], p: Record<str
 const dist = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y)
 
 describe('symmetric, crossing-free drawings of the symmetric templates', () => {
-  it('King of the Hill: the host in the middle, six players on a ring', () => {
+  itB('King of the Hill: the host in the middle, six players on a ring', () => {
     const v = load('King of the Hill.rmg.json').variants[0]
     const p = autoLayout(v)
     const c = p['Spawn-Player']
@@ -51,7 +52,7 @@ describe('symmetric, crossing-free drawings of the symmetric templates', () => {
     expect(Math.max(...d) - Math.min(...d)).toBeLessThan(25)
     expect(crossings(v, p)).toBe(0)
   })
-  it('Symphony: four players at the corners of a square, super treasure in the middle', () => {
+  itB('Symphony: four players at the corners of a square, super treasure in the middle', () => {
     const v = load('Symphony.rmg.json').variants[0]
     const p = autoLayout(v)
     const c = p['SuperTreasure']
@@ -61,24 +62,24 @@ describe('symmetric, crossing-free drawings of the symmetric templates', () => {
     for (const k of ['A', 'B', 'C', 'D']) { expect(Math.abs(p['Spawn-' + k].x - c.x)).toBeGreaterThan(200); expect(Math.abs(p['Spawn-' + k].y - c.y)).toBeGreaterThan(200) }
     expect(crossings(v, p)).toBe(0)
   })
-  it('Spider (planar, eight players) is drawn without crossings', () => {
+  itB('Spider (planar, eight players) is drawn without crossings', () => {
     const v = load('Spider.rmg.json').variants[0]
     expect(crossings(v, autoLayout(v))).toBe(0)
   })
-  it('Syndicate (Desargues graph, at least 6 crossings in any drawing): mirror-symmetric, few crossings', () => {
+  itB('Syndicate (Desargues graph, at least 6 crossings in any drawing): mirror-symmetric, few crossings', () => {
     const v = load('Syndicate.rmg.json').variants[0]
     const p = autoLayout(v)
     expect(crossings(v, p)).toBeLessThanOrEqual(6)
     expect(lastLayoutChoice).toMatch(/mirror|klein|half/)
   })
-  it('the same template always gets the same drawing', () => {
+  itB('the same template always gets the same drawing', () => {
     const v = load('Syndicate.rmg.json').variants[0]
     expect(autoLayout(v)).toEqual(autoLayout(v))
   })
 })
 
 describe('rotational symmetry', () => {
-  it('Shamrock (3 players): spawns equidistant from Center, layout compact', () => {
+  itB('Shamrock (3 players): spawns equidistant from Center, layout compact', () => {
     const v = load('Shamrock.rmg.json').variants[0]
     const p = autoLayout(v)
     const c = p['Center']

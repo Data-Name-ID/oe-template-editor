@@ -4,6 +4,7 @@ import path from 'node:path'
 import { parseTemplateText } from '../src/core/format'
 import { validateShape } from '../src/core/files'
 import { checkSymmetry, mirrorName } from '../src/core/symmetry'
+import { itB } from './builtins'
 
 ;(globalThis as Record<string, unknown>).localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 
@@ -15,7 +16,7 @@ it('mirrors zone names', () => {
   expect(mirrorName('Center')).toBe(null)
 })
 
-it('finds Jebus Cross spawns symmetric', () => {
+itB('finds Jebus Cross spawns symmetric', () => {
   const t = validateShape(parseTemplateText(fs.readFileSync(path.resolve(__dirname, '../reference/builtin-templates/Jebus Cross.rmg.json'), 'utf8')))
   const r = checkSymmetry(t.variants[0])
   const spawn = r.pairs.find(p => p.a === 'Spawn-A')!

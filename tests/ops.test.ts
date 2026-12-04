@@ -6,6 +6,7 @@ import { validateShape } from '../src/core/files'
 import { useEditor } from '../src/core/store'
 import { moveMainObject, deleteMainObject, renameZone, renameConnection, deleteZones, renameContentLabel } from '../src/core/ops'
 import { validate } from '../src/core/validate'
+import { haveBuiltins, itB } from './builtins'
 
 const dir = path.resolve(__dirname, '../reference/builtin-templates')
 const load = (f: string) => useEditor.getState().load(validateShape(parseTemplateText(fs.readFileSync(path.join(dir, f), 'utf8'))), f)
@@ -14,7 +15,7 @@ const errors = () => validate(doc()).filter(i => i.level !== 'info').map(i => i.
 
 ;(globalThis as Record<string, unknown>).localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 
-describe('reference-maintaining operations', () => {
+describe.skipIf(!haveBuiltins)('reference-maintaining operations', () => {
   beforeEach(() => load('Jebus Cross.rmg.json'))
 
   it('moving a main object renumbers roads and faction references', () => {
@@ -30,7 +31,7 @@ describe('reference-maintaining operations', () => {
     expect(JSON.stringify(center().mainObjects[0])).toBe(obj0)
   })
 
-  it('moving a spawn keeps "differentFrom: 0 Spawn-A" style references pointing at it', () => {
+  itB('moving a spawn keeps "differentFrom: 0 Spawn-A" style references pointing at it', () => {
     load('Jebus Cross.rmg.json')
     const spawnA = () => doc().variants[0].zones.find(z => z.name === 'Spawn-A')!
     if (spawnA().mainObjects.length < 2) return
@@ -70,7 +71,7 @@ describe('reference-maintaining operations', () => {
     expect(errors()).toEqual(before)
   })
 
-  it('renaming a zone also rewrites comma-joined differentFrom clauses (Symphony)', () => {
+  itB('renaming a zone also rewrites comma-joined differentFrom clauses (Symphony)', () => {
     load('Symphony.rmg.json')
     renameZone('Spawn-A', 'Home-A')
     const text = JSON.stringify(doc())

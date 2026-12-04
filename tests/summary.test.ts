@@ -4,13 +4,14 @@ import path from 'node:path'
 import { parseTemplateText } from '../src/core/format'
 import { validateShape } from '../src/core/files'
 import { summarize, guardTier } from '../src/core/summary'
+import { builtinFiles, itB } from './builtins'
 
 ;(globalThis as Record<string, unknown>).localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 const dir = path.resolve(__dirname, '../reference/builtin-templates')
 const load = (f: string) => validateShape(parseTemplateText(fs.readFileSync(path.join(dir, f), 'utf8')))
 
 describe('template summary', () => {
-  it('Jebus Cross: one way between the players, through the centre; equal shares', () => {
+  itB('Jebus Cross: one way between the players, through the centre; equal shares', () => {
     const s = summarize(load('Jebus Cross.rmg.json'), 0)
     expect(s.zones).toBe(5)
     expect(s.towns.spawn).toBe(2)
@@ -21,15 +22,15 @@ describe('template summary', () => {
     expect(s.players.map(p => p.mines)).toEqual([s.players[0].mines, s.players[0].mines])
   })
 
-  it('Spider: eight players with the same land, three separate ways to each neighbour', () => {
+  itB('Spider: eight players with the same land, three separate ways to each neighbour', () => {
     const s = summarize(load('Spider.rmg.json'), 0)
     expect(s.players).toHaveLength(8)
     expect(s.imbalance).toBe(0)
     expect(s.routes.every(r => r.routes === 3)).toBe(true)
   })
 
-  it('counts every built-in template without errors, and the links add up', () => {
-    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.rmg.json'))) {
+  itB('counts every built-in template without errors, and the links add up', () => {
+    for (const f of builtinFiles()) {
       const t = load(f)
       for (let vi = 0; vi < t.variants.length; vi++) {
         const s = summarize(t, vi)

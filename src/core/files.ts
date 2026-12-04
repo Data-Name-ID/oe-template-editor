@@ -9,6 +9,12 @@ import { tr } from '../i18n'
 const builtinTexts = import.meta.glob('../../reference/builtin-templates/*.rmg.json', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>
 const builtinPreviews = import.meta.glob('../../reference/builtin-templates/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
+/** Whether the game's templates are bundled (they are not in the repository; a local copy in
+ * reference/builtin-templates/ is picked up for development). */
+export function hasBuiltin(file: string): boolean {
+  return Object.keys(builtinTexts).some(k => k.endsWith('/' + file))
+}
+
 export interface BuiltinEntry { file: string; name: string; players: number; sizeX: number; sizeZ: number; gameMode: string; preview: boolean }
 
 export function builtinPreviewUrl(file: string): string | undefined {
