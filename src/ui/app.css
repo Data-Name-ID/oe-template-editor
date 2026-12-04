@@ -40,6 +40,9 @@ code, .mono { font-family: var(--font-mono); font-size: 12px; }
   white-space: nowrap;
 }
 .brand small { color: var(--gilt); font: inherit; }
+button.brand { display: inline-flex; align-items: center; gap: 2px; height: 28px; background: none; border: 0; border-radius: 3px; cursor: pointer; }
+button.brand:hover { background: var(--bg-3); }
+.brand-back { width: 15px; height: 15px; color: var(--text-dim); }
 .top .sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
 .docname { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 0 6px; }
 .docname b { color: var(--text-hi); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -19,16 +19,25 @@ export function clearSession() {
   try { localStorage.removeItem(KEY) } catch { /* ignore */ }
 }
 
+function writeSession() {
+  const { doc, fileName, dirty } = useEditor.getState()
+  if (!doc) return
+  try { localStorage.setItem(KEY, JSON.stringify({ doc, fileName, dirty, at: Date.now() })) } catch { /* quota exceeded: skip */ }
+}
+
+/** Back to the start screen. The open template is saved first, so it can be continued from there. */
+export function goHome() {
+  writeSession()
+  useEditor.setState({ doc: null, dirty: false, selection: null })
+}
+
 let timer: ReturnType<typeof setTimeout> | undefined
 export function startAutosave() {
   return useEditor.subscribe((s, prev) => {
     if (s.doc === prev.doc && s.dirty === prev.dirty) return
-    if (!s.doc) { clearTimeout(timer); clearSession(); return }
+    // Leaving to the start screen keeps the saved work there ("Незакрытая работа → Продолжить").
+    if (!s.doc) { clearTimeout(timer); return }
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      const { doc, fileName, dirty } = useEditor.getState()
-      if (!doc) { clearSession(); return }
-      try { localStorage.setItem(KEY, JSON.stringify({ doc, fileName, dirty, at: Date.now() })) } catch { /* quota exceeded: skip */ }
-    }, 800)
+    timer = setTimeout(writeSession, 800)
   })
 }

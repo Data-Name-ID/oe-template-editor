@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Map as MapIcon, Scale, Ban, Package, Mountain, Coins, ScrollText, Braces,
-  FolderOpen, Save, Undo2, Redo2, FilePlus2, Search, Sun, Moon, PanelLeftClose, CircleAlert, Check, X, CircleHelp,
+  FolderOpen, Save, Undo2, Redo2, FilePlus2, Search, Sun, Moon, PanelLeftClose, CircleAlert, Check, X, CircleHelp, ChevronLeft,
 } from 'lucide-react'
 import { useEditor, type Section } from '../core/store'
 import { issuesFor, type Issue } from '../core/validate'
@@ -22,7 +22,7 @@ import { CommandPalette, type Command } from './CommandPalette'
 import { NewTemplateDialog } from './NewTemplateDialog'
 import { MOD, jumpToIssue } from './nav'
 import { HelpDialog } from './HelpDialog'
-import { startAutosave, clearSession } from '../core/session'
+import { startAutosave, goHome } from '../core/session'
 
 const SECTIONS: { id: Section; label: string; icon: typeof MapIcon; key: string }[] = [
   { id: 'map', label: 'Карта зон', icon: MapIcon, key: '1' },
@@ -222,7 +222,7 @@ function TopBar(props: { onOpen: () => void; onSave: () => void; onNew: () => vo
   const warns = issues.filter(i => i.level === 'warning').length
   return (
     <header className="top">
-      <span className="brand">Olden Era <small>·</small> шаблоны</span>
+      <button className="brand" onClick={goHome} title="К списку шаблонов. Открытый шаблон сохранится, его можно будет продолжить"><ChevronLeft aria-hidden className="brand-back" />Olden Era <small>·</small> шаблоны</button>
       <button className="btn icon" onClick={props.onNew} title="Новый шаблон"><FilePlus2 aria-label="Новый" /></button>
       <button className="btn icon" onClick={props.onOpen} title={`Открыть (${MOD}O)`}><FolderOpen aria-label="Открыть" /></button>
       <button className="btn" onClick={props.onSave} title={`Сохранить (${MOD}S), сохранить как — ${MOD}⇧S`}><Save aria-hidden />Сохранить</button>
@@ -321,7 +321,7 @@ function useCommands(o: {
       { id: 'open', group: 'Файл', label: 'Открыть файл…', shortcut: `${MOD}O`, run: open },
       { id: 'save', group: 'Файл', label: 'Сохранить', shortcut: `${MOD}S`, run: () => o.requestSave(false), needsDoc: true },
       { id: 'saveas', group: 'Файл', label: 'Сохранить как…', shortcut: `${MOD}⇧S`, run: () => o.requestSave(true), needsDoc: true },
-      { id: 'close', group: 'Файл', label: 'Закрыть шаблон (к списку)', run: () => { if (!st().dirty || confirm('Закрыть без сохранения?')) { useEditor.setState({ doc: null, dirty: false }); clearSession() } }, needsDoc: true },
+      { id: 'close', group: 'Файл', label: 'К списку шаблонов (работа сохранится)', run: goHome, needsDoc: true },
       { id: 'undo', group: 'Правка', label: 'Отменить', shortcut: `${MOD}Z`, run: () => st().undo(), needsDoc: true },
       { id: 'redo', group: 'Правка', label: 'Повторить', shortcut: `${MOD}⇧Z`, run: () => st().redo(), needsDoc: true },
       { id: 'problems', group: 'Вид', label: 'Показать проверку шаблона', run: () => o.setProblemsOpen(() => true), needsDoc: true },
