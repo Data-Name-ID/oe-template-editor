@@ -86,7 +86,8 @@ export function PreviewDialog({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
             </div>
-            <Toggle value={opts.portals} onChange={b => setOpts({ ...opts, portals: b })} label={tr("Порталы пунктиром")} />
+            <Toggle value={opts.portals} onChange={b => setOpts({ ...opts, portals: b })} label={tr("Порталы")} />
+            <p className="help">{tr("Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.")}</p>
             <p className="help">{trn("Положение зон — как на карте; чтобы поправить картинку, передвиньте зоны. Игра показывает файл {0} рядом с шаблоном.", [<code>{(doc.name || 'template') + '.png'}</code>])}</p>
             {gameUrl && (
               <figure className="preview-game">

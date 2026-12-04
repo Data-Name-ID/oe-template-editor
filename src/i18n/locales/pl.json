@@ -1309,11 +1309,11 @@
  "Подписей в схеме нет — их задают в инспекторе зоны": "Schemat nie ma podpisów — ustawia się je w inspektorze strefy",
  "Подписи зон": "Podpisy stref",
  "Положение зон — как на карте; чтобы поправить картинку, передвиньте зоны. Игра показывает файл {0} рядом с шаблоном.": "Strefy są rozmieszczone jak na mapie; aby poprawić obraz, przesuń strefy. Gra pokazuje plik {0} obok szablonu.",
- "Порталы пунктиром": "Portale linią kropkowaną",
  "Превью": "Podgląd",
  "Превью для списка шаблонов": "Podgląd do listy szablonów",
  "Превью шаблона {0}": "Podgląd szablonu {0}",
  "Сейчас в игре": "Obecnie w grze",
  "Сохранить .png": "Zapisz .png",
- "Не удалось сохранить картинку: {0}": "Nie udało się zapisać obrazka: {0}"
+ "Не удалось сохранить картинку: {0}": "Nie udało się zapisać obrazka: {0}",
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Krótki portal to linia kropkowana z bramami na obu końcach; odległy to para bram z tym samym numerem, bez linii przez całą mapę."
 }

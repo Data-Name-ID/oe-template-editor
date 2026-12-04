@@ -1309,11 +1309,11 @@
  "Подписей в схеме нет — их задают в инспекторе зоны": "A sémában nincsenek feliratok – a zónafelügyelőben adhatók meg",
  "Подписи зон": "Zónafeliratok",
  "Положение зон — как на карте; чтобы поправить картинку, передвиньте зоны. Игра показывает файл {0} рядом с шаблоном.": "A zónák a térkép szerint helyezkednek el; a kép módosításához mozgasd a zónákat. A játék a(z) {0} fájlt mutatja a sablon mellett.",
- "Порталы пунктиром": "Portálok pontozott vonallal",
  "Превью": "Előnézet",
  "Превью для списка шаблонов": "Előnézet a sablonlistához",
  "Превью шаблона {0}": "A(z) {0} sablon előnézete",
  "Сейчас в игре": "Jelenleg a játékban",
  "Сохранить .png": ".png mentése",
- "Не удалось сохранить картинку: {0}": "Nem sikerült menteni a képet: {0}"
+ "Не удалось сохранить картинку: {0}": "Nem sikerült menteni a képet: {0}",
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "A rövid portál pontozott vonal kapukkal a két végén; a távoli egy azonos számú kapupár, vonal nélkül a térképen át."
 }

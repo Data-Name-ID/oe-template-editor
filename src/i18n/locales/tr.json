@@ -1309,11 +1309,11 @@
  "Подписей в схеме нет — их задают в инспекторе зоны": "Şemada etiket yok — bölge denetçisinden ayarlanır",
  "Подписи зон": "Bölge etiketleri",
  "Положение зон — как на карте; чтобы поправить картинку, передвиньте зоны. Игра показывает файл {0} рядом с шаблоном.": "Bölgeler haritadaki gibi yerleşir; resmi düzeltmek için bölgeleri taşıyın. Oyun, şablonun yanında {0} dosyasını gösterir.",
- "Порталы пунктиром": "Portallar noktalı çizgiyle",
  "Превью": "Önizleme",
  "Превью для списка шаблонов": "Şablon listesi için önizleme",
  "Превью шаблона {0}": "{0} şablonunun önizlemesi",
  "Сейчас в игре": "Şu an oyunda",
  "Сохранить .png": ".png kaydet",
- "Не удалось сохранить картинку: {0}": "Resim kaydedilemedi: {0}"
+ "Не удалось сохранить картинку: {0}": "Resim kaydedilemedi: {0}",
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Kısa bir portal, iki ucunda kapı olan noktalı bir çizgidir; uzak bir portal ise haritayı kesen çizgi olmadan aynı numaralı bir kapı çiftidir."
 }

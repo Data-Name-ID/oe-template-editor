@@ -149,6 +149,21 @@ function treasureDisc(g: CanvasRenderingContext2D, p: Point, r: number) {
   disc(g, p, r * 0.78, goldGradient(g, p, r))
 }
 
+/** Portal gate: an upright slate oval in a maroon frame. */
+function portalGate(g: CanvasRenderingContext2D, p: Point, r: number, n?: number) {
+  g.save()
+  g.beginPath(); g.ellipse(p.x, p.y, r * 0.78, r, 0, 0, Math.PI * 2); g.fillStyle = INK; g.fill()
+  const sl = g.createLinearGradient(p.x, p.y - r, p.x, p.y + r)
+  sl.addColorStop(0, '#c2d4d6'); sl.addColorStop(1, '#6c8588')
+  g.beginPath(); g.ellipse(p.x, p.y, r * 0.56, r * 0.76, 0, 0, Math.PI * 2); g.fillStyle = sl; g.fill()
+  if (n !== undefined) {
+    g.font = `700 ${Math.round(r * 1.05)}px "Alegreya SC", Georgia, "Times New Roman", serif`
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK_DARK
+    g.fillText(String(n), p.x, p.y + r * 0.06)
+  }
+  g.restore()
+}
+
 function ring(g: CanvasRenderingContext2D, p: Point, r: number) {
   g.beginPath(); g.arc(p.x, p.y, r * 0.86, 0, Math.PI * 2)
   g.lineWidth = r * 0.28; g.strokeStyle = INK; g.stroke()
@@ -198,30 +213,73 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
   }
   const look = new Map(v.zones.filter(z => pos[z.name]).map(z => [z.name, kind(z.name)]))
 
-  // Links: one stroke per linked pair; portals dotted, layout hints never drawn.
+  // Links: one stroke per linked pair; layout hints never drawn. Passages first, portals over them.
   const seen = new Set<string>()
-  for (const portal of [false, true]) {
-    for (const c of v.connections) {
-      if (c.connectionType === 'Proximity' || !pos[c.from] || !pos[c.to] || c.from === c.to) continue
-      const isPortal = c.connectionType === 'Portal'
-      if (isPortal !== portal || (isPortal && !opts.portals)) continue
-      const key = [c.from, c.to].sort().join('|') + (isPortal ? 'p' : '')
-      if (seen.has(key)) continue
-      seen.add(key)
-      const a = P(c.from), b = P(c.to)
-      // Lines stop at the disc edges (rings are hollow in the game's pictures).
-      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
-      const ra = look.get(c.from)!.r * 0.9, rb = look.get(c.to)!.r * 0.9
-      if (len <= ra + rb) continue
-      const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
-      a.x += ux * ra; a.y += uy * ra; b.x -= ux * rb; b.y -= uy * rb
+  const portals: { a: Point; b: Point; c: Point; paired: boolean }[] = []
+  for (const c of v.connections) {
+    if (c.connectionType === 'Proximity' || !pos[c.from] || !pos[c.to] || c.from === c.to) continue
+    const isPortal = c.connectionType === 'Portal'
+    if (isPortal && !opts.portals) continue
+    const key = [c.from, c.to].sort().join('|') + (isPortal ? 'p' : '')
+    if (seen.has(key)) continue
+    seen.add(key)
+    const a = P(c.from), b = P(c.to)
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const ra = look.get(c.from)!.r * 0.9, rb = look.get(c.to)!.r * 0.9
+    if (len <= ra + rb) continue
+    if (isPortal) {
+      // A portal bends round the discs it would cross, so it never reads as a link between them.
+      const others = v.zones.filter(z => pos[z.name] && z.name !== c.from && z.name !== c.to).map(z => ({ p: P(z.name), r: look.get(z.name)!.r + line * 2.5 }))
+      const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
+      const clear = (cx: number, cy: number) => {
+        for (let i = 1; i < 24; i++) {
+          const t = i / 24, q = 1 - t
+          const x = q * q * a.x + 2 * q * t * cx + t * t * b.x, y = q * q * a.y + 2 * q * t * cy + t * t * b.y
+          if (others.some(o => Math.hypot(x - o.p.x, y - o.p.y) < o.r)) return false
+        }
+        return true
+      }
+      // A short bend is drawn; a portal that would need a long detour gets matching numbered gates instead.
+      let ctrl: Point | null = null
+      for (const f of [0, 0.18, -0.18, 0.3, -0.3]) {
+        const cx = mx + nx * f * len, cy = my + ny * f * len
+        if (clear(cx, cy)) { ctrl = { x: cx, y: cy }; break }
+      }
+      portals.push({ a, b, c: ctrl ?? { x: mx, y: my }, paired: !ctrl })
+      continue
+    }
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
+    a.x += ux * ra; a.y += uy * ra; b.x -= ux * rb; b.y -= uy * rb
+    g.save()
+    g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = line
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke()
+    g.restore()
+  }
+  // Portals: a dotted arc and a small gate at each end, just outside the zone's disc. Paired gates
+  // (no arc) carry the same number at both ends.
+  const gates: { p: Point; n?: number }[] = []
+  let pairNo = 0
+  for (const pt of portals) {
+    const at = (t: number) => { const q = 1 - t; return { x: q * q * pt.a.x + 2 * q * t * pt.c.x + t * t * pt.b.x, y: q * q * pt.a.y + 2 * q * t * pt.c.y + t * t * pt.b.y } }
+    const n = pt.paired ? ++pairNo : undefined
+    if (!pt.paired) {
       g.save()
-      g.lineCap = 'round'
-      g.strokeStyle = INK
-      g.lineWidth = isPortal ? line * 0.8 : line
-      if (isPortal) g.setLineDash([line * 0.2, line * 2.4])
-      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke()
+      g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = line * 0.75
+      g.setLineDash([line * 0.15, line * 2.2])
+      g.beginPath(); g.moveTo(pt.a.x, pt.a.y); g.quadraticCurveTo(pt.c.x, pt.c.y, pt.b.x, pt.b.y); g.stroke()
       g.restore()
+    }
+    // The gate sits where the arc (or the straight way) leaves the disc.
+    for (const [end, from, to] of [[pt.a, 0, 0.5], [pt.b, 1, 0.5]] as [Point, number, number][]) {
+      const zr = [...look.entries()].find(([nm]) => { const q = P(nm); return Math.abs(q.x - end.x) < 0.01 && Math.abs(q.y - end.y) < 0.01 })?.[1].r ?? unit
+      let t: number = from
+      for (let i = 0; i <= 40; i++) {
+        const tt = from + (to - from) * (i / 40)
+        const q = at(tt)
+        if (Math.hypot(q.x - end.x, q.y - end.y) >= zr + unit * (n ? 0.5 : 0.42)) { t = tt; break }
+      }
+      gates.push({ p: at(t), n })
     }
   }
 
@@ -246,6 +304,7 @@ export function renderPreview(v: Variant, pos: Record<string, Point>, captions: 
       g.strokeText(text, p.x, yy); g.fillText(text, p.x, yy)
     }
   }
+  for (const q of gates) portalGate(g, q.p, unit * (q.n ? 0.5 : 0.36), q.n)
   return cv
 }
 

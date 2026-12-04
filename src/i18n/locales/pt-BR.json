@@ -1309,11 +1309,11 @@
  "Подписей в схеме нет — их задают в инспекторе зоны": "O esquema não tem legendas — defina-as no inspetor da zona",
  "Подписи зон": "Rótulos das zonas",
  "Положение зон — как на карте; чтобы поправить картинку, передвиньте зоны. Игра показывает файл {0} рядом с шаблоном.": "As zonas ficam como no mapa; mova as zonas para ajustar a imagem. O jogo mostra o arquivo {0} ao lado do modelo.",
- "Порталы пунктиром": "Portais pontilhados",
  "Превью": "Visualização",
  "Превью для списка шаблонов": "Visualização para a lista de modelos",
  "Превью шаблона {0}": "Visualização do modelo {0}",
  "Сейчас в игре": "Atualmente no jogo",
  "Сохранить .png": "Salvar .png",
- "Не удалось сохранить картинку: {0}": "Não foi possível salvar a imagem: {0}"
+ "Не удалось сохранить картинку: {0}": "Não foi possível salvar a imagem: {0}",
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Um portal curto é uma linha pontilhada com portões nas duas pontas; um distante é um par de portões com o mesmo número, sem linha atravessando o mapa."
 }

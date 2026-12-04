@@ -1309,11 +1309,11 @@
  "Подписей в схеме нет — их задают в инспекторе зоны": "Schéma nemá popisky — nastavují se v inspektoru zóny",
  "Подписи зон": "Popisky zón",
  "Положение зон — как на карте; чтобы поправить картинку, передвиньте зоны. Игра показывает файл {0} рядом с шаблоном.": "Zóny jsou rozmístěny jako na mapě; obrázek upravíte posunutím zón. Hra zobrazuje soubor {0} vedle šablony.",
- "Порталы пунктиром": "Portály tečkovaně",
  "Превью": "Náhled",
  "Превью для списка шаблонов": "Náhled pro seznam šablon",
  "Превью шаблона {0}": "Náhled šablony {0}",
  "Сейчас в игре": "Nyní ve hře",
  "Сохранить .png": "Uložit .png",
- "Не удалось сохранить картинку: {0}": "Nepodařilo se uložit obrázek: {0}"
+ "Не удалось сохранить картинку: {0}": "Nepodařilo se uložit obrázek: {0}",
+ "Короткий портал — пунктир с вратами на концах; дальний — пара врат с одинаковым номером, без линии через всю карту.": "Krátký portál je tečkovaná čára s branami na obou koncích; vzdálený je dvojice bran se stejným číslem, bez čáry přes celou mapu."
 }
